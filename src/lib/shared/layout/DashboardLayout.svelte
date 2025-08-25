@@ -1,0 +1,31 @@
+<script lang="ts">
+  import Sidebar from '../components/sidebar/Sidebar.svelte';
+  import TopBar from '../components/header/TopBar.svelte';
+  import FilterTabs from '../components/filters/FilterTabs.svelte';
+  
+  export let title: string = 'Page Title';
+  export let activePage: string = 'dashboard';
+  export let showFilters: boolean = false;
+  export let activeFilter: string = 'all';
+</script>
+
+<div class="flex h-screen bg-gray-50">
+  <!-- Sidebar -->
+  <Sidebar {activePage} />
+  
+  <!-- Main Content Area -->
+  <div class="flex-1 ml-64 flex flex-col">
+    <!-- Top Bar -->
+    <TopBar {title} />
+    
+    <!-- Filter Tabs (optional) -->
+    {#if showFilters}
+      <FilterTabs {activeFilter} />
+    {/if}
+    
+    <!-- Main Content -->
+    <main class="flex-1 overflow-auto p-6">
+      <slot />
+    </main>
+  </div>
+</div> 
