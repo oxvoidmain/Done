@@ -1,4 +1,7 @@
 <script lang="ts">
+  import Icon from '@iconify/svelte';
+  import { taskIcons } from '../icons/index.js';
+  
   export let task: {
     id: string;
     title: string;
@@ -45,9 +48,13 @@
     <div class="h-full flex flex-col items-center space-y-2 pt-1">
       <!-- Drag handle -->
       <button class="text-gray-400 hover:text-gray-600 cursor-move flex justify-center items-center w-8 h-8 rounded-full hover:bg-gray-100 transition-colors" aria-label="Drag to reorder">
-        <svg class="w-6 h-6" fill="currentColor" viewBox="0 0 24 24">
+        <!-- <svg class="w-6 h-8" fill="currentColor" viewBox="0 0 24 24">
           <path d="M8 6a2 2 0 11-4 0 2 2 0 014 0zM8 12a2 2 0 11-4 0 2 2 0 014 0zM8 18a2 2 0 11-4 0 2 2 0 014 0zM20 6a2 2 0 11-4 0 2 2 0 014 0zM20 12a2 2 0 11-4 0 2 2 0 014 0zM20 18a2 2 0 11-4 0 2 2 0 014 0z"/>
+        </svg> -->
+        <svg class="w-6 h-8" fill="currentColor" viewBox="0 0 24 36">
+          <path d="M8 6a2 2 0 11-4 0 2 2 0 014 0zM8 18a2 2 0 11-4 0 2 2 0 014 0zM8 30a2 2 0 11-4 0 2 2 0 014 0zM20 6a2 2 0 11-4 0 2 2 0 014 0zM20 18a2 2 0 11-4 0 2 2 0 014 0zM20 30a2 2 0 11-4 0 2 2 0 014 0z"/>
         </svg>
+        
       </button>
     </div>
     
