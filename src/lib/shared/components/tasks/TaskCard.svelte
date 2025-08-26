@@ -42,32 +42,30 @@
 <div class="bg-gray-100 border border-gray-200 rounded-lg p-4 hover:shadow-md transition-shadow shadow-sm">
   <div class="flex items-center space-x-3">
     <!-- Left side: Drag handle and checkbox -->
-    <div class="flex flex-col items-center space-y-2 pt-1">
+    <div class="h-full flex flex-col items-center space-y-2 pt-1">
       <!-- Drag handle -->
       <button class="text-gray-400 hover:text-gray-600 cursor-move flex justify-center items-center w-8 h-8 rounded-full hover:bg-gray-100 transition-colors" aria-label="Drag to reorder">
         <svg class="w-6 h-6" fill="currentColor" viewBox="0 0 24 24">
           <path d="M8 6a2 2 0 11-4 0 2 2 0 014 0zM8 12a2 2 0 11-4 0 2 2 0 014 0zM8 18a2 2 0 11-4 0 2 2 0 014 0zM20 6a2 2 0 11-4 0 2 2 0 014 0zM20 12a2 2 0 11-4 0 2 2 0 014 0zM20 18a2 2 0 11-4 0 2 2 0 014 0z"/>
         </svg>
       </button>
-
     </div>
     
-    <div class="flex flex-col items-center space-y-2 pt-1">
-      <!-- Checkbox -->
-      <input 
-        type="radio" 
-        checked={isSelected}
-        on:change={() => onSelect(task.id)}
-        class="w-4 h-4 text-blue-600 border-gray-300 focus:ring-blue-500"
-      />
-    </div>
 
     <!-- Main content area -->
     <div class="flex-1 min-w-0">
       <!-- Title and description -->
       <div class="mb-3">
-        <h3 class="text-lg font-semibold text-gray-900 mb-1">{task.title}</h3>
-        <p class="text-gray-600 text-sm leading-relaxed">
+        <div class="flex items-center space-x-2">
+          <input 
+            type="radio" 
+            checked={isSelected}
+            on:change={() => onSelect(task.id)}
+            class="w-4 h-4 text-blue-600 border-gray-300 focus:ring-blue-500"
+          />
+          <h3 class="text-lg font-semibold text-gray-900 mb-1 pl-2">{task.title}</h3>
+        </div>
+        <p class="text-gray-600 text-sm leading-relaxed pl-8">
           {#each task.description.split(' ') as word}
             {#if word.startsWith('@')}
               <span class="text-blue-600 font-medium">{word}</span>
