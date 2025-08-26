@@ -2,6 +2,37 @@
 
 This template should help get you started developing with Svelte and TypeScript in Vite.
 
+## Getting Started
+
+### Prerequisites
+
+- Node.js (version 16 or higher)
+- Yarn package manager
+
+### Installation
+
+1. Clone the repository
+2. Install dependencies:
+   ```bash
+   yarn install
+   ```
+
+### Development
+
+```bash
+# Start development server
+yarn dev
+
+# Build for production
+yarn build
+
+# Preview production build
+yarn preview
+
+# Type checking
+yarn check
+```
+
 ## Recommended IDE Setup
 
 [VS Code](https://code.visualstudio.com/) + [Svelte](https://marketplace.visualstudio.com/items?itemName=svelte.svelte-vscode).
