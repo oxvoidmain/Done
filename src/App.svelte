@@ -123,10 +123,10 @@
       </div>
 
       <!-- Task List -->
-      <div>
+      <!-- <div>
         <h3 class="text-xl font-semibold text-green-800 mb-4">Task List</h3>
         <TaskList tasks={sampleTasks} />
-      </div>
+      </div> -->
     </div>
   </div>
 </DashboardLayout>
