@@ -1,7 +1,12 @@
 {
 	"/": [],
+	"/ad-hoc": [],
 	"/components": [],
+	"/constraint-buster": [],
+	"/decisions": [],
 	"/goals": [],
 	"/projects": [],
-	"/tasks": []
+	"/sop-vault": [],
+	"/tasks": [],
+	"/vendor-loop": []
 }

@@ -6,11 +6,12 @@ export const navigationIcons = {
   projects: 'material-symbols:folder',
   decisions: 'material-symbols:arrow-split',
   sopVault: 'material-symbols:lock',
-  vendorLoop: 'material-symbols:loop',
+  vendorLoop: 'material-symbols:autorenew',
   adHoc: 'material-symbols:schedule',
   constraintBuster: 'material-symbols:flash-on',
   development: 'material-symbols:settings',
-  chevronDown: 'material-symbols:keyboard-arrow-down'
+  chevronDown: 'material-symbols:keyboard-arrow-down',
+  handshake: 'material-symbols:handshake-outline'
 };
 
 // Task and UI Icons
