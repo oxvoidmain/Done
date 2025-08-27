@@ -77,7 +77,7 @@
 <DashboardLayout title="Tasks" activePage="tasks" showFilters={true} activeFilter="all">
   <div class="space-y-6">
     <!-- Header with components showcase -->
-    <div class="flex items-center justify-between">
+    <!-- <div class="flex items-center justify-between">
       <div class="flex items-center space-x-4">
         <h1 class="text-2xl font-bold text-gray-900">Tasks</h1>
         <StatusBadge status="in-progress" size="md" />
@@ -89,10 +89,10 @@
         </svg>
         Add Task
       </Button>
-    </div>
+    </div> -->
 
     <!-- User avatars showcase -->
-    <div class="bg-gray-50 p-4 rounded-lg">
+    <!-- <div class="bg-gray-50 p-4 rounded-lg">
       <h3 class="text-sm font-medium text-gray-700 mb-3">Team Members</h3>
       <div class="flex items-center space-x-3">
         <UserAvatar user={{ name: 'John Doe', email: 'john@example.com' }} size="lg" showTooltip={true} />
@@ -100,11 +100,11 @@
         <UserAvatar user={{ name: 'Mike Johnson', email: 'mike@example.com' }} size="sm" showTooltip={true} />
         <UserAvatar user={{ name: 'Sarah Wilson', email: 'sarah@example.com' }} size="xs" showTooltip={true} />
       </div>
-    </div>
+    </div> -->
 
     <!-- Task cards showcase -->
     <div class="space-y-4">
-      <h3 class="text-lg font-semibold text-gray-900">Current Tasks</h3>
+      <!-- <h3 class="text-lg font-semibold text-gray-900">Current Tasks</h3> -->
       {#each sampleTasks as task}
         <TaskCard 
           {task}
@@ -115,7 +115,7 @@
     </div>
 
     <!-- Component showcase section -->
-    <div class="bg-blue-50 p-6 rounded-lg">
+    <!-- <div class="bg-blue-50 p-6 rounded-lg">
       <h3 class="text-lg font-semibold text-blue-900 mb-4">Reusable Components Showcase</h3>
       <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
         <div class="space-y-2">
@@ -145,5 +145,5 @@
         </div>
       </div>
     </div>
-  </div>
+  </div> -->
 </DashboardLayout> 
