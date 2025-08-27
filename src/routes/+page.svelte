@@ -1,19 +1,11 @@
 <script lang="ts">
   import DashboardLayout from '$lib/shared/layout/DashboardLayout.svelte';
   import { Button, StatusBadge, PriorityBadge, UserAvatar } from '$lib/shared/components';
+  import { mockRecentTasks, mockUpcomingGoals } from '$lib/data/mock';
 
-  // Sample dashboard data
-  const recentTasks = [
-    { id: '1', title: 'Design new landing page', status: 'in-progress' as const, priority: 'high' as const },
-    { id: '2', title: 'Update API documentation', status: 'not-started' as const, priority: 'medium' as const },
-    { id: '3', title: 'Fix authentication bug', status: 'completed' as const, priority: 'high' as const }
-  ];
-
-  const upcomingGoals = [
-    { id: '1', title: 'Increase user engagement by 25%', progress: 65 },
-    { id: '2', title: 'Launch mobile app beta', progress: 0 },
-    { id: '3', title: 'Reduce customer churn by 15%', progress: 100 }
-  ];
+  // Use centralized mock data
+  const recentTasks = mockRecentTasks;
+  const upcomingGoals = mockUpcomingGoals;
 </script>
 
 <DashboardLayout title="Dashboard" activePage="dashboard">

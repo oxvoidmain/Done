@@ -14,34 +14,12 @@
     FilterTabs,
     TopBar
   } from '$lib/shared/components';
+  import { mockTaskForComponents, mockTasksForComponents, mockUsers } from '$lib/data/mock';
 
-  // Sample data for demonstration
-  const sampleTask = {
-    id: '1',
-    title: 'Complete Employee Policy',
-    description: 'Write up documents and get @Fred to verify and check documents for errors. Be sure to include more notes once complete for next task and as reference for future tasks.',
-    priority: 'medium' as const,
-    status: 'in-progress' as const,
-    startDate: '2025-05-16',
-    dueDate: '2025-05-26',
-    isLinked: true,
-    attachments: 3,
-    assignedTo: ['John', 'Sarah', 'Mike', 'Emma'],
-    createdBy: {
-      name: 'Angela',
-      avatar: undefined
-    },
-    mentions: ['@Fred']
-  };
-
-  const sampleTasks = [sampleTask, { ...sampleTask, id: '2' }, { ...sampleTask, id: '3' }];
-
-  const sampleUsers = [
-    { name: 'John Doe', avatar: undefined },
-    { name: 'Sarah Smith', avatar: undefined },
-    { name: 'Mike Johnson', avatar: undefined },
-    { name: 'Emma Wilson', avatar: undefined }
-  ];
+  // Use centralized mock data
+  const sampleTask = mockTaskForComponents;
+  const sampleTasks = mockTasksForComponents;
+  const sampleUsers = mockUsers;
 
   let selectedTasks: string[] = [];
   let activeFilter = 'all';

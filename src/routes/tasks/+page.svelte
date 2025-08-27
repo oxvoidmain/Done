@@ -1,59 +1,10 @@
 <script lang="ts">
   import DashboardLayout from '$lib/shared/layout/DashboardLayout.svelte';
   import { TaskCard, StatusBadge, PriorityBadge, Button, UserAvatar } from '$lib/shared/components';
+  import { mockTasks } from '$lib/data/mock';
 
-  // Sample task data
-  const sampleTasks = [
-    {
-      id: '1',
-      title: 'Design new landing page',
-      description: 'Create a modern and responsive landing page for the new product launch. @john please review the mockups.',
-      priority: 'high' as const,
-      status: 'in-progress' as const,
-      startDate: '2024-01-15',
-      dueDate: '2024-01-25',
-      isLinked: true,
-      attachments: 3,
-      assignedTo: ['John Doe', 'Jane Smith', 'Mike Johnson'],
-      createdBy: {
-        name: 'Sarah Wilson',
-        avatar: undefined
-      },
-      mentions: ['@john']
-    },
-    {
-      id: '2',
-      title: 'Update API documentation',
-      description: 'Review and update the REST API documentation to include new endpoints and examples.',
-      priority: 'medium' as const,
-      status: 'not-started' as const,
-      startDate: '2024-01-20',
-      dueDate: '2024-01-30',
-      isLinked: false,
-      attachments: 1,
-      assignedTo: ['Alex Brown'],
-      createdBy: {
-        name: 'David Lee',
-        avatar: undefined
-      }
-    },
-    {
-      id: '3',
-      title: 'Fix authentication bug',
-      description: 'Investigate and fix the authentication issue reported by users in production.',
-      priority: 'high' as const,
-      status: 'completed' as const,
-      startDate: '2024-01-10',
-      dueDate: '2024-01-18',
-      isLinked: true,
-      attachments: 2,
-      assignedTo: ['Emma Davis', 'Tom Wilson'],
-      createdBy: {
-        name: 'Chris Miller',
-        avatar: undefined
-      }
-    }
-  ];
+  // Use centralized mock data
+  const sampleTasks = mockTasks;
 
   let selectedTaskId: string | null = null;
 

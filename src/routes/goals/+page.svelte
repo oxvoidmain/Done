@@ -1,55 +1,10 @@
 <script lang="ts">
   import DashboardLayout from '$lib/shared/layout/DashboardLayout.svelte';
   import { Button, UserAvatar, StatusBadge, PriorityBadge, AttachmentButton } from '$lib/shared/components';
+  import { mockGoals } from '$lib/data/mock';
 
-  // Sample goal data
-  const sampleGoals = [
-    {
-      id: '1',
-      title: 'Increase user engagement by 25%',
-      description: 'Implement new features and improve user experience to boost engagement metrics.',
-      priority: 'high' as const,
-      status: 'in-progress' as const,
-      progress: 65,
-      dueDate: '2024-03-15',
-      attachments: 5,
-      assignedTo: ['Marketing Team'],
-      createdBy: {
-        name: 'Product Manager',
-        avatar: undefined
-      }
-    },
-    {
-      id: '2',
-      title: 'Launch mobile app beta',
-      description: 'Complete development and testing of the mobile application for beta release.',
-      priority: 'medium' as const,
-      status: 'not-started' as const,
-      progress: 0,
-      dueDate: '2024-04-30',
-      attachments: 2,
-      assignedTo: ['Development Team'],
-      createdBy: {
-        name: 'Tech Lead',
-        avatar: undefined
-      }
-    },
-    {
-      id: '3',
-      title: 'Reduce customer churn by 15%',
-      description: 'Implement customer retention strategies and improve support processes.',
-      priority: 'high' as const,
-      status: 'completed' as const,
-      progress: 100,
-      dueDate: '2024-02-28',
-      attachments: 8,
-      assignedTo: ['Customer Success'],
-      createdBy: {
-        name: 'Head of Operations',
-        avatar: undefined
-      }
-    }
-  ];
+  // Use centralized mock data
+  const sampleGoals = mockGoals;
 
   function handleGoalAction(action: string, goalId: string) {
     console.log(`${action} goal:`, goalId);
