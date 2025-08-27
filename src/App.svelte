@@ -115,8 +115,6 @@
               {task}
               isSelected={selectedTaskId === task.id}
               onSelect={handleTaskSelect}
-              onEdit={handleTaskEdit}
-              onDelete={handleTaskDelete}
             />
           {/each}
         </div>

@@ -22,8 +22,6 @@
 
   export let isSelected: boolean = false;
   export let onSelect: (taskId: string) => void = () => {};
-  export let onEdit: (taskId: string) => void = () => {};
-  export let onDelete: (taskId: string) => void = () => {};
 
   const statusConfig = {
     'not-started': { label: 'Incomplete', color: 'bg-gray-200 text-gray-700' },
