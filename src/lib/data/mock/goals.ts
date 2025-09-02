@@ -7,8 +7,9 @@ export interface MockGoal {
   progress: number;
   dueDate: string;
   attachments: number;
-  assignedTo: string[];
-  createdBy: {
+  assignedTo: string[]; // Array of user IDs
+  createdBy: string; // User ID who created the goal
+  createdByUser: {
     name: string;
     avatar?: string;
   };
@@ -24,9 +25,10 @@ export const mockGoals: MockGoal[] = [
     progress: 65,
     dueDate: '2024-03-15',
     attachments: 5,
-    assignedTo: ['Marketing Team'],
-    createdBy: {
-      name: 'Product Manager',
+    assignedTo: ['user-2', 'user-1', 'user-4'], // Sarah Smith, John Doe, Emma Wilson
+    createdBy: 'user-3', // Mike Johnson (Product Manager)
+    createdByUser: {
+      name: 'Mike Johnson',
       avatar: undefined
     }
   },
@@ -39,9 +41,10 @@ export const mockGoals: MockGoal[] = [
     progress: 0,
     dueDate: '2024-04-30',
     attachments: 2,
-    assignedTo: ['Development Team'],
-    createdBy: {
-      name: 'Tech Lead',
+    assignedTo: ['user-1', 'user-6', 'user-8'], // John Doe, Lisa Chen, Alex Rodriguez
+    createdBy: 'user-3', // Mike Johnson (Product Manager)
+    createdByUser: {
+      name: 'Mike Johnson',
       avatar: undefined
     }
   },
@@ -54,9 +57,42 @@ export const mockGoals: MockGoal[] = [
     progress: 100,
     dueDate: '2024-02-28',
     attachments: 8,
-    assignedTo: ['Customer Success'],
-    createdBy: {
-      name: 'Head of Operations',
+    assignedTo: ['user-10', 'user-12', 'user-13'], // Angela, Tom Wilson, Jennifer Brown
+    createdBy: 'user-10', // Angela (HR Manager)
+    createdByUser: {
+      name: 'Angela',
+      avatar: undefined
+    }
+  },
+  {
+    id: '4',
+    title: 'Improve code quality and testing',
+    description: 'Establish better testing practices and code review processes across the engineering team.',
+    priority: 'medium',
+    status: 'in-progress',
+    progress: 40,
+    dueDate: '2024-05-15',
+    attachments: 3,
+    assignedTo: ['user-7', 'user-9'], // Chris Miller, Maria Garcia
+    createdBy: 'user-7', // Chris Miller (DevOps Engineer)
+    createdByUser: {
+      name: 'Chris Miller',
+      avatar: undefined
+    }
+  },
+  {
+    id: '5',
+    title: 'Enhance documentation standards',
+    description: 'Create comprehensive documentation guidelines and improve existing technical documentation.',
+    priority: 'low',
+    status: 'not-started',
+    progress: 0,
+    dueDate: '2024-06-30',
+    attachments: 1,
+    assignedTo: ['user-5', 'user-6'], // David Lee, Lisa Chen
+    createdBy: 'user-5', // David Lee (Technical Writer)
+    createdByUser: {
+      name: 'David Lee',
       avatar: undefined
     }
   }

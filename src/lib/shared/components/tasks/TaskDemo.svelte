@@ -3,6 +3,7 @@
   import { TaskService } from '$lib/services';
   import type { Task } from '$lib/shared/models';
   import Button from '$lib/shared/components/buttons/Button.svelte';
+  import { mockTasks, mockUsers, getUserById, getUsersByIds } from '$lib/data/mock';
 
   // Example user ID (replace with actual user ID from Firebase Auth)
   const userId = 'demo-user-123';
@@ -22,6 +23,9 @@
   };
 
   let editingTaskId: string | null = null;
+
+  // Mock data showcase
+  let selectedTask = mockTasks[0];
 
   onMount(() => {
     loadTasks();
