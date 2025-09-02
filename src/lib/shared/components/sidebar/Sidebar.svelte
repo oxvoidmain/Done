@@ -14,47 +14,47 @@
 
     <!-- Navigation Menu -->
     <nav class="space-y-2">
-      <a href="/" class="flex items-center px-3 py-2 text-gray-700 rounded-lg hover:bg-gray-100 transition-colors {activePage === 'dashboard' ? 'bg-blue-600 text-white' : ''}">
+      <a href="/" class="flex items-center px-3 py-2 text-gray-700 rounded-lg transition-colors {activePage === 'dashboard' ? 'bg-blue-600 text-white' : 'hover:bg-gray-100'}">
         <Icon icon={navigationIcons.dashboard} class="w-5 h-5 mr-3" />
         Dashboard
       </a>
 
-      <a href="/tasks" class="flex items-center px-3 py-2 text-gray-700 rounded-lg hover:bg-gray-100 transition-colors {activePage === 'tasks' ? 'bg-blue-600 text-white' : ''}">
+      <a href="/tasks" class="flex items-center px-3 py-2 text-gray-700 rounded-lg transition-colors {activePage === 'tasks' ? 'bg-blue-600 text-white' : 'hover:bg-gray-100'}">
         <Icon icon={navigationIcons.tasks} class="w-5 h-5 mr-3" />
         Tasks
       </a>
 
-      <a href="/goals" class="flex items-center px-3 py-2 text-gray-700 rounded-lg hover:bg-gray-100 transition-colors {activePage === 'goals' ? 'bg-blue-600 text-white' : ''}">
+      <a href="/goals" class="flex items-center px-3 py-2 text-gray-700 rounded-lg transition-colors {activePage === 'goals' ? 'bg-blue-600 text-white' : 'hover:bg-gray-100'}">
         <Icon icon={navigationIcons.goals} class="w-5 h-5 mr-3" />
         Goals
       </a>
 
-      <a href="/projects" class="flex items-center px-3 py-2 text-gray-700 rounded-lg hover:bg-gray-100 transition-colors {activePage === 'projects' ? 'bg-blue-600 text-white' : ''}">
+      <a href="/projects" class="flex items-center px-3 py-2 text-gray-700 rounded-lg transition-colors {activePage === 'projects' ? 'bg-blue-600 text-white' : 'hover:bg-gray-100'}">
         <Icon icon={navigationIcons.projects} class="w-5 h-5 mr-3" />
         Projects
       </a>
 
-      <a href="/decisions" class="flex items-center px-3 py-2 text-gray-700 rounded-lg hover:bg-gray-100 transition-colors {activePage === 'decisions' ? 'bg-blue-600 text-white' : ''}">
+      <a href="/decisions" class="flex items-center px-3 py-2 text-gray-700 rounded-lg transition-colors {activePage === 'decisions' ? 'bg-blue-600 text-white' : 'hover:bg-gray-100'}">
         <Icon icon={navigationIcons.decisions} class="w-5 h-5 mr-3" />
         Decisions
       </a>
 
-      <a href="/sop-vault" class="flex items-center px-3 py-2 text-gray-700 rounded-lg hover:bg-gray-100 transition-colors {activePage === 'sop-vault' ? 'bg-blue-600 text-white' : ''}">
+      <a href="/sop-vault" class="flex items-center px-3 py-2 text-gray-700 rounded-lg transition-colors {activePage === 'sop-vault' ? 'bg-blue-600 text-white' : 'hover:bg-gray-100'}">
         <Icon icon={navigationIcons.sopVault} class="w-5 h-5 mr-3" />
         SOP Vault
       </a>
 
-      <a href="/vendor-loop" class="flex items-center px-3 py-2 text-gray-700 rounded-lg hover:bg-gray-100 transition-colors {activePage === 'vendor-loop' ? 'bg-blue-600 text-white' : ''}">
+      <a href="/vendor-loop" class="flex items-center px-3 py-2 text-gray-700 rounded-lg transition-colors {activePage === 'vendor-loop' ? 'bg-blue-600 text-white' : 'hover:bg-gray-100'}">
         <Icon icon={navigationIcons.vendorLoop} class="w-5 h-5 mr-3" />
         Vendor Loop
       </a>
 
-      <a href="/ad-hoc" class="flex items-center px-3 py-2 text-gray-700 rounded-lg hover:bg-gray-100 transition-colors {activePage === 'ad-hoc' ? 'bg-blue-600 text-white' : ''}">
+      <a href="/ad-hoc" class="flex items-center px-3 py-2 text-gray-700 rounded-lg transition-colors {activePage === 'ad-hoc' ? 'bg-blue-600 text-white' : 'hover:bg-gray-100'}">
         <Icon icon={navigationIcons.adHoc} class="w-5 h-5 mr-3" />
         Ad Hoc
       </a>
 
-      <a href="/constraint-buster" class="flex items-center px-3 py-2 text-gray-700 rounded-lg hover:bg-gray-100 transition-colors {activePage === 'constraint-buster' ? 'bg-blue-600 text-white' : ''}">
+      <a href="/constraint-buster" class="flex items-center px-3 py-2 text-gray-700 rounded-lg transition-colors {activePage === 'constraint-buster' ? 'bg-blue-600 text-white' : 'hover:bg-gray-100'}">
         <Icon icon={navigationIcons.constraintBuster} class="w-5 h-5 mr-3" />
         Constraint Buster
       </a>
