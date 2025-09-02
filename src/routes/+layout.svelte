@@ -2,6 +2,6 @@
   import '../app.css';
 </script>
 
-<main class="min-h-screen flex flex-col" style="transform: scale(1.25); transform-origin: top left; width: 80%; height: 80%;">
+<main class="min-h-screen flex flex-col overflow-hidden" style="transform-origin: top left;">
   <slot />
 </main> 

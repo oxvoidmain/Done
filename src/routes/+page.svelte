@@ -8,15 +8,13 @@
   const upcomingGoals = mockUpcomingGoals;
 </script>
 
-<DashboardLayout title="Dashboard" activePage="dashboard">
+<!-- <DashboardLayout title="Dashboard" activePage="dashboard">
   <div class="space-y-6">
-    <!-- Welcome Section -->
     <div class="bg-gradient-to-r from-blue-600 to-purple-600 rounded-lg p-6 text-white">
       <h1 class="text-2xl font-bold mb-2">Welcome back!</h1>
       <p class="text-blue-100">Here's what's happening with your projects today.</p>
     </div>
 
-    <!-- Quick Stats -->
     <div class="grid grid-cols-1 md:grid-cols-4 gap-4">
       <div class="bg-white p-4 rounded-lg border border-gray-200">
         <div class="flex items-center">
@@ -75,9 +73,7 @@
       </div>
     </div>
 
-    <!-- Recent Activity -->
     <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
-      <!-- Recent Tasks -->
       <div class="bg-white rounded-lg border border-gray-200 p-6">
         <div class="flex items-center justify-between mb-4">
           <h3 class="text-lg font-semibold text-gray-900">Recent Tasks</h3>
@@ -98,7 +94,6 @@
         </div>
       </div>
 
-      <!-- Upcoming Goals -->
       <div class="bg-white rounded-lg border border-gray-200 p-6">
         <div class="flex items-center justify-between mb-4">
           <h3 class="text-lg font-semibold text-gray-900">Upcoming Goals</h3>
@@ -120,7 +115,6 @@
       </div>
     </div>
 
-    <!-- Coming Soon Features -->
     <div class="bg-gradient-to-r from-purple-50 to-blue-50 rounded-lg p-6">
       <h3 class="text-xl font-bold text-gray-900 mb-4">🚀 Coming Soon</h3>
       <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
@@ -161,5 +155,12 @@
         </div>
       </div>
     </div>
+  </div>
+</DashboardLayout> -->
+
+<DashboardLayout title="Dashboard" activePage="dashboard">
+  <div class="text-center py-12">
+    <h2 class="text-3xl font-bold text-gray-900 mb-4">Coming Soon</h2>
+    <p class="text-gray-600 text-lg">Dashboard page is under development.</p>
   </div>
 </DashboardLayout> 

@@ -9,12 +9,12 @@
   export let showFooterLinks: boolean = true;
 </script>
 
-<div class="min-h-screen flex flex-col">
+<div class="h-screen flex flex-col overflow-hidden">
   {#if showHeader}
     <Header {title} {showNav} />
   {/if}
   
-  <main class="flex-1 py-8 px-4 md:px-8 max-w-7xl mx-auto w-full">
+  <main class="flex-1 py-8 px-4 md:px-8 max-w-7xl mx-auto w-full overflow-y-auto">
     <slot />
   </main>
   

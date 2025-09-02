@@ -104,8 +104,10 @@
 </DashboardLayout>
 
 <!-- Task Drawer -->
-<!-- <TaskDrawer 
+{#if isDrawerOpen}
+<TaskDrawer 
   isOpen={isDrawerOpen}
   onClose={handleCloseDrawer}
   on:submit={handleTaskSubmit}
-/>  -->
+/> 
+{/if}

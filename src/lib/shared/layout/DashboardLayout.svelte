@@ -10,12 +10,12 @@
   export let onAddClick: (() => void) | undefined = undefined;
 </script>
 
-<div class="flex min-h-screen bg-gray-50">
+<div class="flex h-screen bg-gray-50 overflow-hidden">
   <!-- Sidebar -->
   <Sidebar {activePage} />
   
   <!-- Main Content Area -->
-  <div class="flex-1 ml-64 flex flex-col">
+  <div class="flex-1 ml-64 flex flex-col overflow-hidden">
     <!-- Top Bar -->
     <TopBar {title} {onAddClick} />
     
@@ -25,7 +25,7 @@
     {/if}
     
     <!-- Main Content -->
-    <main class="flex-1 px-6 py-4">
+    <main class="flex-1 px-6 py-4 overflow-y-auto">
       <slot />
     </main>
   </div>
