@@ -20,6 +20,40 @@ import { FIREBASE_COLLECTIONS } from '$lib/shared/constants/firebase';
 const COLLECTION_NAME = FIREBASE_COLLECTIONS.TASKS;
 
 export class TaskService {
+
+  static async getAllTasks(): Promise<ApiResponse<Task[]>> {
+    try {
+      const tasksQuery = query(collection(db, COLLECTION_NAME));
+      const querySnapshot = await getDocs(tasksQuery);
+      const tasks: Task[] = [];
+      querySnapshot.forEach((doc) => {
+        const data = doc.data();
+        tasks.push({
+          id: doc.id,
+          title: data.title,
+          description: data.description || '',
+          completed: data.completed || false,
+          createdBy: data.createdBy,
+          assignedTo: data.assignedTo || [],
+          createdAt: data.createdAt?.toDate() || new Date(),
+          updatedAt: data.updatedAt?.toDate() || new Date(),
+          dueDate: data.dueDate?.toDate() || undefined,
+          startedDate: data.startedDate?.toDate() || undefined,
+          priority: data.priority || 'medium'
+        });
+      });
+      return {
+        success: true,
+        data: tasks
+      };
+    } catch (error) {
+      console.error('Error fetching all tasks:', error);
+      return {
+        success: false,
+        error: error instanceof Error ? error.message : 'Failed to fetch all tasks'
+      };
+    }
+  }
   /**
    * Get all tasks for a specific user
    */
@@ -138,6 +172,8 @@ export class TaskService {
         createdAt: serverTimestamp(),
         updatedAt: serverTimestamp()
       };
+
+      console.log('db', db);
 
       const docRef = await addDoc(collection(db, COLLECTION_NAME), taskData);
       
