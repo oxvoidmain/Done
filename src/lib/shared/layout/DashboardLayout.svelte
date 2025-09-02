@@ -7,16 +7,17 @@
   export let activePage: string = 'dashboard';
   export let showFilters: boolean = false;
   export let activeFilter: string = 'all';
+  export let onAddClick: (() => void) | undefined = undefined;
 </script>
 
-<div class="flex h-screen bg-gray-50">
+<div class="flex min-h-screen bg-gray-50">
   <!-- Sidebar -->
   <Sidebar {activePage} />
   
   <!-- Main Content Area -->
   <div class="flex-1 ml-64 flex flex-col">
     <!-- Top Bar -->
-    <TopBar {title} />
+    <TopBar {title} {onAddClick} />
     
     <!-- Filter Tabs (optional) -->
     {#if showFilters}
@@ -24,7 +25,7 @@
     {/if}
     
     <!-- Main Content -->
-    <main class="flex-1 overflow-auto px-6 py-4">
+    <main class="flex-1 px-6 py-4">
       <slot />
     </main>
   </div>

@@ -2,6 +2,7 @@
   export let title: string = 'Page Title';
   export let showSearch: boolean = true;
   export let showAddButton: boolean = true;
+  export let onAddClick: (() => void) | undefined = undefined;
 </script>
 
 <header class="bg-white border-b border-gray-200 px-6 py-4 flex items-center justify-between">
@@ -13,7 +14,11 @@
     <div class="flex items-center justify-center pl-4 pr-1 space-x-3 ">
       <!-- Add Button -->
       {#if showAddButton}
-        <button class="p-2 bg-blue-600 text-white rounded-full hover:bg-blue-700 transition-colors" aria-label="Add new item">
+        <button 
+          class="p-2 bg-blue-600 text-white rounded-full hover:bg-blue-700 transition-colors" 
+          aria-label="Add new item"
+          on:click={onAddClick}
+        >
           <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"></path>
           </svg>

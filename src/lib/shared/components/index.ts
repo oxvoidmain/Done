@@ -9,6 +9,7 @@ export { default as FilterTabs } from './filters/FilterTabs.svelte';
 // Task-related components
 export { default as TaskCard } from './tasks/TaskCard.svelte';
 export { default as TaskList } from './tasks/TaskList.svelte';
+export { default as TaskDrawer } from './TaskDrawer.svelte';
 
 // Badge components
 export { default as StatusBadge } from './badges/StatusBadge.svelte';

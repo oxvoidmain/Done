@@ -1,6 +1,6 @@
 <script lang="ts">
   import DashboardLayout from '$lib/shared/layout/DashboardLayout.svelte';
-  import { TaskCard, StatusBadge, PriorityBadge, Button, UserAvatar } from '$lib/shared/components';
+  import { TaskCard, StatusBadge, PriorityBadge, Button, UserAvatar, TaskDrawer } from '$lib/shared/components';
   import { mockTasks } from '$lib/data/mock';
 
   // Use centralized mock data
@@ -9,6 +9,7 @@
   let selectedTasks: string[] = [];
   let draggedTaskId: string | null = null;
   let draggedOverTaskId: string | null = null;
+  let isDrawerOpen = false;
 
   function handleTaskSelect(taskId: string) {
     if (selectedTasks.includes(taskId)) {
@@ -64,11 +65,24 @@
   }
 
   function handleAddTask() {
-    console.log('Add new task');
+    isDrawerOpen = true;
+  }
+
+  function handleCloseDrawer() {
+    isDrawerOpen = false;
+  }
+
+  function handleTaskSubmit(event: CustomEvent) {
+    const newTask = event.detail;
+    console.log('New task submitted:', newTask);
+    
+    // Here you would typically save the task to your backend
+    // For now, we'll just close the drawer
+    isDrawerOpen = false;
   }
 </script>
 
-<DashboardLayout title="Tasks" activePage="tasks" showFilters={true} activeFilter="all">
+<DashboardLayout title="Tasks" activePage="tasks" showFilters={true} activeFilter="all" onAddClick={handleAddTask}>
   <div class="space-y-6">
     <!-- Task cards showcase -->
     <div class="space-y-4">
@@ -87,4 +101,11 @@
       {/each}
     </div>
   </div>
-</DashboardLayout> 
+</DashboardLayout>
+
+<!-- Task Drawer -->
+<!-- <TaskDrawer 
+  isOpen={isDrawerOpen}
+  onClose={handleCloseDrawer}
+  on:submit={handleTaskSubmit}
+/>  -->

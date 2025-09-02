@@ -5,7 +5,7 @@
   export let activePage: string = 'tasks';
 </script>
 
-<aside class="w-64 bg-white border-r border-gray-200 h-screen fixed left-0 top-0 z-30">
+<aside class="w-64 bg-white border-r border-gray-200 min-h-screen fixed left-0 top-0 z-30">
   <div class="p-6">
     <!-- Brand -->
     <div class="mb-8">
