@@ -24,7 +24,7 @@
     {/if}
     
     <!-- Main Content -->
-    <main class="flex-1 overflow-auto p-6">
+    <main class="flex-1 overflow-auto px-6 py-4">
       <slot />
     </main>
   </div>
