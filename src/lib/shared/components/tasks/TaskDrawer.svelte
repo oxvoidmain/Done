@@ -17,18 +17,10 @@
     dueDate: ''
   };
   
-  const priorityOptions = [
-    { value: 'low', label: 'Low' },
-    { value: 'medium', label: 'Medium' },
-    { value: 'high', label: 'High' }
-  ];
+  import { TASK_PRIORITY_OPTIONS, TASK_STATUS_OPTIONS } from '$lib/shared/constants/task';
   
-  const statusOptions = [
-    { value: 'todo', label: 'To Do' },
-    { value: 'in-progress', label: 'In Progress' },
-    { value: 'review', label: 'Review' },
-    { value: 'done', label: 'Done' }
-  ];
+  const priorityOptions = TASK_PRIORITY_OPTIONS;
+  const statusOptions = TASK_STATUS_OPTIONS;
   
   function handleSubmit() {
     dispatch('submit', formData);

@@ -7,15 +7,9 @@
   export let size: 'xs' | 'sm' | 'md' | 'lg' | 'xl' = 'md';
   export let showTooltip: boolean = false;
 
-  const sizeConfig = {
-    'xs': 'w-6 h-6 text-xs',
-    'sm': 'w-8 h-8 text-sm',
-    'md': 'w-10 h-10 text-base',
-    'lg': 'w-12 h-12 text-lg',
-    'xl': 'w-16 h-16 text-xl'
-  };
-
-  const sizeClasses = sizeConfig[size];
+  import { UI_AVATAR_SIZE_CONFIG } from '$lib/shared/constants/ui';
+  
+  const sizeClasses = UI_AVATAR_SIZE_CONFIG[size];
 
   function getInitials(name: string): string {
     return name

@@ -12,7 +12,9 @@ import {
   where 
 } from 'firebase/firestore';
 
-const COLLECTION_NAME = 'goals';
+import { FIREBASE_COLLECTIONS } from '$lib/shared/constants/firebase';
+
+const COLLECTION_NAME = FIREBASE_COLLECTIONS.GOALS;
 
 export class GoalService {
   // static async getGoals(userId: string): Promise<ApiResponse<Goal[]>> {

@@ -3,13 +3,9 @@
   export let onClick: (mention: string) => void = () => {};
   export let size: 'sm' | 'md' | 'lg' = 'sm';
 
-  const sizeConfig = {
-    'sm': 'text-sm',
-    'md': 'text-base',
-    'lg': 'text-lg'
-  };
-
-  const sizeClasses = sizeConfig[size];
+  import { UI_SIZE_CONFIG } from '$lib/shared/constants/ui';
+  
+  const sizeClasses = UI_SIZE_CONFIG[size];
 
   function handleClick() {
     onClick(mention);

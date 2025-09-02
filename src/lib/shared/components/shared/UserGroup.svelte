@@ -10,6 +10,8 @@
   export let size: 'xs' | 'sm' | 'md' | 'lg' | 'xl' = 'md';
   export let showTooltip: boolean = false;
 
+  import { UI_AVATAR_SIZE_CONFIG } from '$lib/shared/constants/ui';
+  
   const visibleUsers = users.slice(0, maxVisible);
   const remainingCount = users.length - maxVisible;
 </script>

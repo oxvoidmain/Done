@@ -28,18 +28,10 @@
   export let onDragEnd: () => void = () => {};
   export let isDragOver: boolean = false;
 
-  const statusConfig = {
-    'not-started': { label: 'Incomplete', color: 'bg-gray-200 text-gray-700' },
-    'in-progress': { label: 'In Progress', color: 'bg-blue-100 text-blue-700' },
-    'completed': { label: 'Completed', color: 'bg-green-100 text-green-700' },
-    'overdue': { label: 'Overdue', color: 'bg-red-100 text-red-700' }
-  };
-
-  const priorityConfig = {
-    'low': { label: 'Low', color: 'bg-green-100 text-green-700' },
-    'medium': { label: 'Medium', color: 'bg-yellow-100 text-yellow-700' },
-    'high': { label: 'High', color: 'bg-red-100 text-red-700' }
-  };
+  import { TASK_STATUS_CONFIG, TASK_PRIORITY_CONFIG } from '$lib/shared/constants/task';
+  
+  const statusConfig = TASK_STATUS_CONFIG;
+  const priorityConfig = TASK_PRIORITY_CONFIG;
 
   const status = statusConfig[task.status];
   const priority = priorityConfig[task.priority];

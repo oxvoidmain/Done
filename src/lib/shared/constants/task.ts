@@ -1,0 +1,29 @@
+// Task-related constants
+
+export const TASK_COLLECTION_NAME = 'tasks';
+
+export const TASK_PRIORITY_OPTIONS = [
+  { value: 'low', label: 'Low' },
+  { value: 'medium', label: 'Medium' },
+  { value: 'high', label: 'High' }
+] as const;
+
+export const TASK_STATUS_OPTIONS = [
+  { value: 'todo', label: 'To Do' },
+  { value: 'in-progress', label: 'In Progress' },
+  { value: 'review', label: 'Review' },
+  { value: 'done', label: 'Done' }
+] as const;
+
+export const TASK_STATUS_CONFIG = {
+  'not-started': { label: 'Incomplete', color: 'bg-gray-200 text-gray-700' },
+  'in-progress': { label: 'In Progress', color: 'bg-blue-100 text-blue-700' },
+  'completed': { label: 'Completed', color: 'bg-green-100 text-green-700' },
+  'overdue': { label: 'Overdue', color: 'bg-red-100 text-red-700' }
+} as const;
+
+export const TASK_PRIORITY_CONFIG = {
+  'low': { label: 'Low', color: 'bg-green-100 text-green-700' },
+  'medium': { label: 'Medium', color: 'bg-yellow-100 text-yellow-700' },
+  'high': { label: 'High', color: 'bg-red-100 text-red-700' }
+} as const; 

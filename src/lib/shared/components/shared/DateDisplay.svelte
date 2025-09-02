@@ -5,13 +5,9 @@
   export let size: 'sm' | 'md' | 'lg' = 'sm';
   export let isOverdue: boolean = false;
 
-  const sizeConfig = {
-    'sm': 'text-xs',
-    'md': 'text-sm',
-    'lg': 'text-base'
-  };
-
-  const sizeClasses = sizeConfig[size];
+  import { UI_SIZE_CONFIG } from '$lib/shared/constants/ui';
+  
+  const sizeClasses = UI_SIZE_CONFIG[size];
 
   function formatDate(dateString: string): string {
     return new Date(dateString).toLocaleDateString('en-GB', { 

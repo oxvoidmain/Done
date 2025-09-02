@@ -3,20 +3,10 @@
   export let linkText: string = 'Linked to';
   export let size: 'sm' | 'md' | 'lg' = 'sm';
 
-  const sizeConfig = {
-    'sm': 'text-xs',
-    'md': 'text-sm',
-    'lg': 'text-base'
-  };
-
-  const iconSizeConfig = {
-    'sm': 'w-3 h-3',
-    'md': 'w-4 h-4',
-    'lg': 'w-5 h-5'
-  };
-
-  const sizeClasses = sizeConfig[size];
-  const iconSizeClasses = iconSizeConfig[size];
+  import { UI_SIZE_CONFIG, UI_ICON_SIZE_CONFIG } from '$lib/shared/constants/ui';
+  
+  const sizeClasses = UI_SIZE_CONFIG[size];
+  const iconSizeClasses = UI_ICON_SIZE_CONFIG[size];
 </script>
 
 {#if isLinked}
