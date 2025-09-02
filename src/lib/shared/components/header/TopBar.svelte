@@ -7,10 +7,10 @@
 <header class="bg-white border-b border-gray-200 px-6 py-4 flex items-center justify-between">
 
   <!-- Middle: Add Button and Menu -->
-  <div class="flex items-center space-x-2 w-[50%] justify-between">
+  <div class="flex items-center space-x-2 justify-start">
       <!-- Left Side: Title -->
     <h1 class="text-2xl font-bold text-gray-900">{title}</h1>
-    <div class="flex items-center justify-center space-x-3 ">
+    <div class="flex items-center justify-center pl-4 pr-1 space-x-3 ">
       <!-- Add Button -->
       {#if showAddButton}
         <button class="p-1 bg-blue-600 text-white rounded-full hover:bg-blue-700 transition-colors" aria-label="Add new item">
