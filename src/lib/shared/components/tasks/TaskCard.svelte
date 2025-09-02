@@ -63,10 +63,11 @@
       <div class="mb-3">
         <div class="flex items-center space-x-2">
           <input 
-            type="radio" 
+            type="checkbox" 
             checked={isSelected}
             on:change={() => onSelect(task.id)}
-            class="w-4 h-4 text-blue-600 border-gray-300 focus:ring-blue-500"
+            class="w-4 h-4 text-gray-600 rounded-full focus:ring-gray-500 focus:ring-2"
+            style="accent-color: rgb(156 163 175); -webkit-appearance: none; appearance: none; border: 2px solid rgb(156 163 175); background-color: {isSelected ? 'rgb(209 213 219)' : 'rgb(243 244 246)'};"
           />
           <h3 class="text-lg font-semibold text-gray-900 mb-1 pl-2">{task.title}</h3>
         </div>

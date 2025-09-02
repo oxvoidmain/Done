@@ -6,10 +6,14 @@
   // Use centralized mock data
   const sampleTasks = mockTasks;
 
-  let selectedTaskId: string | null = null;
+  let selectedTasks: string[] = [];
 
   function handleTaskSelect(taskId: string) {
-    selectedTaskId = taskId;
+    if (selectedTasks.includes(taskId)) {
+      selectedTasks = selectedTasks.filter(id => id !== taskId);
+    } else {
+      selectedTasks = [...selectedTasks, taskId];
+    }
   }
 
   function handleTaskEdit(taskId: string) {
@@ -33,7 +37,7 @@
       {#each sampleTasks as task}
         <TaskCard 
           {task}
-          isSelected={selectedTaskId === task.id}
+          isSelected={selectedTasks.includes(task.id)}
           onSelect={handleTaskSelect}
         />
       {/each}
