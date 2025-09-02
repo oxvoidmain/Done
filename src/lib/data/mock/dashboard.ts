@@ -1,8 +1,7 @@
-export interface MockDashboardTask {
-  id: string;
-  title: string;
+import type { Task } from '$lib/shared/models';
+
+export interface MockDashboardTask extends Pick<Task, 'id' | 'title' | 'priority'> {
   status: 'not-started' | 'in-progress' | 'completed' | 'overdue';
-  priority: 'low' | 'medium' | 'high';
 }
 
 export interface MockDashboardGoal {

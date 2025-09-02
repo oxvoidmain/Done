@@ -228,20 +228,31 @@ Filter tabs component for task filtering.
 
 ## Data Types
 
-### Task Object
+### Core Task Model
 ```typescript
 interface Task {
   id: string;
   title: string;
-  description: string;
+  description?: string;
+  completed: boolean;
+  createdBy: string; // User ID
+  assignedTo: string[]; // Array of user IDs
+  createdAt: Date;
+  updatedAt: Date;
+  dueDate?: Date;
+  startedDate?: Date;
   priority: 'low' | 'medium' | 'high';
+}
+```
+
+### UI Task Interface (extends Task)
+```typescript
+interface UITask extends Task {
   status: 'not-started' | 'in-progress' | 'completed' | 'overdue';
-  startDate: string;
-  dueDate: string;
+  startDate: string; // Planned start date
   isLinked: boolean;
   attachments: number;
-  assignedTo: string[];
-  createdBy: {
+  createdByUser: {
     name: string;
     avatar?: string;
   };

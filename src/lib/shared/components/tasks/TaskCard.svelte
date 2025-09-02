@@ -1,24 +1,9 @@
 <script lang="ts">
   import Icon from '@iconify/svelte';
   import { taskIcons } from '../icons/index.js';
+  import type { UITask } from '$lib/shared/models';
   
-  export let task: {
-    id: string;
-    title: string;
-    description: string;
-    priority: 'low' | 'medium' | 'high';
-    status: 'not-started' | 'in-progress' | 'completed' | 'overdue';
-    startDate: string;
-    dueDate: string;
-    isLinked: boolean;
-    attachments: number;
-    assignedTo: string[];
-    createdBy: {
-      name: string;
-      avatar?: string;
-    };
-    mentions?: string[];
-  };
+  export let task: UITask;
 
   export let isSelected: boolean = false;
   export let onSelect: (taskId: string) => void = () => {};
@@ -72,16 +57,18 @@
           <h3 class="text-lg font-semibold text-gray-900 mb-1 pl-2">{task.title}</h3>
         </div>
         <p class="text-gray-600 text-sm leading-relaxed pl-8">
-          {#each task.description.split(' ') as word}
-            {#if word.startsWith('@')}
-              <span class="text-blue-600 font-medium">{word}</span>
-            {:else}
-              {word}
+          {#if task.description}
+            {#each task.description.split(' ') as word}
+              {#if word.startsWith('@')}
+                <span class="text-blue-600 font-medium">{word}</span>
+              {:else}
+                {word}
+              {/if}
+              {' '}
+            {/each}
+            {#if task.description.length > 100}
+              <span class="text-blue-600 cursor-pointer">...More</span>
             {/if}
-            {' '}
-          {/each}
-          {#if task.description.length > 100}
-            <span class="text-blue-600 cursor-pointer">...More</span>
           {/if}
         </p>
       </div>
@@ -108,10 +95,10 @@
       <!-- Middle row: Dates -->
       <div class="flex items-center space-x-2">
         <div class="px-3 py-1 bg-white text-gray-700 rounded-full text-xs font-medium">
-          Start {new Date(task.startDate).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' })}
+          Start {task.startDate ? new Date(task.startDate).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' }) : 'Not set'}
         </div>
         <div class="px-3 py-1 bg-red-100 text-red-700 rounded-full text-xs font-medium">
-          Due {new Date(task.dueDate).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' })}
+          Due {task.dueDate ? task.dueDate.toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' }) : 'Not set'}
         </div>
       </div>
 
@@ -158,14 +145,14 @@
 
         <!-- Created by -->
         <div class="flex items-center px-3 py-1 bg-[#2e5283] text-white rounded-full text-xs font-medium">
-          {#if task.createdBy.avatar}
-            <img src={task.createdBy.avatar} alt={task.createdBy.name} class="w-5 h-5 rounded-full mr-2" />
+          {#if task.createdByUser.avatar}
+            <img src={task.createdByUser.avatar} alt={task.createdByUser.name} class="w-5 h-5 rounded-full mr-2" />
           {:else}
             <div class="w-5 h-5 bg-gray-300 rounded-full mr-2 flex items-center justify-center text-xs font-medium text-gray-700">
-              {task.createdBy.name.charAt(0).toUpperCase()}
+              {task.createdByUser.name.charAt(0).toUpperCase()}
             </div>
           {/if}
-          <span>Created by {task.createdBy.name}</span>
+          <span>Created by {task.createdByUser.name}</span>
         </div>
       </div>
     </div>

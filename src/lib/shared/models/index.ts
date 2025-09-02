@@ -14,11 +14,26 @@ export interface Task {
   title: string;
   description?: string;
   completed: boolean;
-  userId: string;
+  createdBy: string; // User ID who created the task
+  assignedTo: string[]; // Array of user IDs assigned to the task
   createdAt: Date;
   updatedAt: Date;
   dueDate?: Date;
+  startedDate?: Date;
   priority: 'low' | 'medium' | 'high';
+}
+
+// UI-specific task interface for components
+export interface UITask extends Task {
+  status: 'not-started' | 'in-progress' | 'completed' | 'overdue';
+  startDate: string; // Planned start date
+  isLinked: boolean;
+  attachments: number;
+  createdByUser: {
+    name: string;
+    avatar?: string;
+  };
+  mentions?: string[];
 }
 
 export interface Goal {

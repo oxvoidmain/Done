@@ -1,23 +1,8 @@
 <script lang="ts">
   import TaskCard from './TaskCard.svelte';
+  import type { UITask } from '$lib/shared/models';
   
-  export let tasks: Array<{
-    id: string;
-    title: string;
-    description: string;
-    priority: 'low' | 'medium' | 'high';
-    status: 'not-started' | 'in-progress' | 'completed' | 'overdue';
-    startDate: string;
-    dueDate: string;
-    isLinked: boolean;
-    attachments: number;
-    assignedTo: string[];
-    createdBy: {
-      name: string;
-      avatar?: string;
-    };
-    mentions?: string[];
-  }> = [];
+  export let tasks: UITask[] = [];
 
   export let selectedTasks: string[] = [];
   export let onTaskSelect: (taskId: string) => void = () => {};
@@ -54,8 +39,6 @@
         {task}
         isSelected={selectedTasks.includes(task.id)}
         onSelect={handleTaskSelect}
-        onEdit={handleTaskEdit}
-        onDelete={handleTaskDelete}
       />
     {/each}
   {/if}
