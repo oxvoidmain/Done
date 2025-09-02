@@ -4,9 +4,11 @@
   import { mockTasks } from '$lib/data/mock';
 
   // Use centralized mock data
-  const sampleTasks = mockTasks;
+  let sampleTasks = [...mockTasks];
 
   let selectedTasks: string[] = [];
+  let draggedTaskId: string | null = null;
+  let draggedOverTaskId: string | null = null;
 
   function handleTaskSelect(taskId: string) {
     if (selectedTasks.includes(taskId)) {
@@ -14,6 +16,43 @@
     } else {
       selectedTasks = [...selectedTasks, taskId];
     }
+  }
+
+  function handleDragStart(e: DragEvent, taskId: string) {
+    if (e.dataTransfer) {
+      e.dataTransfer.effectAllowed = 'move';
+      e.dataTransfer.setData('text/plain', taskId);
+      draggedTaskId = taskId;
+    }
+  }
+
+  function handleDragOver(e: DragEvent, taskId: string) {
+    e.preventDefault();
+    if (e.dataTransfer) {
+      e.dataTransfer.dropEffect = 'move';
+      draggedOverTaskId = taskId;
+    }
+  }
+
+  function handleDrop(e: DragEvent, targetTaskId: string) {
+    e.preventDefault();
+    if (draggedTaskId && draggedTaskId !== targetTaskId) {
+      const draggedIndex = sampleTasks.findIndex(task => task.id === draggedTaskId);
+      const targetIndex = sampleTasks.findIndex(task => task.id === targetTaskId);
+      
+      if (draggedIndex !== -1 && targetIndex !== -1) {
+        const [draggedTask] = sampleTasks.splice(draggedIndex, 1);
+        sampleTasks.splice(targetIndex, 0, draggedTask);
+        sampleTasks = [...sampleTasks]; // Trigger reactivity
+      }
+    }
+    draggedTaskId = null;
+    draggedOverTaskId = null;
+  }
+
+  function handleDragEnd() {
+    draggedTaskId = null;
+    draggedOverTaskId = null;
   }
 
   function handleTaskEdit(taskId: string) {
@@ -39,6 +78,11 @@
           {task}
           isSelected={selectedTasks.includes(task.id)}
           onSelect={handleTaskSelect}
+          onDragStart={(e) => handleDragStart(e, task.id)}
+          onDragOver={(e) => handleDragOver(e, task.id)}
+          onDrop={(e) => handleDrop(e, task.id)}
+          onDragEnd={handleDragEnd}
+          isDragOver={draggedOverTaskId === task.id}
         />
       {/each}
     </div>

@@ -22,6 +22,11 @@
 
   export let isSelected: boolean = false;
   export let onSelect: (taskId: string) => void = () => {};
+  export let onDragStart: (e: DragEvent) => void = () => {};
+  export let onDragOver: (e: DragEvent) => void = () => {};
+  export let onDrop: (e: DragEvent) => void = () => {};
+  export let onDragEnd: () => void = () => {};
+  export let isDragOver: boolean = false;
 
   const statusConfig = {
     'not-started': { label: 'Incomplete', color: 'bg-gray-200 text-gray-700' },
@@ -40,20 +45,23 @@
   const priority = priorityConfig[task.priority];
 </script>
 
-<div class="bg-gray-100 border border-gray-200 rounded-lg p-4 hover:shadow-md transition-shadow shadow-sm">
+<div class="bg-gray-100 border border-gray-200 rounded-lg p-4 hover:shadow-md transition-shadow shadow-sm {isDragOver ? 'border-blue-400 bg-blue-50' : ''}" 
+     draggable="true"
+     role="button"
+     tabindex="0"
+     on:dragstart={onDragStart}
+     on:dragover={onDragOver}
+     on:drop={onDrop}
+     on:dragend={onDragEnd}>
   <div class="flex items-center space-x-3">
     <!-- Left side: Drag handle and checkbox -->
     <div class="h-full flex flex-col items-center space-y-2 pt-1">
       <!-- Drag handle -->
-      <button class="text-gray-500 hover:text-gray-700 cursor-move flex justify-center items-center w-8 h-8 rounded-full hover:bg-gray-100 transition-colors" aria-label="Drag to reorder">
-        <!-- <svg class="w-6 h-8" fill="currentColor" viewBox="0 0 24 24">
-          <path d="M8 6a2 2 0 11-4 0 2 2 0 014 0zM8 12a2 2 0 11-4 0 2 2 0 014 0zM8 18a2 2 0 11-4 0 2 2 0 014 0zM20 6a2 2 0 11-4 0 2 2 0 014 0zM20 12a2 2 0 11-4 0 2 2 0 014 0zM20 18a2 2 0 11-4 0 2 2 0 014 0z"/>
-        </svg> -->
+      <div class="text-gray-500 hover:text-gray-700 cursor-move flex justify-center items-center w-8 h-8 rounded-full hover:bg-gray-100 transition-colors" aria-label="Drag to reorder">
         <svg class="w-5 h-6" fill="currentColor" viewBox="0 0 24 36">
           <path d="M8 6a2 2 0 11-4 0 2 2 0 014 0zM8 18a2 2 0 11-4 0 2 2 0 014 0zM8 30a2 2 0 11-4 0 2 2 0 014 0zM20 6a2 2 0 11-4 0 2 2 0 014 0zM20 18a2 2 0 11-4 0 2 2 0 014 0zM20 30a2 2 0 11-4 0 2 2 0 014 0z"/>
         </svg>
-        
-      </button>
+      </div>
     </div>
     
 
