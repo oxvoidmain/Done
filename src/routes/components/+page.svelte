@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { onMount } from 'svelte';
   import { 
     TaskCard, 
     TaskList, 
@@ -14,15 +15,77 @@
     FilterTabs,
     TopBar
   } from '$lib/shared/components';
-  import { mockTaskForComponents, mockTasksForComponents, mockUsers } from '$lib/data/mock';
+  import { TaskService, UserService } from '$lib/services';
+  import type { Task, User, UITask } from '$lib/shared/models';
 
-  // Use centralized mock data
-  const sampleTask = mockTaskForComponents;
-  const sampleTasks = mockTasksForComponents;
-  const sampleUsers = mockUsers;
+  // Use real data services instead of mock data
+  let sampleTask: UITask | null = null;
+  let sampleTasks: UITask[] = [];
+  let sampleUsers: User[] = [];
+  let loading = true;
+  let error = '';
 
   let selectedTasks: string[] = [];
   let activeFilter = 'all';
+
+  onMount(async () => {
+    await loadComponentData();
+  });
+
+  async function loadComponentData() {
+    loading = true;
+    error = '';
+    
+    try {
+      // Load data in parallel
+      const [tasksResult, usersResult] = await Promise.all([
+        TaskService.getAllTasks(),
+        UserService.getAllUsers()
+      ]);
+      
+      if (tasksResult.success && tasksResult.data) {
+        // Convert first task to UITask format for display
+        if (tasksResult.data.length > 0) {
+          const firstTask = tasksResult.data[0];
+          sampleTask = {
+            ...firstTask,
+            status: firstTask.completed ? 'completed' : (firstTask.startedDate ? 'in-progress' : 'not-started'),
+            startDate: firstTask.startedDate ? firstTask.startedDate.toISOString() : '',
+            isLinked: false,
+            attachments: 0,
+            createdByUser: { name: 'Unknown User', avatar: undefined },
+            mentions: [],
+            assignedTo: firstTask.assignedTo || [],
+            description: firstTask.description || '',
+            priority: firstTask.priority || 'medium'
+          };
+          
+          // Convert all tasks to UITask format
+          sampleTasks = tasksResult.data.map(task => ({
+            ...task,
+            status: task.completed ? 'completed' : (task.startedDate ? 'in-progress' : 'not-started'),
+            startDate: task.startedDate ? task.startedDate.toISOString() : '',
+            isLinked: false,
+            attachments: 0,
+            createdByUser: { name: 'Unknown User', avatar: undefined },
+            mentions: [],
+            assignedTo: task.assignedTo || [],
+            description: task.description || '',
+            priority: task.priority || 'medium'
+          }));
+        }
+      }
+      
+      if (usersResult.success && usersResult.data) {
+        sampleUsers = usersResult.data;
+      }
+    } catch (err) {
+      error = 'Failed to load component data';
+      console.error(err);
+    } finally {
+      loading = false;
+    }
+  }
 
   function handleTaskSelect(taskId: string) {
     if (selectedTasks.includes(taskId)) {
@@ -52,29 +115,46 @@
     <section class="mb-12">
       <h2 class="text-2xl font-semibold text-gray-900 mb-6">Task Components</h2>
       
-      <!-- Single Task Card -->
-      <div class="mb-8">
-        <h3 class="text-lg font-medium text-gray-900 mb-4">TaskCard Component</h3>
-        <div class="max-w-4xl">
-          <TaskCard 
-            task={sampleTask}
-            isSelected={selectedTasks.includes(sampleTask.id)}
-            onSelect={handleTaskSelect}
-          />
+      {#if error}
+        <div class="bg-red-100 border border-red-400 text-red-700 px-4 py-3 rounded mb-4">
+          {error}
         </div>
-      </div>
+      {/if}
 
-      <!-- Task List -->
-      <div class="mb-8">
-        <h3 class="text-lg font-medium text-gray-900 mb-4">TaskList Component</h3>
-        <div class="max-w-4xl">
-          <TaskList 
-            tasks={sampleTasks}
-            selectedTasks={selectedTasks}
-            onTaskSelect={handleTaskSelect}
-          />
+      {#if loading}
+        <div class="text-center py-8">
+          <div class="animate-spin rounded-full h-8 w-8 border-b-2 border-blue-600 mx-auto"></div>
+          <p class="mt-2 text-gray-600">Loading component data...</p>
         </div>
-      </div>
+      {:else if sampleTask}
+        <!-- Single Task Card -->
+        <div class="mb-8">
+          <h3 class="text-lg font-medium text-gray-900 mb-4">TaskCard Component</h3>
+          <div class="max-w-4xl">
+            <TaskCard 
+              task={sampleTask}
+              isSelected={selectedTasks.includes(sampleTask.id)}
+              onSelect={handleTaskSelect}
+            />
+          </div>
+        </div>
+
+        <!-- Task List -->
+        <div class="mb-8">
+          <h3 class="text-lg font-medium text-gray-900 mb-4">TaskList Component</h3>
+          <div class="max-w-4xl">
+            <TaskList 
+              tasks={sampleTasks}
+              selectedTasks={selectedTasks}
+              onTaskSelect={handleTaskSelect}
+            />
+          </div>
+        </div>
+      {:else}
+        <div class="text-center py-8 text-gray-500">
+          <p>No task data available to display components.</p>
+        </div>
+      {/if}
     </section>
 
     <!-- Badge Components Section -->

@@ -1,15 +1,16 @@
 <script lang="ts">
   import { onMount } from 'svelte';
-  import { TaskService } from '$lib/services';
-  import type { Task } from '$lib/shared/models';
+  import { TaskService, UserService } from '$lib/services';
+  import type { Task, User } from '$lib/shared/models';
   import Button from '$lib/shared/components/buttons/Button.svelte';
-  import { mockTasks, mockUsers, getUserById, getUsersByIds } from '$lib/data/mock';
 
   // Example user ID (replace with actual user ID from Firebase Auth)
   const userId = 'user-2';
   
   let tasks: Task[] = [];
+  let users: User[] = [];
   let loading = false;
+  let loadingUsers = false;
   let message = '';
   let error = '';
 
@@ -24,11 +25,11 @@
 
   let editingTaskId: string | null = null;
 
-  // Mock data showcase
-  let selectedTask = mockTasks[0];
+  // Real data showcase
+  let selectedTask: Task | null = null;
 
-  onMount(() => {
-    loadTasks();
+  onMount(async () => {
+    await Promise.all([loadTasks(), loadUsers()]);
   });
 
   async function loadTasks() {
@@ -39,6 +40,9 @@
       const result = await TaskService.getAllTasks();
       if (result.success) {
         tasks = result.data || [];
+        if (tasks.length > 0) {
+          selectedTask = tasks[0];
+        }
       } else {
         error = result.error || 'Failed to load tasks';
       }
@@ -47,6 +51,20 @@
       console.error(err);
     } finally {
       loading = false;
+    }
+  }
+
+  async function loadUsers() {
+    loadingUsers = true;
+    try {
+      const result = await UserService.getAllUsers();
+      if (result.success) {
+        users = result.data || [];
+      }
+    } catch (err) {
+      console.error('Error loading users:', err);
+    } finally {
+      loadingUsers = false;
     }
   }
 

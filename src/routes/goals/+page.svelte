@@ -1,10 +1,7 @@
 <script lang="ts">
   import DashboardLayout from '$lib/shared/layout/DashboardLayout.svelte';
   import { Button, UserAvatar, StatusBadge, PriorityBadge, AttachmentButton } from '$lib/shared/components';
-  import { mockGoals } from '$lib/data/mock';
 
-  // Use centralized mock data
-  const sampleGoals = mockGoals;
 
   function handleGoalAction(action: string, goalId: string) {
     console.log(`${action} goal:`, goalId);

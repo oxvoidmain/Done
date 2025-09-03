@@ -2,9 +2,8 @@
   import { onMount } from 'svelte';
   import DashboardLayout from '$lib/shared/layout/DashboardLayout.svelte';
   import { TaskCard, StatusBadge, PriorityBadge, Button, UserAvatar, TaskDrawer } from '$lib/shared/components';
-  import { TaskService, UserService } from '$lib/services';
+  import { TaskService, UserService, getUserById, getUsersByIds } from '$lib/services';
   import type { Task, UITask, User } from '$lib/shared/models';
-  import { getUserById } from '$lib/data/mock';
 
   // Use TaskService to fetch real data
   let tasks: Task[] = [];
@@ -34,60 +33,6 @@
     loadTasks();
   });
 
-  // Convert Task to UITask for TaskCard component (synchronous version for template)
-  // This function currently uses mock data for user information
-  // In the future, this can be enhanced to:
-  // 1. Use UserService to fetch real user data from Firebase
-  // 2. Cache user data to avoid repeated API calls
-  // 3. Handle user data loading states
-  function convertTaskToUITaskSync(task: Task): UITask {
-    // Determine status based on completion and due date
-    let status: 'not-started' | 'in-progress' | 'completed' | 'overdue' = 'not-started';
-    if (task.completed) {
-      status = 'completed';
-    } else if (task.dueDate && new Date() > task.dueDate) {
-      status = 'overdue';
-    } else if (task.startedDate) {
-      status = 'in-progress';
-    }
-
-    // Get user information from mock data for now (will be enhanced later)
-    let createdByUser = { name: 'Unknown User', avatar: undefined as string | undefined };
-    if (task.createdBy) {
-      const mockUser = getUserById(task.createdBy);
-      if (mockUser) {
-        createdByUser = {
-          name: mockUser.name,
-          avatar: mockUser.avatar
-        };
-        // // Add role/department info to the name if available
-        // if (mockUser.role || mockUser.department) {
-        //   const roleInfo = [mockUser.role, mockUser.department].filter(Boolean).join(' • ');
-        //   createdByUser.name = `${mockUser.name} (${roleInfo})`;
-        // }
-      }
-    }
-
-    // Get assigned users information
-    const assignedUsers = task.assignedTo ? task.assignedTo.map(userId => {
-      const user = getUserById(userId);
-      return user ? { id: user.id, name: user.name, avatar: user.avatar } : { id: userId, name: `User ${userId}`, avatar: undefined };
-    }) : [];
-
-    return {
-      ...task,
-      status,
-      startDate: task.startedDate ? task.startedDate.toISOString() : '',
-      isLinked: false, // Default value
-      attachments: 0, // Default value
-      createdByUser,
-      mentions: [],
-      assignedTo: assignedUsers.map(u => u.id), // Keep the original IDs for compatibility
-      description: task.description || '', // Ensure description is always a string
-      priority: task.priority || 'medium' // Ensure priority has a default value
-    };
-  }
-
   // Enhanced conversion function that fetches real user data from Firestore
   async function convertTaskToUITaskWithRealUsers(task: Task): Promise<UITask> {
     // Determine status based on completion and due date
@@ -113,7 +58,7 @@
           };
         } else {
           // Fallback to mock data if Firebase fails
-          const mockUser = getUserById(task.createdBy);
+          const mockUser = await getUserById(task.createdBy);
           if (mockUser) {
             createdByUser = {
               name: mockUser.name,
@@ -124,7 +69,7 @@
       } catch (err) {
         console.warn('Failed to fetch user info for:', task.createdBy, err);
         // Fallback to mock data if Firebase fails
-        const mockUser = getUserById(task.createdBy);
+        const mockUser = await getUserById(task.createdBy);
         if (mockUser) {
           createdByUser = {
             name: mockUser.name,
@@ -178,7 +123,30 @@
     } catch (err) {
       console.error('Error enhancing tasks with user data:', err);
       // Fallback to basic conversion if enhancement fails
-      enhancedTasks = tasks.map(task => convertTaskToUITaskSync(task));
+      enhancedTasks = tasks.map(task => {
+        // Simple fallback conversion without user data
+        let status: 'not-started' | 'in-progress' | 'completed' | 'overdue' = 'not-started';
+        if (task.completed) {
+          status = 'completed';
+        } else if (task.dueDate && new Date() > task.dueDate) {
+          status = 'overdue';
+        } else if (task.startedDate) {
+          status = 'in-progress';
+        }
+
+        return {
+          ...task,
+          status,
+          startDate: task.startedDate ? task.startedDate.toISOString() : '',
+          isLinked: false,
+          attachments: 0,
+          createdByUser: { name: 'Unknown User', avatar: undefined },
+          mentions: [],
+          assignedTo: task.assignedTo || [],
+          description: task.description || '',
+          priority: task.priority || 'medium'
+        };
+      });
     } finally {
       loadingUsers = false;
     }
