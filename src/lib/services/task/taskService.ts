@@ -21,13 +21,44 @@ const COLLECTION_NAME = FIREBASE_COLLECTIONS.TASKS;
 
 export class TaskService {
 
+  // Helper function to safely convert various date types to Date objects
+  private static convertToDate(dateValue: any): Date | undefined {
+    if (!dateValue) return undefined;
+    
+    // If it's already a Date object, return it
+    if (dateValue instanceof Date) return dateValue;
+    
+    // If it's a Firestore Timestamp, convert it
+    if (dateValue && typeof dateValue.toDate === 'function') {
+      return dateValue.toDate();
+    }
+    
+    // If it's a string, try to parse it
+    if (typeof dateValue === 'string') {
+      const parsed = new Date(dateValue);
+      return isNaN(parsed.getTime()) ? undefined : parsed;
+    }
+    
+    // If it's a number (timestamp), create Date from it
+    if (typeof dateValue === 'number') {
+      return new Date(dateValue);
+    }
+    
+    return undefined;
+  }
+
   static async getAllTasks(): Promise<ApiResponse<Task[]>> {
     try {
+
+      console.log('db', db);
+
       const tasksQuery = query(collection(db, COLLECTION_NAME));
       const querySnapshot = await getDocs(tasksQuery);
+      console.log('querySnapshot', querySnapshot);
       const tasks: Task[] = [];
       querySnapshot.forEach((doc) => {
         const data = doc.data();
+        console.log('data', data);
         tasks.push({
           id: doc.id,
           title: data.title,
@@ -35,13 +66,14 @@ export class TaskService {
           completed: data.completed || false,
           createdBy: data.createdBy,
           assignedTo: data.assignedTo || [],
-          createdAt: data.createdAt?.toDate() || new Date(),
-          updatedAt: data.updatedAt?.toDate() || new Date(),
-          dueDate: data.dueDate?.toDate() || undefined,
-          startedDate: data.startedDate?.toDate() || undefined,
+          createdAt: this.convertToDate(data.createdAt) || new Date(),
+          updatedAt: this.convertToDate(data.updatedAt) || new Date(),
+          dueDate: this.convertToDate(data.dueDate),
+          startedDate: this.convertToDate(data.startedDate),
           priority: data.priority || 'medium'
         });
       });
+      console.log('tasks', tasks);
       return {
         success: true,
         data: tasks
@@ -85,10 +117,10 @@ export class TaskService {
           completed: data.completed || false,
           createdBy: data.createdBy,
           assignedTo: data.assignedTo || [],
-          createdAt: data.createdAt?.toDate() || new Date(),
-          updatedAt: data.updatedAt?.toDate() || new Date(),
-          dueDate: data.dueDate?.toDate() || undefined,
-          startedDate: data.startedDate?.toDate() || undefined,
+          createdAt: this.convertToDate(data.createdAt) || new Date(),
+          updatedAt: this.convertToDate(data.updatedAt) || new Date(),
+          dueDate: this.convertToDate(data.dueDate),
+          startedDate: this.convertToDate(data.startedDate),
           priority: data.priority || 'medium'
         });
       });
@@ -135,10 +167,10 @@ export class TaskService {
         completed: data.completed || false,
         createdBy: data.createdBy,
         assignedTo: data.assignedTo || [],
-        createdAt: data.createdAt?.toDate() || new Date(),
-        updatedAt: data.updatedAt?.toDate() || new Date(),
-        dueDate: data.dueDate?.toDate() || undefined,
-        startedDate: data.startedDate?.toDate() || undefined,
+        createdAt: this.convertToDate(data.createdAt) || new Date(),
+        updatedAt: this.convertToDate(data.updatedAt) || new Date(),
+        dueDate: this.convertToDate(data.dueDate),
+        startedDate: this.convertToDate(data.startedDate),
         priority: data.priority || 'medium'
       };
 
@@ -172,8 +204,6 @@ export class TaskService {
         createdAt: serverTimestamp(),
         updatedAt: serverTimestamp()
       };
-
-      console.log('db', db);
 
       const docRef = await addDoc(collection(db, COLLECTION_NAME), taskData);
       
@@ -314,10 +344,10 @@ export class TaskService {
           completed: data.completed || false,
           createdBy: data.createdBy,
           assignedTo: data.assignedTo || [],
-          createdAt: data.createdAt?.toDate() || new Date(),
-          updatedAt: data.updatedAt?.toDate() || new Date(),
-          dueDate: data.dueDate?.toDate() || undefined,
-          startedDate: data.startedDate?.toDate() || undefined,
+          createdAt: this.convertToDate(data.createdAt) || new Date(),
+          updatedAt: this.convertToDate(data.updatedAt) || new Date(),
+          dueDate: this.convertToDate(data.dueDate),
+          startedDate: this.convertToDate(data.startedDate),
           priority: data.priority || 'medium'
         });
       });
@@ -366,10 +396,10 @@ export class TaskService {
           completed: data.completed || false,
           createdBy: data.createdBy,
           assignedTo: data.assignedTo || [],
-          createdAt: data.createdAt?.toDate() || new Date(),
-          updatedAt: data.updatedAt?.toDate() || new Date(),
-          dueDate: data.dueDate?.toDate() || undefined,
-          startedDate: data.startedDate?.toDate() || undefined,
+          createdAt: this.convertToDate(data.createdAt) || new Date(),
+          updatedAt: this.convertToDate(data.updatedAt) || new Date(),
+          dueDate: this.convertToDate(data.dueDate),
+          startedDate: this.convertToDate(data.startedDate),
           priority: data.priority || 'medium'
         });
       });

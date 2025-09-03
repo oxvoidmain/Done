@@ -36,7 +36,7 @@
     error = '';
     
     try {
-      const result = await TaskService.getTasks(userId);
+      const result = await TaskService.getAllTasks();
       if (result.success) {
         tasks = result.data || [];
       } else {
@@ -176,8 +176,8 @@
       title: task.title,
       description: task.description || '',
       priority: task.priority,
-      dueDate: task.dueDate ? task.dueDate.toISOString().split('T')[0] : '',
-      startedDate: task.startedDate ? task.startedDate.toISOString().split('T')[0] : ''
+      dueDate: task.dueDate && task.dueDate instanceof Date ? task.dueDate.toISOString().split('T')[0] : '',
+      startedDate: task.startedDate && task.startedDate instanceof Date ? task.startedDate.toISOString().split('T')[0] : ''
     };
   }
 
@@ -196,6 +196,14 @@
 
   function cancelEdit() {
     resetForm();
+  }
+
+  // Utility function to safely format dates
+  function formatDate(date: Date | undefined | null): string {
+    if (!date || !(date instanceof Date)) {
+      return 'Unknown';
+    }
+    return date.toLocaleDateString();
   }
 </script>
 
@@ -364,10 +372,10 @@
                 {/if}
                 
                 <div class="flex items-center space-x-4 text-sm text-gray-500">
-                  {#if task.dueDate}
-                    <span>Due: {task.dueDate.toLocaleDateString()}</span>
+                  {#if task.dueDate && task.dueDate instanceof Date}
+                    <span>Due: {formatDate(task.dueDate)}</span>
                   {/if}
-                  <span>Created: {task.createdAt.toLocaleDateString()}</span>
+                  <span>Created: {formatDate(task.createdAt)}</span>
                 </div>
               </div>
               
