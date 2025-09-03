@@ -9,10 +9,10 @@ export const TASK_PRIORITY_OPTIONS = [
 ] as const;
 
 export const TASK_STATUS_OPTIONS = [
-  { value: 'todo', label: 'To Do' },
+  { value: 'not-started', label: 'Not Started' },
   { value: 'in-progress', label: 'In Progress' },
-  { value: 'review', label: 'Review' },
-  { value: 'done', label: 'Done' }
+  { value: 'completed', label: 'Completed' },
+  { value: 'overdue', label: 'Overdue' }
 ] as const;
 
 export const TASK_STATUS_CONFIG = {

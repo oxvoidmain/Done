@@ -1,6 +1,10 @@
 <script lang="ts">
   import { createEventDispatcher } from 'svelte';
   import Button from '../buttons/Button.svelte';
+  import { TaskService } from '$lib/services/task/taskService';
+  import type { Task } from '$lib/shared/models';
+  import { UserService } from '$lib/services/user/userService';
+  import type { User } from '$lib/shared/models';
   
   export let isOpen = false;
   export let onClose: () => void;
@@ -11,31 +15,95 @@
     title: '',
     description: '',
     priority: '',
-    status: '',
     assignTo: '',
     startDate: '',
-    startedDate: '',
     dueDate: ''
   };
   
-  import { TASK_PRIORITY_OPTIONS, TASK_STATUS_OPTIONS } from '$lib/shared/constants/task';
+  let isLoading = false;
+  let errorMessage = '';
+  let users: User[] = [];
+  let isLoadingUsers = false;
+  
+  import { TASK_PRIORITY_OPTIONS } from '$lib/shared/constants/task';
   
   const priorityOptions = TASK_PRIORITY_OPTIONS;
-  const statusOptions = TASK_STATUS_OPTIONS;
   
-  function handleSubmit() {
-    dispatch('submit', formData);
-    // Reset form
-    formData = {
-      title: '',
-      description: '',
-      priority: '',
-      status: '',
-      assignTo: '',
-      startDate: '',
-      startedDate: '',
-      dueDate: ''
-    };
+  // For now, using a mock user ID. In a real app, this would come from authentication
+  const currentUserId = 'lexAeVMDugcVox7F5eVQ';
+  
+  // Fetch users when component mounts
+  async function fetchUsers() {
+    isLoadingUsers = true;
+    try {
+      const result = await UserService.getAllUsers();
+      console.log("result of all users", result)
+      if (result.success && result.data) {
+        users = result.data;
+      } else {
+        console.error('Failed to fetch users:', result.error);
+      }
+    } catch (error) {
+      console.error('Error fetching users:', error);
+    } finally {
+      isLoadingUsers = false;
+    }
+  }
+  
+  // Fetch users when drawer opens
+  $: if (isOpen) {
+    fetchUsers();
+  }
+  
+  async function handleSubmit() {
+    if (!formData.title.trim()) {
+      errorMessage = 'Title is required';
+      return;
+    }
+    
+    isLoading = true;
+    errorMessage = '';
+    
+    try {
+      // Transform form data to match Task interface
+      const taskData: Omit<Task, 'id' | 'createdAt' | 'updatedAt'> = {
+        title: formData.title.trim(),
+        description: formData.description.trim() || undefined,
+        completed: false,
+        createdBy: currentUserId,
+        assignedTo: formData.assignTo ? [formData.assignTo] : [],
+        dueDate: formData.dueDate ? new Date(formData.dueDate) : undefined,
+        startedDate: formData.startDate ? new Date(formData.startDate) : undefined,
+        priority: (formData.priority as 'low' | 'medium' | 'high') || 'medium'
+      };
+      
+      const result = await TaskService.createTask(taskData);
+      
+      if (result.success && result.data) {
+        // Dispatch the created task
+        dispatch('submit', result.data);
+        
+        // Reset form
+        formData = {
+          title: '',
+          description: '',
+          priority: '',
+          assignTo: '',
+          startDate: '',
+          dueDate: ''
+        };
+        
+        // Close the drawer
+        handleClose();
+      } else {
+        errorMessage = result.error || 'Failed to create task';
+      }
+    } catch (error) {
+      console.error('Error creating task:', error);
+      errorMessage = 'An unexpected error occurred';
+    } finally {
+      isLoading = false;
+    }
   }
   
   function handleClose() {
@@ -78,6 +146,13 @@
   <!-- Form -->
   <div class="flex-1 px-6 py-4 overflow-y-auto">
     <form on:submit|preventDefault={handleSubmit} class="h-full flex flex-col">
+      <!-- Error Message -->
+      {#if errorMessage}
+        <div class="mb-4 p-3 bg-red-100 border border-red-400 text-red-700 rounded-lg">
+          {errorMessage}
+        </div>
+      {/if}
+      
       <div class="flex-1 space-y-4">
         <!-- Title -->
         <div>
@@ -123,27 +198,6 @@
           </div>
         </div>
         
-        <!-- Status -->
-        <div>
-          <div class="relative">
-            <select
-              id="status"
-              bind:value={formData.status}
-              class="w-full px-3 py-1 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500 transition-colors duration-200 text-gray-400 appearance-none bg-white"
-            >
-              <option value="">Status</option>
-              {#each statusOptions as option}
-                <option value={option.value}>{option.label}</option>
-              {/each}
-            </select>
-            <div class="absolute inset-y-0 right-0 flex items-center pr-3 pointer-events-none">
-              <svg class="w-5 h-5 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7" />
-              </svg>
-            </div>
-          </div>
-        </div>
-        
         <!-- Assign To -->
         <div>
           <div class="relative">
@@ -151,11 +205,16 @@
               id="assignTo"
               bind:value={formData.assignTo}
               class="w-full px-3 py-1 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500 transition-colors duration-200 text-gray-400 appearance-none bg-white"
+              disabled={isLoadingUsers}
             >
-              <option value="">Assign To</option>
-              <option value="user1">John Doe</option>
-              <option value="user2">Jane Smith</option>
-              <option value="user3">Bob Johnson</option>
+              <option value="">
+                {isLoadingUsers ? 'Loading users...' : 'Assign To'}
+              </option>
+              {#if !isLoadingUsers && users.length > 0}
+                {#each users as user}
+                  <option value={user.id}>{user.name}</option>
+                {/each}
+              {/if}
             </select>
             <div class="absolute inset-y-0 right-0 flex items-center pr-3 pointer-events-none">
               <svg class="w-5 h-5 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -208,9 +267,10 @@
           type="submit" 
           variant="primary" 
           size="lg" 
-          className="w-full bg-blue-600 hover:bg-blue-700 text-white font-medium py-3 px-4 rounded-lg transition-colors duration-200"
+          className="w-full bg-blue-600 hover:bg-blue-700 text-white font-medium py-3 px-4 rounded-lg transition-colors duration-200 disabled:opacity-50 disabled:cursor-not-allowed"
+          disabled={isLoading}
         >
-          Add
+          {isLoading ? 'Creating...' : 'Add'}
         </Button>
       </div>
     </form>
@@ -219,23 +279,23 @@
 
 <style>
   /* Custom placeholder for date inputs */
-  input[type="date"]:not([value])::before {
+  /* input[type="date"]:not([value])::before {
     content: attr(data-placeholder);
-    color: #9ca3af; /* text-gray-400 */
+    color: #9ca3af; 
     position: absolute;
     left: 12px;
     top: 50%;
     transform: translateY(-50%);
     pointer-events: none;
     font-size: 14px;
-  }
+  } */
   
   /* Hide the default date input text when no value is selected */
-  input[type="date"]:not([value])::-webkit-datetime-edit {
+  /* input[type="date"]:not([value])::-webkit-datetime-edit {
     color: transparent;
   }
   
   input[type="date"]:not([value])::-moz-datetime-edit {
     color: transparent;
-  }
+  } */
 </style>

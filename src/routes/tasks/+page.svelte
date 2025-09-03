@@ -368,12 +368,14 @@
     resetForm();
   }
 
-  function handleTaskSubmit(event: CustomEvent) {
+  async function handleTaskSubmit(event: CustomEvent) {
     const newTask = event.detail;
     console.log('New task submitted:', newTask);
     
-    // The form submission is now handled by createTask/updateTask functions
-    // This function can be removed if not needed elsewhere
+    // After successful task creation, refresh the task list
+    if (newTask && newTask.id) {
+      await loadTasks();
+    }
   }
 
   // Utility function to safely format dates
