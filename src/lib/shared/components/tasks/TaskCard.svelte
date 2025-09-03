@@ -31,9 +31,49 @@
   let assignedUsers: Array<{ id: string; name: string; avatar?: string; role?: string; department?: string }> = [];
   let loadingUsers = false;
 
+  // More menu state
+  let showMoreMenu = false;
+  let moreMenuRef: HTMLDivElement;
+
   onMount(() => {
     loadAssignedUsers();
+    
+    // Close menu when clicking outside
+    const handleClickOutside = (event: MouseEvent) => {
+      if (moreMenuRef && !moreMenuRef.contains(event.target as Node)) {
+        showMoreMenu = false;
+      }
+    };
+    
+    document.addEventListener('click', handleClickOutside);
+    
+    return () => {
+      document.removeEventListener('click', handleClickOutside);
+    };
   });
+
+  // Handle card click for editing
+  function handleCardClick(event: MouseEvent) {
+    // Don't trigger edit if clicking on the More menu or checkbox
+    if ((event.target as Element).closest('.more-menu') || 
+        (event.target as Element).closest('input[type="checkbox"]')) {
+      return;
+    }
+    onEdit(task.id);
+  }
+
+  // Handle More menu toggle
+  function toggleMoreMenu(event: MouseEvent) {
+    event.stopPropagation();
+    showMoreMenu = !showMoreMenu;
+  }
+
+  // Handle delete action
+  function handleDelete(event: MouseEvent) {
+    event.stopPropagation();
+    showMoreMenu = false;
+    onDelete(task.id);
+  }
 
   async function loadAssignedUsers() {
     if (!task.assignedTo || task.assignedTo.length === 0) {
@@ -86,14 +126,45 @@
   }
 </script>
 
-<div class="bg-gray-100 border border-gray-200 rounded-lg p-4 hover:shadow-md transition-shadow shadow-sm {isDragOver ? 'border-blue-400 bg-blue-50' : ''}" 
+<div class="bg-gray-100 border border-gray-200 rounded-lg p-4 hover:shadow-md transition-shadow shadow-sm {isDragOver ? 'border-blue-400 bg-blue-50' : ''} relative cursor-pointer" 
      draggable="true"
      role="button"
      tabindex="0"
+     on:click={handleCardClick}
      on:dragstart={onDragStart}
      on:dragover={onDragOver}
      on:drop={onDrop}
      on:dragend={onDragEnd}>
+  
+  <!-- More menu button - positioned absolutely in top right -->
+  <div class="absolute top-3 right-3 more-menu" bind:this={moreMenuRef}>
+    <button 
+      on:click={toggleMoreMenu}
+      class="p-1 text-gray-500 hover:text-gray-700 hover:bg-gray-200 rounded-full transition-colors duration-200"
+      aria-label="More options"
+      title="More options"
+    >
+      <svg class="w-5 h-5" fill="currentColor" viewBox="0 0 24 24">
+        <path d="M12 8c1.1 0 2-.9 2-2s-.9-2-2-2-2 .9-2 2 .9 2 2 2zm0 2c-1.1 0-2 .9-2 2s.9 2 2 2 2-.9 2-2-.9-2-2-2zm0 6c-1.1 0-2 .9-2 2s.9 2 2 2 2-.9 2-2-.9-2-2-2z"/>
+      </svg>
+    </button>
+
+    <!-- Dropdown menu -->
+    {#if showMoreMenu}
+      <div class="absolute right-0 top-full mt-1 w-32 bg-white rounded-lg shadow-lg border border-gray-200 py-1 z-10">
+        <button 
+          on:click={handleDelete}
+          class="w-full px-3 py-2 text-left text-sm text-red-600 hover:bg-red-50 flex items-center space-x-2"
+        >
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" />
+          </svg>
+          <span>Delete</span>
+        </button>
+      </div>
+    {/if}
+  </div>
+
   <div class="flex items-center space-x-3">
     <!-- Left side: Drag handle and checkbox -->
     <div class="h-full flex flex-col items-center space-y-2 pt-1">
@@ -238,26 +309,6 @@
           {/if}
           <span>Created by {task.createdByUser?.name || 'Unknown'}</span>
         </div>
-      </div>
-
-      <!-- Action buttons row -->
-      <div class="flex items-center space-x-2 pt-2">
-        <button 
-          on:click={() => onEdit(task.id)}
-          class="p-2 bg-blue-100 hover:bg-blue-200 text-blue-700 rounded-lg text-xs font-medium transition-colors duration-200 flex items-center justify-center"
-          aria-label="Edit task"
-          title="Edit task"
-        >
-          <Icon icon={taskIcons.edit} class="w-4 h-4" />
-        </button>
-        <button 
-          on:click={() => onDelete(task.id)}
-          class="p-2 bg-red-100 hover:bg-red-200 text-red-700 rounded-lg text-xs font-medium transition-colors duration-200 flex items-center justify-center"
-          aria-label="Delete task"
-          title="Delete task"
-        >
-          <Icon icon={taskIcons.delete} class="w-4 h-4" />
-        </button>
       </div>
     </div>
   </div>
