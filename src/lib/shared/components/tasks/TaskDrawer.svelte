@@ -12,12 +12,13 @@
   export let isEditMode = false;
   
   const dispatch = createEventDispatcher();
-  
+  let assignSelect: HTMLSelectElement; // reference to the select
+
   let formData = {
     title: '',
     description: '',
     priority: '',
-    assignTo: '',
+    assignTo: [] as string[],
     startDate: '',
     dueDate: ''
   };
@@ -61,7 +62,7 @@
         title: editingTask.title,
         description: editingTask.description || '',
         priority: editingTask.priority || '',
-        assignTo: editingTask.assignedTo && editingTask.assignedTo.length > 0 ? editingTask.assignedTo[0] : '',
+        assignTo: editingTask.assignedTo && editingTask.assignedTo.length > 0 ? editingTask.assignedTo : [],
         startDate: editingTask.startedDate ? editingTask.startedDate.toISOString().split('T')[0] : '',
         dueDate: editingTask.dueDate ? editingTask.dueDate.toISOString().split('T')[0] : ''
       };
@@ -71,7 +72,7 @@
         title: '',
         description: '',
         priority: '',
-        assignTo: '',
+        assignTo: [],
         startDate: '',
         dueDate: ''
       };
@@ -90,10 +91,11 @@
     try {
       if (isEditMode && editingTask) {
         // Update existing task
+        console.log("formData", formData);
         const updates = {
           title: formData.title.trim(),
           description: formData.description.trim() || undefined,
-          assignedTo: formData.assignTo ? [formData.assignTo] : [],
+          assignedTo: formData.assignTo,
           dueDate: formData.dueDate ? new Date(formData.dueDate) : undefined,
           startedDate: formData.startDate ? new Date(formData.startDate) : undefined,
           priority: (formData.priority as 'low' | 'medium' | 'high') || 'medium'
@@ -110,12 +112,14 @@
         }
       } else {
         // Create new task
+        console.log("formData", formData);
+
         const taskData: Omit<Task, 'id' | 'createdAt' | 'updatedAt'> = {
           title: formData.title.trim(),
           description: formData.description.trim() || undefined,
           completed: false,
           createdBy: currentUserId,
-          assignedTo: formData.assignTo ? [formData.assignTo] : [],
+          assignedTo: formData.assignTo,
           dueDate: formData.dueDate ? new Date(formData.dueDate) : undefined,
           startedDate: formData.startDate ? new Date(formData.startDate) : undefined,
           priority: (formData.priority as 'low' | 'medium' | 'high') || 'medium'
@@ -143,6 +147,23 @@
     if (onClose) {
       onClose();
     }
+  }
+
+  // Handle add user
+  function handleAssign(userId: string) {
+    if (userId && !formData.assignTo.includes(userId)) {
+      formData.assignTo = [...formData.assignTo, userId];
+    }
+
+    if (assignSelect) {
+      assignSelect.value = '';
+      assignSelect.focus();
+    }
+  }
+
+  // Handle remove user
+  function removeAssign(userId: string) {
+    formData.assignTo = formData.assignTo.filter(id => id !== userId);
   }
 </script>
 
@@ -230,21 +251,44 @@
             </div>
           </div>
         </div>
-        
-        <!-- Assign To -->
+      
         <div>
+          <!-- Selected users -->
+          <div class="mb-2 flex flex-wrap gap-2">
+            {#each formData.assignTo as userId}
+              {#if users.find(u => u.id === userId)}
+                <span class="flex items-center bg-gray-200 text-gray-700 px-2 py-1 rounded-lg text-sm">
+                  {users.find(u => u.id === userId)?.name}
+                  <button 
+                    type="button" 
+                    class="ml-1 text-gray-500 hover:text-red-700" 
+                    on:click={() => removeAssign(userId)}
+                    aria-label="Remove {users.find(u => u.id === userId)?.name}"
+                  >
+                    <svg class="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                      <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" />
+                    </svg>
+                  </button>
+                </span>
+              {/if}
+            {/each}
+          </div>
+
           <div class="relative">
             <select
               id="assignTo"
-              bind:value={formData.assignTo}
-              class="w-full px-3 py-1 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500 transition-colors duration-200 text-gray-400 appearance-none bg-white"
+              bind:this={assignSelect}
+              on:change={(e) => handleAssign(assignSelect.value)}
+              class="w-full px-3 py-1 border border-gray-300 rounded-lg focus:ring-2 
+                     focus:ring-blue-500 focus:border-blue-500 transition-colors duration-200 
+                     text-gray-400 appearance-none bg-white"
               disabled={isLoadingUsers}
             >
               <option value="">
                 {isLoadingUsers ? 'Loading users...' : 'Assign To'}
               </option>
               {#if !isLoadingUsers && users.length > 0}
-                {#each users as user}
+                {#each users.filter(u => !formData.assignTo.includes(u.id)) as user}
                   <option value={user.id}>{user.name}</option>
                 {/each}
               {/if}
@@ -256,7 +300,6 @@
             </div>
           </div>
         </div>
-        
         <!-- Start Date -->
         <div>
           <div class="relative">
