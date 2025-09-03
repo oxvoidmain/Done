@@ -2,11 +2,14 @@
 
 export interface User {
   id: string;
+  name: string;
   email: string;
   displayName?: string;
   photoURL?: string;
   createdAt: Date;
   updatedAt: Date;
+  role: string;
+  department: string;
 }
 
 export interface Task {

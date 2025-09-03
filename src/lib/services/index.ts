@@ -1,3 +1,4 @@
 // Export all services
 export { TaskService } from './task/taskService';
-export { GoalService } from './goals/task/goalService'; 
+export { GoalService } from './goals/task/goalService';
+export { UserService } from './user/userService'; 

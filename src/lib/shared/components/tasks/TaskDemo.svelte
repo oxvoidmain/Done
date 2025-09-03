@@ -6,7 +6,7 @@
   import { mockTasks, mockUsers, getUserById, getUsersByIds } from '$lib/data/mock';
 
   // Example user ID (replace with actual user ID from Firebase Auth)
-  const userId = 'demo-user-123';
+  const userId = 'user-2';
   
   let tasks: Task[] = [];
   let loading = false;
