@@ -16,7 +16,6 @@
   export let isDragOver: boolean = false;
   export let onEdit: (taskId: string) => void = () => {};
   export let onDelete: (taskId: string) => void = () => {};
-  export let onToggleCompletion: (taskId: string) => void = () => {};
   export let isEditing: boolean = false;
 
   import { TASK_STATUS_CONFIG, TASK_PRIORITY_CONFIG } from '$lib/shared/constants/task';
@@ -131,6 +130,7 @@
      role="button"
      tabindex="0"
      on:click={handleCardClick}
+     on:keydown={(e) => e.key === 'Enter' && handleCardClick(e as any)}
      on:dragstart={onDragStart}
      on:dragover={onDragOver}
      on:drop={onDrop}

@@ -7,7 +7,7 @@
   html {
     font-family: 'Inter', system-ui, sans-serif;
     height: 100%;
-    overflow: hidden;
+    overflow-x: hidden;
     zoom: 1.25;
     -webkit-text-size-adjust: 125%;
     -moz-text-size-adjust: 125%;
@@ -17,13 +17,13 @@
   body {
     @apply bg-gray-50 text-gray-900;
     height: 100%;
-    overflow: hidden;
+    overflow-x: hidden;
     transform-origin: top left;
   }
   
   #svelte {
     height: 100%;
-    overflow: hidden;
+    overflow-x: hidden;
   }
   
   /* Ensure all components scale properly */

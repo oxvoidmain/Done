@@ -451,7 +451,6 @@
             isEditing={editingTaskId === task.id}
             onEdit={(taskId) => editTask(tasks.find(t => t.id === taskId)!)}
             onDelete={deleteTask}
-            onToggleCompletion={toggleTaskCompletion}
           />
         {/each}
       {:else}
@@ -468,7 +467,6 @@
             isEditing={editingTaskId === task.id}
             onEdit={(taskId) => editTask(tasks.find(t => t.id === taskId)!)}
             onDelete={deleteTask}
-            onToggleCompletion={toggleTaskCompletion}
           />
         {/each}
       {/if}

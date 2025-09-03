@@ -36,7 +36,7 @@
     }
   }
 </script>
-
+<!-- 
 <DashboardLayout title="Dashboard" activePage="dashboard">
   <div class="space-y-6">
     {#if error}
@@ -205,5 +205,12 @@
         </div>
       </div>
     {/if}
+  </div>
+</DashboardLayout>  -->
+
+<DashboardLayout title="Dashboard" activePage="dashboard">
+  <div class="text-center py-12">
+    <h2 class="text-3xl font-bold text-gray-900 mb-4">Coming Soon</h2>
+    <p class="text-gray-600 text-lg">Dashboard page is under development.</p>
   </div>
 </DashboardLayout> 
