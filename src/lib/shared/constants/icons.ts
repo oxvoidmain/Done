@@ -24,7 +24,9 @@ export const TASK_ICONS = {
   circle: 'material-symbols:circle',
   link: 'material-symbols:link',
   radio: 'material-symbols:radio-button-checked',
-  radioUnchecked: 'material-symbols:radio-button-unchecked'
+  radioUnchecked: 'material-symbols:radio-button-unchecked',
+  edit: 'material-symbols:edit',
+  delete: 'material-symbols:delete'
 } as const;
 
 // Status Icons

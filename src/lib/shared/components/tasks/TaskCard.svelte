@@ -17,6 +17,7 @@
   export let onEdit: (taskId: string) => void = () => {};
   export let onDelete: (taskId: string) => void = () => {};
   export let onToggleCompletion: (taskId: string) => void = () => {};
+  export let isEditing: boolean = false;
 
   import { TASK_STATUS_CONFIG, TASK_PRIORITY_CONFIG } from '$lib/shared/constants/task';
   
@@ -118,6 +119,14 @@
             style="accent-color: rgb(156 163 175); -webkit-appearance: none; appearance: none; border: 2px solid rgb(156 163 175); background-color: {isSelected ? 'rgb(209 213 219)' : 'rgb(243 244 246)'};"
           />
           <h3 class="text-lg font-semibold text-gray-900 mb-1 pl-2 {task.completed ? 'line-through text-gray-500' : ''}">{task.title}</h3>
+          {#if isEditing}
+            <span class="inline-flex items-center px-2 py-1 rounded-full text-xs font-medium bg-blue-100 text-blue-800">
+              <svg class="w-3 h-3 mr-1" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z" />
+              </svg>
+              Editing
+            </span>
+          {/if}
         </div>
         <p class="text-gray-600 text-sm leading-relaxed pl-8">
           {#if task.description && task.description.trim()}
@@ -232,20 +241,24 @@
       </div>
 
       <!-- Action buttons row -->
-      <!-- <div class="flex items-center space-x-2 pt-2">
+      <div class="flex items-center space-x-2 pt-2">
         <button 
           on:click={() => onEdit(task.id)}
-          class="px-3 py-1 bg-blue-100 hover:bg-blue-200 text-blue-700 rounded text-xs font-medium transition-colors"
+          class="p-2 bg-blue-100 hover:bg-blue-200 text-blue-700 rounded-lg text-xs font-medium transition-colors duration-200 flex items-center justify-center"
+          aria-label="Edit task"
+          title="Edit task"
         >
-          Edit
+          <Icon icon={taskIcons.edit} class="w-4 h-4" />
         </button>
         <button 
           on:click={() => onDelete(task.id)}
-          class="px-3 py-1 bg-red-100 hover:bg-red-200 text-red-700 rounded text-xs font-medium transition-colors"
+          class="p-2 bg-red-100 hover:bg-red-200 text-red-700 rounded-lg text-xs font-medium transition-colors duration-200 flex items-center justify-center"
+          aria-label="Delete task"
+          title="Delete task"
         >
-          Delete
+          <Icon icon={taskIcons.delete} class="w-4 h-4" />
         </button>
-      </div> -->
+      </div>
     </div>
   </div>
 </div> 

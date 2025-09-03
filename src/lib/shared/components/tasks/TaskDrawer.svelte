@@ -8,6 +8,8 @@
   
   export let isOpen = false;
   export let onClose: () => void;
+  export let editingTask: Task | null = null;
+  export let isEditMode = false;
   
   const dispatch = createEventDispatcher();
   
@@ -53,6 +55,27 @@
   // Fetch users when drawer opens
   $: if (isOpen) {
     fetchUsers();
+    if (isEditMode && editingTask) {
+      // Populate form with editing task data
+      formData = {
+        title: editingTask.title,
+        description: editingTask.description || '',
+        priority: editingTask.priority || '',
+        assignTo: editingTask.assignedTo && editingTask.assignedTo.length > 0 ? editingTask.assignedTo[0] : '',
+        startDate: editingTask.startedDate ? editingTask.startedDate.toISOString().split('T')[0] : '',
+        dueDate: editingTask.dueDate ? editingTask.dueDate.toISOString().split('T')[0] : ''
+      };
+    } else {
+      // Reset form for new task
+      formData = {
+        title: '',
+        description: '',
+        priority: '',
+        assignTo: '',
+        startDate: '',
+        dueDate: ''
+      };
+    }
   }
   
   async function handleSubmit() {
@@ -65,38 +88,48 @@
     errorMessage = '';
     
     try {
-      // Transform form data to match Task interface
-      const taskData: Omit<Task, 'id' | 'createdAt' | 'updatedAt'> = {
-        title: formData.title.trim(),
-        description: formData.description.trim() || undefined,
-        completed: false,
-        createdBy: currentUserId,
-        assignedTo: formData.assignTo ? [formData.assignTo] : [],
-        dueDate: formData.dueDate ? new Date(formData.dueDate) : undefined,
-        startedDate: formData.startDate ? new Date(formData.startDate) : undefined,
-        priority: (formData.priority as 'low' | 'medium' | 'high') || 'medium'
-      };
-      
-      const result = await TaskService.createTask(taskData);
-      
-      if (result.success && result.data) {
-        // Dispatch the created task
-        dispatch('submit', result.data);
-        
-        // Reset form
-        formData = {
-          title: '',
-          description: '',
-          priority: '',
-          assignTo: '',
-          startDate: '',
-          dueDate: ''
+      if (isEditMode && editingTask) {
+        // Update existing task
+        const updates = {
+          title: formData.title.trim(),
+          description: formData.description.trim() || undefined,
+          assignedTo: formData.assignTo ? [formData.assignTo] : [],
+          dueDate: formData.dueDate ? new Date(formData.dueDate) : undefined,
+          startedDate: formData.startDate ? new Date(formData.startDate) : undefined,
+          priority: (formData.priority as 'low' | 'medium' | 'high') || 'medium'
         };
         
-        // Close the drawer
-        handleClose();
+        const result = await TaskService.updateTask(editingTask.id, updates);
+        
+        if (result.success && result.data) {
+          // Dispatch the updated task
+          dispatch('submit', result.data);
+          handleClose();
+        } else {
+          errorMessage = result.error || 'Failed to update task';
+        }
       } else {
-        errorMessage = result.error || 'Failed to create task';
+        // Create new task
+        const taskData: Omit<Task, 'id' | 'createdAt' | 'updatedAt'> = {
+          title: formData.title.trim(),
+          description: formData.description.trim() || undefined,
+          completed: false,
+          createdBy: currentUserId,
+          assignedTo: formData.assignTo ? [formData.assignTo] : [],
+          dueDate: formData.dueDate ? new Date(formData.dueDate) : undefined,
+          startedDate: formData.startDate ? new Date(formData.startDate) : undefined,
+          priority: (formData.priority as 'low' | 'medium' | 'high') || 'medium'
+        };
+        
+        const result = await TaskService.createTask(taskData);
+        
+        if (result.success && result.data) {
+          // Dispatch the created task
+          dispatch('submit', result.data);
+          handleClose();
+        } else {
+          errorMessage = result.error || 'Failed to create task';
+        }
       }
     } catch (error) {
       console.error('Error creating task:', error);
@@ -131,7 +164,7 @@
 >
   <!-- Header -->
   <div class="flex items-center justify-between px-6 py-4 border-b border-gray-200">
-    <h2 class="text-xl font-semibold text-gray-900">Create Task</h2>
+    <h2 class="text-xl font-semibold text-gray-900">{isEditMode ? 'Edit Task' : 'Create Task'}</h2>
     <button
       on:click={handleClose}
       class="p-2 hover:bg-gray-100 rounded-lg transition-colors duration-200"
@@ -270,7 +303,7 @@
           className="w-full bg-blue-600 hover:bg-blue-700 text-white font-medium py-3 px-4 rounded-lg transition-colors duration-200 disabled:opacity-50 disabled:cursor-not-allowed"
           disabled={isLoading}
         >
-          {isLoading ? 'Creating...' : 'Add'}
+          {isLoading ? (isEditMode ? 'Updating...' : 'Creating...') : (isEditMode ? 'Update' : 'Add')}
         </Button>
       </div>
     </form>

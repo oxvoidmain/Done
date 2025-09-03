@@ -229,7 +229,10 @@
   }
 
   async function deleteTask(taskId: string) {
-    if (!confirm('Are you sure you want to delete this task?')) {
+    const task = tasks.find(t => t.id === taskId);
+    const taskTitle = task?.title || 'this task';
+    
+    if (!confirm(`Are you sure you want to delete "${taskTitle}"? This action cannot be undone.`)) {
       return;
     }
 
@@ -240,7 +243,7 @@
       const result = await TaskService.deleteTask(taskId);
       
       if (result.success) {
-        message = 'Task deleted successfully!';
+        message = `Task "${taskTitle}" deleted successfully!`;
         await loadTasks();
       } else {
         error = result.error || 'Failed to delete task';
@@ -359,22 +362,28 @@
   }
 
   function handleAddTask() {
+    editingTaskId = null; // Ensure we're in create mode
     resetForm();
     isDrawerOpen = true;
   }
 
   function handleCloseDrawer() {
     isDrawerOpen = false;
+    editingTaskId = null; // Clear editing state
     resetForm();
   }
 
   async function handleTaskSubmit(event: CustomEvent) {
-    const newTask = event.detail;
-    console.log('New task submitted:', newTask);
+    const task = event.detail;
+    console.log('Task submitted:', task);
     
-    // After successful task creation, refresh the task list
-    if (newTask && newTask.id) {
+    // After successful task creation or update, refresh the task list
+    if (task && task.id) {
       await loadTasks();
+      // Clear editing state if we were editing
+      if (editingTaskId) {
+        editingTaskId = null;
+      }
     }
   }
 
@@ -439,6 +448,7 @@
             onDrop={(e) => handleDrop(e, task.id)}
             onDragEnd={handleDragEnd}
             isDragOver={draggedOverTaskId === task.id}
+            isEditing={editingTaskId === task.id}
             onEdit={(taskId) => editTask(tasks.find(t => t.id === taskId)!)}
             onDelete={deleteTask}
             onToggleCompletion={toggleTaskCompletion}
@@ -455,6 +465,7 @@
             onDrop={(e) => handleDrop(e, task.id)}
             onDragEnd={handleDragEnd}
             isDragOver={draggedOverTaskId === task.id}
+            isEditing={editingTaskId === task.id}
             onEdit={(taskId) => editTask(tasks.find(t => t.id === taskId)!)}
             onDelete={deleteTask}
             onToggleCompletion={toggleTaskCompletion}
@@ -470,6 +481,8 @@
 <TaskDrawer 
   isOpen={isDrawerOpen}
   onClose={handleCloseDrawer}
+  editingTask={editingTaskId ? tasks.find(t => t.id === editingTaskId) || null : null}
+  isEditMode={!!editingTaskId}
   on:submit={handleTaskSubmit}
 /> 
 {/if}
