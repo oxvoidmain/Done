@@ -2,7 +2,8 @@
   import Icon from '@iconify/svelte';
   import { taskIcons } from '../icons/index.js';
   import type { UITask } from '$lib/shared/models';
-  import { getUsersByIds } from '$lib/data/mock';
+  import { UserService } from '$lib/services';
+  import { onMount } from 'svelte';
   
   export let task: UITask;
 
@@ -13,17 +14,75 @@
   export let onDrop: (e: DragEvent) => void = () => {};
   export let onDragEnd: () => void = () => {};
   export let isDragOver: boolean = false;
+  export let onEdit: (taskId: string) => void = () => {};
+  export let onDelete: (taskId: string) => void = () => {};
+  export let onToggleCompletion: (taskId: string) => void = () => {};
 
   import { TASK_STATUS_CONFIG, TASK_PRIORITY_CONFIG } from '$lib/shared/constants/task';
   
   const statusConfig = TASK_STATUS_CONFIG;
   const priorityConfig = TASK_PRIORITY_CONFIG;
 
-  const status = statusConfig[task.status];
-  const priority = priorityConfig[task.priority];
+  const status = statusConfig[task.status] || statusConfig['not-started'];
+  const priority = priorityConfig[task.priority] || priorityConfig['medium'];
 
-  // Get assigned users information
-  $: assignedUsers = getUsersByIds(task.assignedTo);
+  // Get assigned users information from Firestore
+  let assignedUsers: Array<{ id: string; name: string; avatar?: string; role?: string; department?: string }> = [];
+  let loadingUsers = false;
+
+  onMount(() => {
+    loadAssignedUsers();
+  });
+
+  async function loadAssignedUsers() {
+    if (!task.assignedTo || task.assignedTo.length === 0) {
+      assignedUsers = [];
+      return;
+    }
+
+    loadingUsers = true;
+    try {
+      const userPromises = task.assignedTo.map(async (userId) => {
+        try {
+          const result = await UserService.getUser(userId);
+          if (result.success && result.data) {
+            return {
+              id: result.data.id,
+              name: result.data.displayName || result.data.name,
+              avatar: result.data.photoURL,
+              role: result.data.role,
+              department: result.data.department
+            };
+          } else {
+            // Fallback to basic user info
+            return {
+              id: userId,
+              name: `User ${userId}`,
+              avatar: undefined,
+              role: undefined,
+              department: undefined
+            };
+          }
+        } catch (err) {
+          console.warn('Failed to fetch user:', userId, err);
+          return {
+            id: userId,
+            name: `User ${userId}`,
+            avatar: undefined,
+            role: undefined,
+            department: undefined
+          };
+        }
+      });
+
+      assignedUsers = await Promise.all(userPromises);
+    } catch (err) {
+      console.error('Error loading assigned users:', err);
+      assignedUsers = [];
+    } finally {
+      loadingUsers = false;
+    }
+  }
 </script>
 
 <div class="bg-gray-100 border border-gray-200 rounded-lg p-4 hover:shadow-md transition-shadow shadow-sm {isDragOver ? 'border-blue-400 bg-blue-50' : ''}" 
@@ -58,10 +117,10 @@
             class="w-4 h-4 text-gray-600 rounded-full"
             style="accent-color: rgb(156 163 175); -webkit-appearance: none; appearance: none; border: 2px solid rgb(156 163 175); background-color: {isSelected ? 'rgb(209 213 219)' : 'rgb(243 244 246)'};"
           />
-          <h3 class="text-lg font-semibold text-gray-900 mb-1 pl-2">{task.title}</h3>
+          <h3 class="text-lg font-semibold text-gray-900 mb-1 pl-2 {task.completed ? 'line-through text-gray-500' : ''}">{task.title}</h3>
         </div>
         <p class="text-gray-600 text-sm leading-relaxed pl-8">
-          {#if task.description}
+          {#if task.description && task.description.trim()}
             {#each task.description.split(' ') as word}
               {#if word.startsWith('@')}
                 <span class="text-blue-600 font-medium">{word}</span>
@@ -83,7 +142,7 @@
       <!-- Top row: Priority, Linked to, Progress -->
       <div class="flex items-center space-x-2">
         <span class="px-3 py-1 bg-white text-gray-700 rounded-full text-xs font-medium">
-          {priority.label}
+          {priority?.label || 'Medium'}
         </span>
         {#if task.isLinked}
           <div class="flex items-center px-3 py-1 bg-white text-gray-700 rounded-full text-xs font-medium">
@@ -99,17 +158,29 @@
       <!-- Middle row: Dates -->
       <div class="flex items-center space-x-2">
         <div class="px-3 py-1 bg-white text-gray-700 rounded-full text-xs font-medium">
-          Start {task.startDate ? new Date(task.startDate).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' }) : 'Not set'}
+          Start {(() => {
+            try {
+              return task.startDate && task.startDate.trim() ? new Date(task.startDate).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' }) : 'Not set';
+            } catch {
+              return 'Not set';
+            }
+          })()}
         </div>
         <div class="px-3 py-1 bg-red-100 text-red-700 rounded-full text-xs font-medium">
-          Due {task.dueDate ? task.dueDate.toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' }) : 'Not set'}
+          Due {(() => {
+            try {
+              return task.dueDate ? task.dueDate.toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' }) : 'Not set';
+            } catch {
+              return 'Not set';
+            }
+          })()}
         </div>
       </div>
 
       <!-- Bottom row: Status, Attachments, Assigned to, Created by -->
       <div class="flex items-center space-x-2">
         <!-- Status -->
-        <button class="flex items-center px-3 py-1 rounded-full text-xs font-medium {status.color}">
+        <button class="flex items-center px-3 py-1 rounded-full text-xs font-medium {status?.color || 'bg-gray-100 text-gray-700'}">
           {#if task.status === 'in-progress'}
             <div class="w-2 h-2 rounded-full bg-blue-500 mr-2"></div>
           {:else if task.status === 'completed'}
@@ -117,7 +188,7 @@
           {:else}
             <div class="w-2 h-2 rounded-full bg-gray-500 mr-2"></div>
           {/if}
-          {status.label}
+          {status?.label || 'Not Started'}
         </button>
 
         <!-- Attachments -->
@@ -133,14 +204,14 @@
         <!-- Assigned to -->
         <div class="flex items-center px-3 py-1 bg-[#2e5283] text-white rounded-full text-xs font-medium">
           <div class="flex -space-x-3 mr-2">
-            {#each assignedUsers.slice(0, 3) as user, index}
+            {#each (assignedUsers || []).slice(0, 3) as user, index}
               <div class="w-5 h-5 bg-gray-300 rounded-full border-2 border-white flex items-center justify-center text-xs font-medium text-gray-700">
-                {user.name.charAt(0).toUpperCase()}
+                {(user?.name || 'U').charAt(0).toUpperCase()}
               </div>
             {/each}
-            {#if assignedUsers.length > 3}
+            {#if (assignedUsers || []).length > 3}
               <div class="w-5 h-5 bg-gray-200 rounded-full border-2 border-white flex items-center justify-center text-xs font-medium text-gray-700">
-                +{assignedUsers.length - 3}
+                +{(assignedUsers || []).length - 3}
               </div>
             {/if}
           </div>
@@ -149,16 +220,32 @@
 
         <!-- Created by -->
         <div class="flex items-center px-3 py-1 bg-[#2e5283] text-white rounded-full text-xs font-medium">
-          {#if task.createdByUser.avatar}
-            <img src={task.createdByUser.avatar} alt={task.createdByUser.name} class="w-5 h-5 rounded-full mr-2" />
+          {#if task.createdByUser?.avatar}
+            <img src={task.createdByUser.avatar} alt={task.createdByUser.name || 'Unknown'} class="w-5 h-5 rounded-full mr-2" />
           {:else}
             <div class="w-5 h-5 bg-gray-300 rounded-full mr-2 flex items-center justify-center text-xs font-medium text-gray-700">
-              {task.createdByUser.name.charAt(0).toUpperCase()}
+              {(task.createdByUser?.name || 'U').charAt(0).toUpperCase()}
             </div>
           {/if}
-          <span>Created by {task.createdByUser.name}</span>
+          <span>Created by {task.createdByUser?.name || 'Unknown'}</span>
         </div>
       </div>
+
+      <!-- Action buttons row -->
+      <!-- <div class="flex items-center space-x-2 pt-2">
+        <button 
+          on:click={() => onEdit(task.id)}
+          class="px-3 py-1 bg-blue-100 hover:bg-blue-200 text-blue-700 rounded text-xs font-medium transition-colors"
+        >
+          Edit
+        </button>
+        <button 
+          on:click={() => onDelete(task.id)}
+          class="px-3 py-1 bg-red-100 hover:bg-red-200 text-red-700 rounded text-xs font-medium transition-colors"
+        >
+          Delete
+        </button>
+      </div> -->
     </div>
   </div>
 </div> 
