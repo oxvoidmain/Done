@@ -172,8 +172,8 @@
               id="startDate"
               type="date"
               bind:value={formData.startDate}
-              class="w-full px-3 py-1 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500 transition-colors duration-200 text-gray-400 placeholder-gray-400"
-              placeholder="Start Date"
+              class="w-full px-3 py-1 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500 transition-colors duration-200 text-gray-400"
+              data-placeholder="Start Date"
             />
             <div class="absolute inset-y-0 right-0 flex items-center pr-3 pointer-events-none">
               <svg class="w-5 h-5 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -190,8 +190,8 @@
               id="dueDate"
               type="date"
               bind:value={formData.dueDate}
-              class="w-full px-3 py-1 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500 transition-colors duration-200 text-gray-400 placeholder-gray-400"
-              placeholder="Due Date"
+              class="w-full px-3 py-1 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500 transition-colors duration-200 text-gray-400"
+              data-placeholder="Due Date"
             />
             <div class="absolute inset-y-0 right-0 flex items-center pr-3 pointer-events-none">
               <svg class="w-5 h-5 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -215,4 +215,27 @@
       </div>
     </form>
   </div>
-</div> 
+</div>
+
+<style>
+  /* Custom placeholder for date inputs */
+  input[type="date"]:not([value])::before {
+    content: attr(data-placeholder);
+    color: #9ca3af; /* text-gray-400 */
+    position: absolute;
+    left: 12px;
+    top: 50%;
+    transform: translateY(-50%);
+    pointer-events: none;
+    font-size: 14px;
+  }
+  
+  /* Hide the default date input text when no value is selected */
+  input[type="date"]:not([value])::-webkit-datetime-edit {
+    color: transparent;
+  }
+  
+  input[type="date"]:not([value])::-moz-datetime-edit {
+    color: transparent;
+  }
+</style>
