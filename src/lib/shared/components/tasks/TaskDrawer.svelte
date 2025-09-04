@@ -307,27 +307,6 @@
         </div>
       
         <div>
-          <!-- Selected users -->
-          <div class="mb-2 flex flex-wrap gap-2">
-            {#each formData.assignTo as userId}
-              {#if users.find(u => u.id === userId)}
-                <span class="flex items-center bg-gray-200 text-gray-700 px-2 py-1 rounded-lg text-sm">
-                  {users.find(u => u.id === userId)?.name}
-                  <button 
-                    type="button" 
-                    class="ml-1 text-gray-500 hover:text-red-700" 
-                    on:click={() => removeAssign(userId)}
-                    aria-label="Remove {users.find(u => u.id === userId)?.name}"
-                  >
-                    <svg class="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                      <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" />
-                    </svg>
-                  </button>
-                </span>
-              {/if}
-            {/each}
-          </div>
-
           <div class="relative">
             <select
               id="assignTo"
@@ -352,6 +331,27 @@
                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7" />
               </svg>
             </div>
+          </div>
+
+          <!-- Selected users -->
+          <div class="mt-2 flex flex-wrap gap-2">
+            {#each formData.assignTo as userId}
+              {#if users.find(u => u.id === userId)}
+                <span class="flex items-center bg-gray-200 text-gray-700 px-2 py-1 rounded-lg text-sm">
+                  {users.find(u => u.id === userId)?.name}
+                  <button 
+                    type="button" 
+                    class="ml-1 text-gray-500 hover:text-red-700" 
+                    on:click={() => removeAssign(userId)}
+                    aria-label="Remove {users.find(u => u.id === userId)?.name}"
+                  >
+                    <svg class="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                      <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" />
+                    </svg>
+                  </button>
+                </span>
+              {/if}
+            {/each}
           </div>
         </div>
       </div>
