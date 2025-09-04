@@ -265,6 +265,8 @@
             <div class="w-2 h-2 rounded-full bg-blue-500 mr-2"></div>
           {:else if task.status === 'completed'}
             <div class="w-2 h-2 rounded-full bg-green-500 mr-2"></div>
+          {:else if task.status === 'overdue'}
+            <div class="w-2 h-2 rounded-full bg-red-500 mr-2"></div>
           {:else}
             <div class="w-2 h-2 rounded-full bg-gray-500 mr-2"></div>
           {/if}
