@@ -234,6 +234,56 @@
             placeholder="Description"
           ></textarea>
         </div>
+
+        <!-- Start Date -->
+        <div>
+          <div class="relative">
+            <input
+              id="startDate"
+              type="date"
+              bind:value={formData.startDate}
+              on:focus={() => startDateFocused = true}
+              on:blur={() => startDateFocused = false}
+              class="w-full px-3 py-1 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500 transition-colors duration-200"
+              style="color: {formData.startDate ? '#111827' : (startDateFocused ? '#6b7280' : 'transparent')}"
+            />
+            {#if !formData.startDate && !startDateFocused}
+              <div class="absolute inset-y-0 left-0 flex items-center pl-3 pointer-events-none">
+                <span class="text-gray-400 text-sm">Start Date</span>
+              </div>
+            {/if}
+            <div class="absolute inset-y-0 right-0 flex items-center pr-3 pointer-events-none">
+              <svg class="w-5 h-5 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z" />
+              </svg>
+            </div>
+          </div>
+        </div>
+        
+        <!-- Due Date -->
+        <div>
+          <div class="relative">
+            <input
+              id="dueDate"
+              type="date"
+              bind:value={formData.dueDate}
+              on:focus={() => dueDateFocused = true}
+              on:blur={() => dueDateFocused = false}
+              class="w-full px-3 py-1 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500 transition-colors duration-200"
+              style="color: {formData.dueDate ? '#111827' : (dueDateFocused ? '#6b7280' : 'transparent')}"
+            />
+            {#if !formData.dueDate && !dueDateFocused}
+              <div class="absolute inset-y-0 left-0 flex items-center pl-3 pointer-events-none">
+                <span class="text-gray-400 text-sm">Due Date</span>
+              </div>
+            {/if}
+            <div class="absolute inset-y-0 right-0 flex items-center pr-3 pointer-events-none">
+              <svg class="w-5 h-5 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z" />
+              </svg>
+            </div>
+          </div>
+        </div>
         
         <!-- Priority -->
         <div>
@@ -300,55 +350,6 @@
             <div class="absolute inset-y-0 right-0 flex items-center pr-3 pointer-events-none">
               <svg class="w-5 h-5 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7" />
-              </svg>
-            </div>
-          </div>
-        </div>
-        <!-- Start Date -->
-        <div>
-          <div class="relative">
-            <input
-              id="startDate"
-              type="date"
-              bind:value={formData.startDate}
-              on:focus={() => startDateFocused = true}
-              on:blur={() => startDateFocused = false}
-              class="w-full px-3 py-1 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500 transition-colors duration-200"
-              style="color: {formData.startDate ? '#111827' : (startDateFocused ? '#6b7280' : 'transparent')}"
-            />
-            {#if !formData.startDate && !startDateFocused}
-              <div class="absolute inset-y-0 left-0 flex items-center pl-3 pointer-events-none">
-                <span class="text-gray-400 text-sm">Start Date</span>
-              </div>
-            {/if}
-            <div class="absolute inset-y-0 right-0 flex items-center pr-3 pointer-events-none">
-              <svg class="w-5 h-5 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z" />
-              </svg>
-            </div>
-          </div>
-        </div>
-        
-        <!-- Due Date -->
-        <div>
-          <div class="relative">
-            <input
-              id="dueDate"
-              type="date"
-              bind:value={formData.dueDate}
-              on:focus={() => dueDateFocused = true}
-              on:blur={() => dueDateFocused = false}
-              class="w-full px-3 py-1 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500 transition-colors duration-200"
-              style="color: {formData.dueDate ? '#111827' : (dueDateFocused ? '#6b7280' : 'transparent')}"
-            />
-            {#if !formData.dueDate && !dueDateFocused}
-              <div class="absolute inset-y-0 left-0 flex items-center pl-3 pointer-events-none">
-                <span class="text-gray-400 text-sm">Due Date</span>
-              </div>
-            {/if}
-            <div class="absolute inset-y-0 right-0 flex items-center pr-3 pointer-events-none">
-              <svg class="w-5 h-5 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z" />
               </svg>
             </div>
           </div>
