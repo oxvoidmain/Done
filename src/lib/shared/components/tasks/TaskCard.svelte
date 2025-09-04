@@ -125,7 +125,7 @@
   }
 </script>
 
-<div class="bg-gray-100 border border-gray-200 rounded-lg p-4 hover:shadow-md transition-shadow shadow-sm {isDragOver ? 'border-blue-400 bg-blue-50' : ''} relative cursor-pointer" 
+<div class="bg-gray-100 border border-gray-200 rounded-lg p-4 hover:shadow-md transition-shadow shadow-sm {isDragOver ? 'border-blue-400 bg-blue-50' : ''} relative cursor-pointer h-40 flex flex-col" 
      draggable="true"
      role="button"
      tabindex="0"
@@ -165,7 +165,7 @@
     {/if}
   </div>
 
-  <div class="flex items-center space-x-3">
+  <div class="flex items-start space-x-3 flex-1 min-h-0">
     <!-- Left side: Drag handle and checkbox -->
     <div class="h-full flex flex-col items-center space-y-2 pt-1">
       <!-- Drag handle -->
@@ -178,9 +178,9 @@
     
 
     <!-- Main content area -->
-    <div class="flex-1 min-w-0">
+    <div class="flex-1 min-w-0 flex flex-col">
       <!-- Title and description -->
-      <div class="mb-3">
+      <div class="mb-3 flex-1 min-h-0">
         <div class="flex items-center space-x-2">
           <input 
             type="checkbox" 
@@ -199,9 +199,9 @@
             </span>
           {/if}
         </div>
-        <p class="text-gray-600 text-sm leading-relaxed pl-8">
+        <p class="text-gray-600 text-sm leading-relaxed pl-8 overflow-hidden">
           {#if task.description && task.description.trim()}
-            {#each task.description.split(' ') as word}
+            {#each task.description.split(' ').slice(0, 20) as word}
               {#if word.startsWith('@')}
                 <span class="text-blue-600 font-medium">{word}</span>
               {:else}
@@ -209,7 +209,7 @@
               {/if}
               {' '}
             {/each}
-            {#if task.description.length > 100}
+            {#if task.description.split(' ').length > 20}
               <span class="text-blue-600 cursor-pointer">...More</span>
             {/if}
           {/if}
@@ -218,7 +218,7 @@
     </div>
 
     <!-- Right side: All metadata labels -->
-    <div class="flex flex-col space-y-2 w-2/3">
+    <div class="flex flex-col space-y-2 w-2/3 flex-shrink-0">
       <!-- Top row: Priority, Linked to, Progress -->
       <div class="flex items-center space-x-2">
         <span class="px-3 py-1 bg-white text-gray-700 rounded-full text-xs font-medium">
