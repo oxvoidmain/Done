@@ -11,22 +11,22 @@
   <div class="flex items-center space-x-2 justify-start">
       <!-- Left Side: Title -->
     <h1 class="text-2xl font-bold text-gray-900">{title}</h1>
-    <div class="flex items-center justify-center pl-4 pr-1 space-x-3 ">
+    <div class="flex items-center justify-center pl-4 pr-1 space-x-3">
       <!-- Add Button -->
       {#if showAddButton}
         <button 
-          class="p-2 bg-blue-600 text-white rounded-full hover:bg-blue-700 transition-colors" 
+          class="h-8 w-8 bg-blue-600 text-white rounded-full hover:bg-blue-700 transition-colors flex items-center justify-center" 
           aria-label="Add new item"
           on:click={onAddClick}
         >
-          <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"></path>
           </svg>
         </button>
       {/if}
 
       <!-- Menu Button -->
-      <button class="p-2.5 text-gray-600 hover:bg-gray-100 rounded-lg transition-colors" aria-label="Open menu">
+      <button class="h-8 w-8 text-gray-600 hover:bg-gray-100 rounded-lg transition-colors flex items-center justify-center" aria-label="Open menu">
         <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 20 20">
           <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h14M4 18h12"></path>
         </svg>
@@ -38,7 +38,7 @@
           <input 
             type="text" 
             placeholder="Search for a task..." 
-            class="h-8 pl-10 pr-4 py-2 border border-gray-300 rounded-full focus:ring-2 focus:ring-blue-500 focus:border-transparent w-80 flex items-center"
+            class="h-8 pl-10 pr-4 py-2 border border-gray-300 rounded-full focus:ring-2 focus:ring-blue-500 focus:border-transparent w-80"
           />
           <svg class="absolute left-3 top-2 w-4 h-4 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"></path>
