@@ -125,7 +125,7 @@
   }
 </script>
 
-<div class="bg-gray-100 border border-gray-200 rounded-lg p-4 hover:shadow-md transition-shadow shadow-sm {isDragOver ? 'border-blue-400 bg-blue-50' : ''} relative cursor-pointer h-40 flex flex-col" 
+<div class="bg-gray-100 border border-gray-200 rounded-lg p-4 hover:shadow-md transition-shadow shadow-sm {isDragOver ? 'border-blue-400 bg-blue-50' : ''} relative cursor-pointer h-44 flex flex-col" 
      draggable="true"
      role="button"
      tabindex="0"
@@ -165,9 +165,9 @@
     {/if}
   </div>
 
-  <div class="flex items-start space-x-3 flex-1 min-h-0">
+  <div class="flex items-center space-x-3 flex-1 min-h-0">
     <!-- Left side: Drag handle and checkbox -->
-    <div class="h-full flex flex-col items-center space-y-2 pt-1">
+    <div class="h-inherit flex flex-col items-center space-y-2 pt-1 pb-3">
       <!-- Drag handle -->
       <div class="text-gray-500 hover:text-gray-700 cursor-move flex justify-center items-center w-8 h-8 rounded-full hover:bg-gray-100 transition-colors" aria-label="Drag to reorder">
         <svg class="w-5 h-6" fill="currentColor" viewBox="0 0 24 36">
@@ -181,23 +181,27 @@
     <div class="flex-1 min-w-0 flex flex-col">
       <!-- Title and description -->
       <div class="mb-3 flex-1 min-h-0">
-        <div class="flex items-center space-x-2">
+        <div class="flex items-start space-x-2">
           <input 
             type="checkbox" 
             checked={isSelected}
             on:change={() => onSelect(task.id)}
-            class="w-4 h-4 text-green-600 rounded-full"
+            class="w-4 h-4 text-green-600 rounded-full mt-1 flex-shrink-0"
             style="accent-color: rgb(34 197 94); -webkit-appearance: none; appearance: none; border: {isSelected ? 'none' : '2px solid rgb(156 163 175)'}; background-color: {isSelected ? 'rgb(34 197 94)' : 'rgb(243 244 246)'};"
           />
-          <h3 class="text-lg font-semibold text-gray-900 mb-1 pl-2 {task.completed ? 'line-through text-gray-500' : ''}">{task.title}</h3>
-          {#if isEditing}
-            <span class="inline-flex items-center px-2 py-1 rounded-full text-xs font-medium bg-blue-100 text-blue-800">
-              <svg class="w-3 h-3 mr-1" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z" />
-              </svg>
-              Editing
-            </span>
-          {/if}
+          <div class="flex-1 min-w-0">
+            <h3 class="text-lg font-semibold text-gray-900 mb-1 pl-2 {task.completed ? 'line-through text-gray-500' : ''} w-48 leading-tight overflow-hidden" style="display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical;">
+              {task.title}
+            </h3>
+            {#if isEditing}
+              <span class="inline-flex items-center px-2 py-1 rounded-full text-xs font-medium bg-blue-100 text-blue-800 ml-2">
+                <svg class="w-3 h-3 mr-1" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z" />
+                </svg>
+                Editing
+              </span>
+            {/if}
+          </div>
         </div>
         <p class="text-gray-600 text-sm leading-relaxed pl-8 overflow-hidden">
           {#if task.description && task.description.trim()}
