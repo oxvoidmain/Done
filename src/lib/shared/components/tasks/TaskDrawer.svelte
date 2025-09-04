@@ -28,6 +28,10 @@
   let users: User[] = [];
   let isLoadingUsers = false;
   
+  // Focus state tracking for date inputs
+  let startDateFocused = false;
+  let dueDateFocused = false;
+  
   import { TASK_PRIORITY_OPTIONS } from '$lib/shared/constants/task';
   
   const priorityOptions = TASK_PRIORITY_OPTIONS;
@@ -307,9 +311,16 @@
               id="startDate"
               type="date"
               bind:value={formData.startDate}
-              class="w-full px-3 py-1 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500 transition-colors duration-200 text-gray-400"
-              data-placeholder="Start Date"
+              on:focus={() => startDateFocused = true}
+              on:blur={() => startDateFocused = false}
+              class="w-full px-3 py-1 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500 transition-colors duration-200"
+              style="color: {formData.startDate ? '#111827' : (startDateFocused ? '#6b7280' : 'transparent')}"
             />
+            {#if !formData.startDate && !startDateFocused}
+              <div class="absolute inset-y-0 left-0 flex items-center pl-3 pointer-events-none">
+                <span class="text-gray-400 text-sm">Start Date</span>
+              </div>
+            {/if}
             <div class="absolute inset-y-0 right-0 flex items-center pr-3 pointer-events-none">
               <svg class="w-5 h-5 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z" />
@@ -325,9 +336,16 @@
               id="dueDate"
               type="date"
               bind:value={formData.dueDate}
-              class="w-full px-3 py-1 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500 transition-colors duration-200 text-gray-400"
-              data-placeholder="Due Date"
+              on:focus={() => dueDateFocused = true}
+              on:blur={() => dueDateFocused = false}
+              class="w-full px-3 py-1 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500 transition-colors duration-200"
+              style="color: {formData.dueDate ? '#111827' : (dueDateFocused ? '#6b7280' : 'transparent')}"
             />
+            {#if !formData.dueDate && !dueDateFocused}
+              <div class="absolute inset-y-0 left-0 flex items-center pl-3 pointer-events-none">
+                <span class="text-gray-400 text-sm">Due Date</span>
+              </div>
+            {/if}
             <div class="absolute inset-y-0 right-0 flex items-center pr-3 pointer-events-none">
               <svg class="w-5 h-5 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z" />
@@ -354,24 +372,5 @@
 </div>
 
 <style>
-  /* Custom placeholder for date inputs */
-  /* input[type="date"]:not([value])::before {
-    content: attr(data-placeholder);
-    color: #9ca3af; 
-    position: absolute;
-    left: 12px;
-    top: 50%;
-    transform: translateY(-50%);
-    pointer-events: none;
-    font-size: 14px;
-  } */
-  
-  /* Hide the default date input text when no value is selected */
-  /* input[type="date"]:not([value])::-webkit-datetime-edit {
-    color: transparent;
-  }
-  
-  input[type="date"]:not([value])::-moz-datetime-edit {
-    color: transparent;
-  } */
+  /* Remove the complex CSS rules since we're using inline styles */
 </style>
