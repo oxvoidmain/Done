@@ -186,8 +186,8 @@
             type="checkbox" 
             checked={isSelected}
             on:change={() => onSelect(task.id)}
-            class="w-4 h-4 text-gray-600 rounded-full"
-            style="accent-color: rgb(156 163 175); -webkit-appearance: none; appearance: none; border: 2px solid rgb(156 163 175); background-color: {isSelected ? 'rgb(209 213 219)' : 'rgb(243 244 246)'};"
+            class="w-4 h-4 text-green-600 rounded-full"
+            style="accent-color: rgb(34 197 94); -webkit-appearance: none; appearance: none; border: {isSelected ? 'none' : '2px solid rgb(156 163 175)'}; background-color: {isSelected ? 'rgb(34 197 94)' : 'rgb(243 244 246)'};"
           />
           <h3 class="text-lg font-semibold text-gray-900 mb-1 pl-2 {task.completed ? 'line-through text-gray-500' : ''}">{task.title}</h3>
           {#if isEditing}
