@@ -289,12 +289,12 @@
         <div class="flex items-center px-3 py-1 bg-[#2e5283] text-white rounded-full text-xs font-medium">
           <div class="flex -space-x-3 mr-2">
             {#each (assignedUsers || []).slice(0, 3) as user, index}
-              <div class="w-5 h-5 bg-gray-300 rounded-full border-2 border-white flex items-center justify-center text-xs font-medium text-gray-700">
+              <div class="w-5 h-5 bg-gray-300 rounded-full flex items-center justify-center text-xs font-medium text-gray-700">
                 {(user?.name || 'U').charAt(0).toUpperCase()}
               </div>
             {/each}
             {#if (assignedUsers || []).length > 3}
-              <div class="w-5 h-5 bg-gray-200 rounded-full border-2 border-white flex items-center justify-center text-xs font-medium text-gray-700">
+              <div class="w-5 h-5 bg-gray-200 rounded-full flex items-center justify-center text-xs font-medium text-gray-700">
                 +{(assignedUsers || []).length - 3}
               </div>
             {/if}
