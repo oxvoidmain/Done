@@ -1,5 +1,6 @@
 <script lang="ts">
   import { onMount } from 'svelte';
+  import { page } from '$app/stores';
   import DashboardLayout from '$lib/shared/layout/DashboardLayout.svelte';
   import { TaskCard, StatusBadge, PriorityBadge, Button, UserAvatar, TaskDrawer } from '$lib/shared/components';
   import { TaskService, UserService, getUserById, getUsersByIds } from '$lib/services';
@@ -8,6 +9,7 @@
   // Use TaskService to fetch real data
   let tasks: Task[] = [];
   let enhancedTasks: UITask[] = [];
+  let filteredTasks: UITask[] = [];
   let loading = false;
   let loadingUsers = false;
   let error = '';
@@ -28,6 +30,12 @@
   };
 
   let editingTaskId: string | null = null;
+
+  // Get user ID from URL parameters
+  $: userId = $page.url.searchParams.get('id');
+  $: filteredTasks = userId ? enhancedTasks.filter(task => 
+    task.assignedTo?.includes(userId) || task.createdBy === userId
+  ) : enhancedTasks;
 
   onMount(() => {
     loadTasks();
@@ -336,13 +344,13 @@
   function handleDrop(e: DragEvent, targetTaskId: string) {
     e.preventDefault();
     if (draggedTaskId && draggedTaskId !== targetTaskId) {
-      const draggedIndex = enhancedTasks.findIndex(task => task.id === draggedTaskId);
-      const targetIndex = enhancedTasks.findIndex(task => task.id === targetTaskId);
+      const draggedIndex = filteredTasks.findIndex(task => task.id === draggedTaskId);
+      const targetIndex = filteredTasks.findIndex(task => task.id === targetTaskId);
       
       if (draggedIndex !== -1 && targetIndex !== -1) {
-        const [draggedTask] = enhancedTasks.splice(draggedIndex, 1);
-        enhancedTasks.splice(targetIndex, 0, draggedTask);
-        enhancedTasks = [...enhancedTasks]; // Trigger reactivity
+        const [draggedTask] = filteredTasks.splice(draggedIndex, 1);
+        filteredTasks.splice(targetIndex, 0, draggedTask);
+        filteredTasks = [...filteredTasks]; // Trigger reactivity
         
         // Also update the original tasks array to maintain consistency
         const originalDraggedIndex = tasks.findIndex(task => task.id === draggedTaskId);
@@ -415,32 +423,48 @@
 
     <!-- Task cards showcase -->
     <div class="space-y-4">
-      <!-- <div class="flex justify-between items-center">
-        <h3 class="text-lg font-semibold text-gray-900">Current Tasks ({enhancedTasks.length || tasks.length})</h3>
-        <Button
-          on:click={loadTasks}
-          disabled={loading}
-          className="bg-green-600 hover:bg-green-700 text-white px-4 py-2 rounded-md disabled:opacity-50"
-        >
-          {loading ? 'Loading...' : 'Refresh'}
-        </Button>
-      </div> -->
-
       {#if loading && tasks.length === 0}
         <div class="text-center py-8">
           <div class="animate-spin rounded-full h-8 w-8 border-b-2 border-blue-600 mx-auto"></div>
           <p class="mt-2 text-gray-600">Loading tasks...</p>
         </div>
-      {:else if tasks.length === 0}
-        <div class="text-center py-8 text-gray-500">
-          <p>No tasks found. Create your first task using the + button above!</p>
+      {:else if filteredTasks.length === 0}
+        <div class="flex flex-col items-center justify-center py-12">
+          <!-- Task Container with Plus Button -->
+          <div 
+            class="relative w-80 h-48 border-2 border-dashed border-gray-300 rounded-lg bg-gray-50 hover:bg-gray-100 transition-colors cursor-pointer group" 
+            on:click={handleAddTask}
+            on:keydown={(e) => e.key === 'Enter' && handleAddTask()}
+            role="button"
+            tabindex="0"
+          >
+            <!-- Plus Icon -->
+            <div class="absolute inset-0 flex items-center justify-center">
+              <div class="w-16 h-16 bg-blue-600 rounded-full flex items-center justify-center group-hover:bg-blue-700 transition-colors">
+                <svg class="w-8 h-8 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"></path>
+                </svg>
+              </div>
+            </div>
+            
+            <!-- Text below the plus -->
+            <div class="absolute bottom-4 left-0 right-0 text-center">
+              {#if userId}
+                <p class="text-sm text-gray-600 font-medium">Create first task for this user</p>
+                <p class="text-xs text-gray-500 mt-1">Click to get started</p>
+              {:else}
+                <p class="text-sm text-gray-600 font-medium">Create your first task</p>
+                <p class="text-xs text-gray-500 mt-1">Click to get started</p>
+              {/if}
+            </div>
+          </div>
         </div>
       {:else if loadingUsers}
         <div class="text-center py-4">
           <div class="animate-spin rounded-full h-6 w-6 border-b-2 border-green-600 mx-auto"></div>
           <p class="mt-2 text-sm text-gray-600">Loading user information...</p>
         </div>
-        {#each enhancedTasks as task}
+        {#each filteredTasks as task}
           <TaskCard 
             task={task}
             isSelected={selectedTasks.includes(task.id)}
@@ -456,7 +480,7 @@
           />
         {/each}
       {:else}
-        {#each enhancedTasks as task}
+        {#each filteredTasks as task}
           <TaskCard 
             task={task}
             isSelected={selectedTasks.includes(task.id)}
