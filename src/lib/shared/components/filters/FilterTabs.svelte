@@ -2,10 +2,8 @@
   export let activeFilter: string = 'all';
   export let filters: Array<{id: string, label: string, count?: number}> = [
     { id: 'all', label: 'All' },
-    { id: 'my-tasks', label: 'My Tasks' },
-    { id: 'overdue', label: '10 Overdue' },
-    { id: 'start-soon', label: '2 Start Soon' },
-    { id: 'due-soon', label: '4 Due Soon' }
+    { id: 'overdue', label: 'Overdue' },
+    { id: 'high-priority', label: 'High Priority' },
   ];
 </script>
 
