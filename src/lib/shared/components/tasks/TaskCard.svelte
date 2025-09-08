@@ -234,7 +234,7 @@
           </svg>
           <span>Linked to</span>
         </div>
-        <span class="px-3 py-1 bg-white text-gray-700 rounded-full text-xs font-medium">Progress</span>
+        <!-- <span class="px-3 py-1 bg-white text-gray-700 rounded-full text-xs font-medium">Progress</span> -->
       </div>
 
       <!-- Middle row: Dates -->
@@ -299,7 +299,17 @@
               </div>
             {/if}
           </div>
-          <span>Assigned to</span>
+          <span>
+            {#if (assignedUsers || []).length === 0}
+              Assigned to
+            {:else if (assignedUsers || []).length === 1}
+              Assigned to {assignedUsers[0].name}
+            {:else if (assignedUsers || []).length === 2}
+              Assigned to {assignedUsers[0].name} & {assignedUsers[1].name}
+            {:else}
+              Assigned to {assignedUsers[0].name} & {assignedUsers.length - 1} others
+            {/if}
+          </span>
         </div>
 
         <!-- Created by -->
