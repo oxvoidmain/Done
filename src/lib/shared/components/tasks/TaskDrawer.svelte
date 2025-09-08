@@ -18,7 +18,7 @@
     title: '',
     description: '',
     priority: '',
-    assignTo: [] as string[],
+    assignTo: '', // Changed from array to single string
     startDate: '',
     dueDate: ''
   };
@@ -66,7 +66,7 @@
         title: editingTask.title,
         description: editingTask.description || '',
         priority: editingTask.priority || '',
-        assignTo: editingTask.assignedTo && editingTask.assignedTo.length > 0 ? editingTask.assignedTo : [],
+        assignTo: editingTask.assignedTo && editingTask.assignedTo.length > 0 ? editingTask.assignedTo[0] : '', // Take first assigned user
         startDate: editingTask.startedDate ? editingTask.startedDate.toISOString().split('T')[0] : '',
         dueDate: editingTask.dueDate ? editingTask.dueDate.toISOString().split('T')[0] : ''
       };
@@ -76,7 +76,7 @@
         title: '',
         description: '',
         priority: '',
-        assignTo: [],
+        assignTo: '',
         startDate: '',
         dueDate: ''
       };
@@ -99,7 +99,7 @@
         const updates = {
           title: formData.title.trim(),
           description: formData.description.trim() || undefined,
-          assignedTo: formData.assignTo,
+          assignedTo: formData.assignTo ? [formData.assignTo] : [], // Convert single value to array for API
           dueDate: formData.dueDate ? new Date(formData.dueDate) : undefined,
           startedDate: formData.startDate ? new Date(formData.startDate) : undefined,
           priority: (formData.priority as 'low' | 'medium' | 'high') || 'medium'
@@ -123,7 +123,7 @@
           description: formData.description.trim() || undefined,
           completed: false,
           createdBy: currentUserId,
-          assignedTo: formData.assignTo,
+          assignedTo: formData.assignTo ? [formData.assignTo] : [], // Convert single value to array for API
           dueDate: formData.dueDate ? new Date(formData.dueDate) : undefined,
           startedDate: formData.startDate ? new Date(formData.startDate) : undefined,
           priority: (formData.priority as 'low' | 'medium' | 'high') || 'medium'
@@ -153,10 +153,10 @@
     }
   }
 
-  // Handle add user
+  // Handle assign user - simplified for single assignment
   function handleAssign(userId: string) {
-    if (userId && !formData.assignTo.includes(userId)) {
-      formData.assignTo = [...formData.assignTo, userId];
+    if (userId) {
+      formData.assignTo = userId;
     }
 
     if (assignSelect) {
@@ -165,9 +165,9 @@
     }
   }
 
-  // Handle remove user
-  function removeAssign(userId: string) {
-    formData.assignTo = formData.assignTo.filter(id => id !== userId);
+  // Handle remove user - simplified for single assignment
+  function removeAssign() {
+    formData.assignTo = '';
   }
 </script>
 
@@ -318,10 +318,11 @@
               disabled={isLoadingUsers}
             >
               <option value="">
-                {isLoadingUsers ? 'Loading users...' : 'Assign To'}
+                {isLoadingUsers ? 'Loading users...' : 
+                 formData.assignTo ? users.find(u => u.id === formData.assignTo)?.name || 'Assign To' : 'Assign To'}
               </option>
               {#if !isLoadingUsers && users.length > 0}
-                {#each users.filter(u => !formData.assignTo.includes(u.id)) as user}
+                {#each users as user}
                   <option value={user.id}>{user.name}</option>
                 {/each}
               {/if}
@@ -331,27 +332,6 @@
                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7" />
               </svg>
             </div>
-          </div>
-
-          <!-- Selected users -->
-          <div class="mt-2 flex flex-wrap gap-2">
-            {#each formData.assignTo as userId}
-              {#if users.find(u => u.id === userId)}
-                <span class="flex items-center bg-gray-200 text-gray-700 px-2 py-1 rounded-lg text-sm">
-                  {users.find(u => u.id === userId)?.name}
-                  <button 
-                    type="button" 
-                    class="ml-1 text-gray-500 hover:text-red-700" 
-                    on:click={() => removeAssign(userId)}
-                    aria-label="Remove {users.find(u => u.id === userId)?.name}"
-                  >
-                    <svg class="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                      <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" />
-                    </svg>
-                  </button>
-                </span>
-              {/if}
-            {/each}
           </div>
         </div>
       </div>
