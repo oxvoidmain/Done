@@ -28,7 +28,7 @@ export interface Task {
 
 // UI-specific task interface for components
 export interface UITask extends Task {
-  status: 'not-started' | 'in-progress' | 'completed' | 'overdue';
+  status: 'Not Started' | 'In Progress' | 'Completed' | 'Overdue';
   startDate: string; // Planned start date
   isLinked: boolean;
   attachments: number;

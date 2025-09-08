@@ -36,13 +36,13 @@
   // Enhanced conversion function that fetches real user data from Firestore
   async function convertTaskToUITaskWithRealUsers(task: Task): Promise<UITask> {
     // Determine status based on completion and due date
-    let status: 'not-started' | 'in-progress' | 'completed' | 'overdue' = 'not-started';
+    let status: 'Not Started' | 'In Progress' | 'Completed' | 'Overdue' = 'Not Started';
     if (task.completed) {
-      status = 'completed';
+      status = 'Completed';
     } else if (task.dueDate && new Date() > task.dueDate) {
-      status = 'overdue';
+      status = 'Overdue';
     } else if (task.startedDate) {
-      status = 'in-progress';
+      status = 'In Progress';
     }
 
     // Get user information for createdBy from Firestore
@@ -125,13 +125,13 @@
       // Fallback to basic conversion if enhancement fails
       enhancedTasks = tasks.map(task => {
         // Simple fallback conversion without user data
-        let status: 'not-started' | 'in-progress' | 'completed' | 'overdue' = 'not-started';
+        let status: 'Not Started' | 'In Progress' | 'Completed' | 'Overdue' = 'Not Started';
         if (task.completed) {
-          status = 'completed';
+          status = 'Completed';
         } else if (task.dueDate && new Date() > task.dueDate) {
-          status = 'overdue';
+          status = 'Overdue';
         } else if (task.startedDate) {
-          status = 'in-progress';
+          status = 'In Progress';
         }
 
         return {

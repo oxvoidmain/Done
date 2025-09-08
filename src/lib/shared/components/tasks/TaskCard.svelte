@@ -23,7 +23,11 @@
   const statusConfig = TASK_STATUS_CONFIG;
   const priorityConfig = TASK_PRIORITY_CONFIG;
 
-  const status = statusConfig[task.status] || statusConfig['not-started'];
+  $: console.log('Task status:', task.status);
+  $: console.log('Status config:', statusConfig);
+  $: console.log('Status lookup result:', statusConfig[task.status]);
+
+  const status = statusConfig[task.status] || statusConfig['Not Started'];
   const priority = priorityConfig[task.priority] || priorityConfig['medium'];
 
   // Get assigned users information from Firestore
@@ -262,17 +266,17 @@
       <!-- Bottom row: Status, Attachments, Assigned to, Created by -->
       <div class="flex items-center space-x-2">
         <!-- Status -->
-        <button class="flex items-center px-3 py-1 rounded-full text-xs font-medium {status?.color || 'bg-gray-100 text-gray-700'}">
-          {#if task.status === 'in-progress'}
+        <button class="flex items-center px-3 py-1 rounded-full text-xs font-medium {statusConfig[task.status]?.color || 'bg-gray-100 text-gray-700'}">
+          {#if task.status === 'In Progress'}
             <div class="w-2 h-2 rounded-full bg-blue-500 mr-2"></div>
-          {:else if task.status === 'completed'}
+          {:else if task.status === 'Completed'}
             <div class="w-2 h-2 rounded-full bg-green-300 mr-2"></div>
-          {:else if task.status === 'overdue'}
+          {:else if task.status === 'Overdue'}
             <div class="w-2 h-2 rounded-full bg-red-500 mr-2"></div>
           {:else}
             <div class="w-2 h-2 rounded-full bg-gray-500 mr-2"></div>
           {/if}
-          {status?.label || 'Not Started'}
+          {task.status || 'Not Started'}
         </button>
 
         <!-- Attachments -->

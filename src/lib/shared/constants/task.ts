@@ -16,10 +16,10 @@ export const TASK_STATUS_OPTIONS = [
 ] as const;
 
 export const TASK_STATUS_CONFIG = {
-  'not-started': { label: 'Incomplete', color: 'bg-gray-200 text-gray-700' },
-  'in-progress': { label: 'In Progress', color: 'bg-blue-100 text-blue-700' },
-  'completed': { label: 'Completed', color: 'bg-green-100 text-green-700' },
-  'overdue': { label: 'Overdue', color: 'bg-red-100 text-red-700' }
+  'Not Started': { label: 'Not Started', color: 'bg-gray-200 text-gray-700' },
+  'In Progress': { label: 'In Progress', color: 'bg-blue-100 text-blue-700' },
+  'Completed': { label: 'Completed', color: 'bg-green-100 text-green-700' },
+  'Overdue': { label: 'Overdue', color: 'bg-red-100 text-red-700' }
 } as const;
 
 export const TASK_PRIORITY_CONFIG = {
