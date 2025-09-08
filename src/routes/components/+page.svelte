@@ -49,7 +49,7 @@
           const firstTask = tasksResult.data[0];
           sampleTask = {
             ...firstTask,
-            status: firstTask.completed ? 'completed' : (firstTask.startedDate ? 'in-progress' : 'not-started'),
+            status: firstTask.completed ? 'Completed' : (firstTask.startedDate ? 'In Progress' : 'Not Started'),
             startDate: firstTask.startedDate ? firstTask.startedDate.toISOString() : '',
             isLinked: false,
             attachments: 0,
@@ -63,7 +63,7 @@
           // Convert all tasks to UITask format
           sampleTasks = tasksResult.data.map(task => ({
             ...task,
-            status: task.completed ? 'completed' : (task.startedDate ? 'in-progress' : 'not-started'),
+            status: task.completed ? 'Completed' : (task.startedDate ? 'In Progress' : 'Not Started'),
             startDate: task.startedDate ? task.startedDate.toISOString() : '',
             isLinked: false,
             attachments: 0,

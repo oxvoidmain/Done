@@ -9,6 +9,7 @@ export interface User {
   createdAt: Date;
   updatedAt: Date;
   role: string;
+  isAdmin: boolean;
   department: string;
 }
 

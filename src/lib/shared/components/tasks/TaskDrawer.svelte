@@ -46,7 +46,8 @@
       const result = await UserService.getAllUsers();
       console.log("result of all users", result)
       if (result.success && result.data) {
-        users = result.data;
+        // Filter out admin users
+        users = result.data.filter(user => !user.isAdmin);
       } else {
         console.error('Failed to fetch users:', result.error);
       }

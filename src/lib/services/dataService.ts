@@ -5,7 +5,7 @@ import type { Task, User, ApiResponse } from '$lib/shared/models';
 /**
  * Get a user by their ID
  */
-export async function getUserById(userId: string): Promise<{ name: string; avatar?: string; role?: string; department?: string } | undefined> {
+export async function getUserById(userId: string): Promise<{ name: string; avatar?: string; role?: string; department?: string; isAdmin?: boolean } | undefined> {
   try {
     const userResult = await UserService.getUser(userId);
     if (userResult.success && userResult.data) {
@@ -13,7 +13,8 @@ export async function getUserById(userId: string): Promise<{ name: string; avata
         name: userResult.data.displayName || userResult.data.name,
         avatar: userResult.data.photoURL,
         role: userResult.data.role,
-        department: userResult.data.department
+        department: userResult.data.department,
+        isAdmin: userResult.data.isAdmin
       };
     }
     return undefined;
@@ -26,9 +27,9 @@ export async function getUserById(userId: string): Promise<{ name: string; avata
 /**
  * Get multiple users by their IDs
  */
-export async function getUsersByIds(userIds: string[]): Promise<{ id: string; name: string; avatar?: string; role?: string; department?: string }[]> {
+export async function getUsersByIds(userIds: string[]): Promise<{ id: string; name: string; avatar?: string; role?: string; department?: string; isAdmin?: boolean }[]> {
   try {
-    const users: { id: string; name: string; avatar?: string; role?: string; department?: string }[] = [];
+    const users: { id: string; name: string; avatar?: string; role?: string; department?: string; isAdmin?: boolean }[] = [];
     
     // Fetch users in parallel
     const userPromises = userIds.map(async (userId) => {
@@ -39,7 +40,8 @@ export async function getUsersByIds(userIds: string[]): Promise<{ id: string; na
           name: userResult.data.displayName || userResult.data.name,
           avatar: userResult.data.photoURL,
           role: userResult.data.role,
-          department: userResult.data.department
+          department: userResult.data.department,
+          isAdmin: userResult.data.isAdmin
         };
       }
       return {
@@ -47,7 +49,8 @@ export async function getUsersByIds(userIds: string[]): Promise<{ id: string; na
         name: `User ${userId}`,
         avatar: undefined,
         role: 'Unknown',
-        department: 'Unknown'
+        department: 'Unknown',
+        isAdmin: false
       };
     });
     
@@ -60,7 +63,8 @@ export async function getUsersByIds(userIds: string[]): Promise<{ id: string; na
       name: `User ${userId}`,
       avatar: undefined,
       role: 'Unknown',
-      department: 'Unknown'
+      department: 'Unknown',
+      isAdmin: false
     }));
   }
 }
@@ -81,7 +85,7 @@ export async function getCreatedByUser(userId: string): Promise<{ name: string; 
 /**
  * Get assigned users information
  */
-export async function getAssignedUsers(userIds: string[]): Promise<{ id: string; name: string; avatar?: string; role?: string; department?: string }[]> {
+export async function getAssignedUsers(userIds: string[]): Promise<{ id: string; name: string; avatar?: string; role?: string; department?: string; isAdmin?: boolean }[]> {
   return getUsersByIds(userIds);
 }
 

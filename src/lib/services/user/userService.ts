@@ -70,7 +70,8 @@ export class UserService {
           createdAt: this.convertToDate(data.createdAt) || new Date(),
           updatedAt: this.convertToDate(data.updatedAt) || new Date(),
           role: data.role || 'User',
-          department: data.department || 'General'
+          department: data.department || 'General',
+          isAdmin: data.isAdmin || false,
         });
       });
 
@@ -118,7 +119,8 @@ export class UserService {
         createdAt: this.convertToDate(data.createdAt) || new Date(),
         updatedAt: this.convertToDate(data.updatedAt) || new Date(),
         role: data.role || 'User',
-        department: data.department || 'General'
+        department: data.department || 'General',
+        isAdmin: data.isAdmin || false,
       };
 
       return {
@@ -170,7 +172,8 @@ export class UserService {
         createdAt: this.convertToDate(data.createdAt) || new Date(),
         updatedAt: this.convertToDate(data.updatedAt) || new Date(),
         role: data.role || 'User',
-        department: data.department || 'General'
+        department: data.department || 'General',
+        isAdmin: data.isAdmin || false,
       };
 
       return {
@@ -352,7 +355,8 @@ export class UserService {
           createdAt: this.convertToDate(data.createdAt) || new Date(),
           updatedAt: this.convertToDate(data.updatedAt) || new Date(),
           role: data.role || 'User',
-          department: data.department || 'General'
+          department: data.department || 'General',
+          isAdmin: data.isAdmin || false,
         });
       });
 
@@ -400,7 +404,8 @@ export class UserService {
           createdAt: this.convertToDate(data.createdAt) || new Date(),
           updatedAt: this.convertToDate(data.updatedAt) || new Date(),
           role: data.role || 'User',
-          department: data.department || 'General'
+          department: data.department || 'General',
+          isAdmin: data.isAdmin || false,
         });
       });
 
@@ -445,7 +450,8 @@ export class UserService {
         user.email.toLowerCase().includes(term) ||
         (user.displayName && user.displayName.toLowerCase().includes(term)) ||
         user.department.toLowerCase().includes(term) ||
-        user.role.toLowerCase().includes(term)
+        user.role.toLowerCase().includes(term) ||
+        user.isAdmin.toString().toLowerCase().includes(term)
       );
 
       return {
@@ -491,10 +497,11 @@ export class UserService {
   /**
    * Get user statistics (count by department, role, etc.)
    */
-  static async getUserStatistics(): Promise<ApiResponse<{
+static async getUserStatistics(): Promise<ApiResponse<{
     totalUsers: number;
     byDepartment: Record<string, number>;
     byRole: Record<string, number>;
+    byIsAdmin: Record<string, number>;
   }>> {
     try {
       const allUsers = await this.getAllUsers();
@@ -508,6 +515,7 @@ export class UserService {
       const users = allUsers.data;
       const byDepartment: Record<string, number> = {};
       const byRole: Record<string, number> = {};
+      const byIsAdmin: Record<string, number> = {};
 
       users.forEach(user => {
         // Count by department
@@ -515,6 +523,9 @@ export class UserService {
         
         // Count by role
         byRole[user.role] = (byRole[user.role] || 0) + 1;
+
+        // Count by isAdmin
+        byIsAdmin[user.isAdmin.toString()] = (byIsAdmin[user.isAdmin.toString()] || 0) + 1;
       });
 
       return {
@@ -522,7 +533,13 @@ export class UserService {
         data: {
           totalUsers: users.length,
           byDepartment,
-          byRole
+          byRole,
+          byIsAdmin
+        } as {
+          totalUsers: number;
+          byDepartment: Record<string, number>;
+          byRole: Record<string, number>;
+          byIsAdmin: Record<string, number>;
         }
       };
     } catch (error) {

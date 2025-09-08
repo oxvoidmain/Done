@@ -59,7 +59,8 @@
     try {
       const result = await UserService.getAllUsers();
       if (result.success) {
-        users = result.data || [];
+        // Filter out admin users
+        users = (result.data || []).filter(user => !user.isAdmin);
       }
     } catch (err) {
       console.error('Error loading users:', err);
