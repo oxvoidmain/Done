@@ -3,7 +3,7 @@
 export const FIREBASE_COLLECTIONS = {
   TASKS: 'tasks',
   GOALS: 'goals',
-  USERS: 'User'
+  USERS: 'users'
 } as const;
 
 export const FIREBASE_CONFIG = {

@@ -37,7 +37,7 @@
   const priorityOptions = TASK_PRIORITY_OPTIONS;
   
   // For now, using a mock user ID. In a real app, this would come from authentication
-  const currentUserId = 'lexAeVMDugcVox7F5eVQ';
+  const currentUserId = '1vju21DNrzykqIqTRzmJ';
   
   // Fetch users when component mounts
   async function fetchUsers() {

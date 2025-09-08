@@ -24,8 +24,6 @@
   const priorityConfig = TASK_PRIORITY_CONFIG;
 
   $: console.log('Task status:', task.status);
-  $: console.log('Status config:', statusConfig);
-  $: console.log('Status lookup result:', statusConfig[task.status]);
 
   const status = statusConfig[task.status] || statusConfig['Not Started'];
   const priority = priorityConfig[task.priority] || priorityConfig['medium'];
@@ -217,7 +215,7 @@
               {/if}
               {' '}
             {/each}
-            {#if task.description.split(' ').length > 20}
+            {#if task.description.split(' ').length > 10}
               <span class="text-blue-600 cursor-pointer">...More</span>
             {/if}
           {/if}

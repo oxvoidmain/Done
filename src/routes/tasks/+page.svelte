@@ -35,6 +35,8 @@
 
   // Enhanced conversion function that fetches real user data from Firestore
   async function convertTaskToUITaskWithRealUsers(task: Task): Promise<UITask> {
+
+    console.log("task", task);
     // Determine status based on completion and due date
     let status: 'Not Started' | 'In Progress' | 'Completed' | 'Overdue' = 'Not Started';
     if (task.completed) {
