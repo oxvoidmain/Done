@@ -12,6 +12,10 @@
 
   // Check if current route is task-related
   $: isTaskRoute = $page.url.pathname.startsWith('/tasks') || $page.url.pathname.startsWith('/components/tasks');
+
+  function handleFilterChange(event: CustomEvent) {
+    activeFilter = event.detail.filterId;
+  }
 </script>
 
 <div class="flex h-screen bg-gray-50">
@@ -25,7 +29,7 @@
     
     <!-- Filter Tabs (optional) -->
     {#if showFilters}
-      <FilterTabs {activeFilter} />
+      <FilterTabs {activeFilter} on:filterChange={handleFilterChange} />
     {/if}
     
     <!-- Main Content -->

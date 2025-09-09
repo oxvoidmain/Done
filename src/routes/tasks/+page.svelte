@@ -19,6 +19,7 @@
   let draggedTaskId: string | null = null;
   let draggedOverTaskId: string | null = null;
   let isDrawerOpen = false;
+  let activeFilter = 'all';
 
   // Form data for creating/editing tasks
   let taskForm = {
@@ -33,9 +34,25 @@
 
   // Get user ID from URL parameters
   $: userId = $page.url.searchParams.get('id');
-  $: filteredTasks = userId ? enhancedTasks.filter(task => 
-    task.assignedTo?.includes(userId) || task.createdBy === userId
-  ) : enhancedTasks;
+
+  // Apply filters based on activeFilter
+  $: {
+    if (activeFilter === 'all') {
+      filteredTasks = userId ? enhancedTasks.filter(task => 
+        task.assignedTo?.includes(userId) || task.createdBy === userId
+      ) : enhancedTasks;
+    } else if (activeFilter === 'overdue') {
+      filteredTasks = enhancedTasks.filter(task => 
+        task.status === 'Overdue' && 
+        (userId ? (task.assignedTo?.includes(userId) || task.createdBy === userId) : true)
+      );
+    } else if (activeFilter === 'high-priority') {
+      filteredTasks = enhancedTasks.filter(task => 
+        task.priority === 'high' && 
+        (userId ? (task.assignedTo?.includes(userId) || task.createdBy === userId) : true)
+      );
+    }
+  }
 
   onMount(() => {
     // Only load tasks if userId is present
@@ -47,6 +64,11 @@
   // Watch for changes in userId and load tasks accordingly
   $: if (userId) {
     loadTasks();
+  }
+
+  // Handle filter changes
+  function handleFilterChange(event: CustomEvent) {
+    activeFilter = event.detail.filterId;
   }
 
   // Enhanced conversion function that fetches real user data from Firestore
@@ -416,7 +438,14 @@
   }
 </script>
 
-<DashboardLayout title="Tasks" activePage="tasks" showFilters={true} activeFilter="all" onAddClick={handleAddTask}>
+<DashboardLayout 
+  title="Tasks" 
+  activePage="tasks" 
+  showFilters={true} 
+  bind:activeFilter 
+  onAddClick={handleAddTask}
+  on:filterChange={handleFilterChange}
+>
   <div class="space-y-6">
     <!-- Messages -->
     {#if message}

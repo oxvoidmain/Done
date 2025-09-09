@@ -448,4 +448,113 @@ export class TaskService {
       };
     }
   }
+
+  /**
+   * Get overdue tasks for a specific user
+   * Tasks are considered overdue if they have a due date in the past and are not completed
+   */
+  static async getOverdueTasks(userId: string): Promise<ApiResponse<Task[]>> {
+    try {
+      if (!userId) {
+        return {
+          success: false,
+          error: 'User ID is required'
+        };
+      }
+
+      // Get current date as a timestamp for comparison
+      const now = new Date();
+      
+      const tasksQuery = query(
+        collection(db, COLLECTION_NAME),
+        where('assignedTo', 'array-contains', userId),
+        where('completed', '==', false),
+        where('dueDate', '<', now),
+        orderBy('dueDate', 'asc')
+      );
+
+      const querySnapshot = await getDocs(tasksQuery);
+      const tasks: Task[] = [];
+
+      querySnapshot.forEach((doc) => {
+        const data = doc.data();
+        tasks.push({
+          id: doc.id,
+          title: data.title,
+          description: data.description || '',
+          completed: data.completed || false,
+          createdBy: data.createdBy,
+          assignedTo: data.assignedTo || [],
+          createdAt: this.convertToDate(data.createdAt) || new Date(),
+          updatedAt: this.convertToDate(data.updatedAt) || new Date(),
+          dueDate: this.convertToDate(data.dueDate),
+          startedDate: this.convertToDate(data.startedDate),
+          priority: data.priority || 'medium'
+        });
+      });
+
+      return {
+        success: true,
+        data: tasks
+      };
+    } catch (error) {
+      console.error('Error fetching overdue tasks:', error);
+      return {
+        success: false,
+        error: error instanceof Error ? error.message : 'Failed to fetch overdue tasks'
+      };
+    }
+  }
+
+  /**
+   * Get high priority tasks for a specific user
+   */
+  static async getHighPriorityTasks(userId: string): Promise<ApiResponse<Task[]>> {
+    try {
+      if (!userId) {
+        return {
+          success: false,
+          error: 'User ID is required'
+        };
+      }
+
+      const tasksQuery = query(
+        collection(db, COLLECTION_NAME),
+        where('assignedTo', 'array-contains', userId),
+        where('priority', '==', 'high'),
+        orderBy('createdAt', 'desc')
+      );
+
+      const querySnapshot = await getDocs(tasksQuery);
+      const tasks: Task[] = [];
+
+      querySnapshot.forEach((doc) => {
+        const data = doc.data();
+        tasks.push({
+          id: doc.id,
+          title: data.title,
+          description: data.description || '',
+          completed: data.completed || false,
+          createdBy: data.createdBy,
+          assignedTo: data.assignedTo || [],
+          createdAt: this.convertToDate(data.createdAt) || new Date(),
+          updatedAt: this.convertToDate(data.updatedAt) || new Date(),
+          dueDate: this.convertToDate(data.dueDate),
+          startedDate: this.convertToDate(data.startedDate),
+          priority: data.priority || 'medium'
+        });
+      });
+
+      return {
+        success: true,
+        data: tasks
+      };
+    } catch (error) {
+      console.error('Error fetching high priority tasks:', error);
+      return {
+        success: false,
+        error: error instanceof Error ? error.message : 'Failed to fetch high priority tasks'
+      };
+    }
+  }
 } 

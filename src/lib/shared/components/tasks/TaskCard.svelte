@@ -210,7 +210,7 @@
         </div>
         <p class="text-gray-600 text-sm leading-relaxed pl-8 overflow-hidden">
           {#if task.description && task.description.trim()}
-            {#each task.description.split(' ').slice(0, 20) as word}
+            {#each task.description.split(' ').slice(0, 10) as word}
               {#if word.startsWith('@')}
                 <span class="text-blue-600 font-medium">{word}</span>
               {:else}
@@ -231,7 +231,7 @@
       <!-- Top row: Priority, Linked to, Progress -->
       <div class="flex items-center space-x-2">
         <span class="px-3 py-1 bg-white text-gray-700 rounded-full text-xs font-medium">
-          {priority?.label || 'Medium'}
+          {task.priority || 'Medium'}
         </span>
         <div class="flex items-center px-3 py-1 bg-white text-gray-700 rounded-full text-xs font-medium">
           <svg class="w-4 h-4 mr-1" fill="none" stroke="currentColor" viewBox="0 0 24 24">
