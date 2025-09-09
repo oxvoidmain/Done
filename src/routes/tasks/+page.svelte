@@ -51,8 +51,10 @@
       status = 'Completed';
     } else if (task.dueDate && new Date() > task.dueDate) {
       status = 'Overdue';
-    } else if (task.startedDate) {
+    } else if (task.startedDate && task.dueDate && new Date() > task.startedDate && new Date() < task.dueDate) {
       status = 'In Progress';
+    } else if (task.startedDate && new Date() < task.startedDate) {
+      status = 'Not Started';
     }
 
     // Get user information for createdBy from Firestore

@@ -5,7 +5,8 @@
   import type { Task } from '$lib/shared/models';
   import { UserService } from '$lib/services/user/userService';
   import type { User } from '$lib/shared/models';
-  
+  import { validateFormData } from '$lib/services/validate/task.validate';
+
   export let isOpen = false;
   export let onClose: () => void;
   export let editingTask: Task | null = null;
@@ -85,12 +86,13 @@
   }
   
   async function handleSubmit() {
-    if (!formData.title.trim()) {
-      errorMessage = 'Title is required';
+    const validationError = validateFormData(formData, users);
+    if (validationError) {
+      errorMessage = validationError;
       return;
     }
-    
-    isLoading = true;
+
+    isLoading = true; 
     errorMessage = '';
     
     try {
