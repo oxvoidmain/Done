@@ -38,8 +38,16 @@
   ) : enhancedTasks;
 
   onMount(() => {
-    loadTasks();
+    // Only load tasks if userId is present
+    if (userId) {
+      loadTasks();
+    }
   });
+
+  // Watch for changes in userId and load tasks accordingly
+  $: if (userId) {
+    loadTasks();
+  }
 
   // Enhanced conversion function that fetches real user data from Firestore
   async function convertTaskToUITaskWithRealUsers(task: Task): Promise<UITask> {
