@@ -439,23 +439,18 @@
           <p class="mt-2 text-gray-600">Loading tasks...</p>
         </div>
       {:else if filteredTasks.length === 0 && userId}
-        <div class="flex flex-col items-center justify-center py-12">
-          <!-- Task Container with Plus Button -->
+        <div class="flex justify-center items-start py-4 px-4">
+          <!-- Simple Plus Button -->
           <div 
-            class="relative w-80 h-48 border-2 border-dashed border-gray-300 rounded-lg bg-gray-50 hover:bg-gray-100 transition-colors cursor-pointer group" 
+            class="flex items-center justify-center w-12 h-12 text-gray-400 hover:text-gray-600 transition-colors cursor-pointer" 
             on:click={handleAddTask}
             on:keydown={(e) => e.key === 'Enter' && handleAddTask()}
             role="button"
             tabindex="0"
           >
-            <!-- Plus Icon -->
-            <div class="absolute inset-0 flex items-center justify-center">
-              <div class="w-16 h-16 bg-blue-600 rounded-full flex items-center justify-center group-hover:bg-blue-700 transition-colors">
-                <svg class="w-8 h-8 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"></path>
-                </svg>
-              </div>
-            </div>
+            <svg class="w-10 h-10" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"></path>
+            </svg>
           </div>
         </div>
       {:else if loadingUsers}
