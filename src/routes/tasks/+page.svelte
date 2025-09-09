@@ -5,6 +5,7 @@
   import { TaskCard, StatusBadge, PriorityBadge, Button, UserAvatar, TaskDrawer } from '$lib/shared/components';
   import { TaskService, UserService, getUserById, getUsersByIds } from '$lib/services';
   import type { Task, UITask, User } from '$lib/shared/models';
+  import { currentUserId, setCurrentUserId } from '$lib/stores/userStore';
 
   // Use TaskService to fetch real data
   let tasks: Task[] = [];
@@ -32,8 +33,16 @@
 
   let editingTaskId: string | null = null;
 
-  // Get user ID from URL parameters
-  $: userId = $page.url.searchParams.get('id');
+  // Get user ID from URL parameters and store it
+  $: {
+    const urlUserId = $page.url.searchParams.get('id');
+    if (urlUserId && urlUserId !== $currentUserId) {
+      setCurrentUserId(urlUserId);
+    }
+  }
+
+  // Use the stored user ID
+  $: userId = $currentUserId;
 
   // Apply filters based on activeFilter
   $: {
