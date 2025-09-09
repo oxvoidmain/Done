@@ -28,6 +28,9 @@
   const status = statusConfig[task.status] || statusConfig['Not Started'];
   const priority = priorityConfig[task.priority] || priorityConfig['medium'];
 
+  // Check if task is completed
+  $: isCompleted = task.completed || task.status === 'Completed';
+
   // Get assigned users information from Firestore
   let assignedUsers: Array<{ id: string; name: string; avatar?: string; role?: string; department?: string }> = [];
   let loadingUsers = false;
@@ -127,7 +130,7 @@
   }
 </script>
 
-<div class="bg-gray-100 border border-gray-200 rounded-lg p-4 hover:shadow-md transition-shadow shadow-sm {isDragOver ? 'border-blue-400 bg-blue-50' : ''} relative cursor-pointer h-44 flex flex-col" 
+<div class="border border-gray-200 rounded-lg p-4 hover:shadow-md transition-shadow shadow-sm {isDragOver ? 'border-blue-400 bg-blue-50' : isCompleted ? 'bg-green-100 border-green-200' : 'bg-gray-100'} relative cursor-pointer h-44 flex flex-col" 
      draggable="true"
      role="button"
      tabindex="0"
@@ -186,13 +189,13 @@
         <div class="flex items-start space-x-2">
           <input 
             type="checkbox" 
-            checked={isSelected}
+            checked={isSelected || isCompleted}
             on:change={() => onSelect(task.id)}
             class="w-4 h-4 text-green-600 rounded-full mt-1 flex-shrink-0"
-            style="accent-color: rgb(113 211 149); -webkit-appearance: none; appearance: none; border: {isSelected ? 'none' : '2px solid rgb(156 163 175)'}; background-color: {isSelected ? 'rgb(113 211 149)' : 'rgb(243 244 246)'};"
+            style="accent-color: rgb(34 197 94); -webkit-appearance: none; appearance: none; border: {(isSelected || isCompleted) ? 'none' : '2px solid rgb(156 163 175)'}; background-color: {(isSelected || isCompleted) ? 'rgb(34 197 94)' : 'rgb(243 244 246)'};"
           />
           <div class="flex-1 min-w-0">
-            <h3 class="text-lg font-semibold text-gray-900 mb-1 pl-2 {task.completed ? 'line-through text-gray-500' : ''} w-48 leading-tight overflow-hidden" style="display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical;">
+            <h3 class="text-lg font-semibold text-gray-900 mb-1 pl-2 {isCompleted ? 'line-through text-gray-500' : ''} w-48 leading-tight overflow-hidden" style="display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical;">
               {task.title}
             </h3>
             <!-- {#if isEditing}

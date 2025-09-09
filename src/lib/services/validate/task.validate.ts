@@ -7,12 +7,12 @@ export function validateFormData(formData: any, users: User[]): string | null {
     return 'Title is required';
   }
   
-  if (formData.title.trim().length > 20) {
+  if (formData.title.trim().length > 200) {
     return 'Title must be less than 200 characters';
   }
   
   // Description validation
-  if (formData.description && formData.description.length > 300) {
+  if (formData.description && formData.description.length > 1000) {
     return 'Description must be less than 1000 characters';
   }
   

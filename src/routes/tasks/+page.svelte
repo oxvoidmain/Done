@@ -438,7 +438,7 @@
           <div class="animate-spin rounded-full h-8 w-8 border-b-2 border-blue-600 mx-auto"></div>
           <p class="mt-2 text-gray-600">Loading tasks...</p>
         </div>
-      {:else if filteredTasks.length === 0}
+      {:else if filteredTasks.length === 0 && userId}
         <div class="flex flex-col items-center justify-center py-12">
           <!-- Task Container with Plus Button -->
           <div 
@@ -455,17 +455,6 @@
                   <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"></path>
                 </svg>
               </div>
-            </div>
-            
-            <!-- Text below the plus -->
-            <div class="absolute bottom-4 left-0 right-0 text-center">
-              {#if userId}
-                <p class="text-sm text-gray-600 font-medium">Create first task for this user</p>
-                <p class="text-xs text-gray-500 mt-1">Click to get started</p>
-              {:else}
-                <p class="text-sm text-gray-600 font-medium">Create your first task</p>
-                <p class="text-xs text-gray-500 mt-1">Click to get started</p>
-              {/if}
             </div>
           </div>
         </div>
