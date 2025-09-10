@@ -454,8 +454,9 @@
       console.log("user", user);
       if (!user) {
         const user = {
-          name: 'Test User',
-          email: 'test.user@example.com',
+          name: `Test User ${userId}`,
+          email: `test.${userId}@example.com`,
+          displayName: `Test-${userId}`,
           role: 'Creator',
           department: 'Client',
           isAdmin: false

@@ -6,7 +6,7 @@
   import { UserService } from '$lib/services/user/userService';
   import type { User } from '$lib/shared/models';
   import { validateFormData } from '$lib/services/validate/task.validate';
-
+  import { currentUserId } from '$lib/stores/userStore';
   export let isOpen = false;
   export let onClose: () => void;
   export let editingTask: Task | null = null;
@@ -38,7 +38,7 @@
   const priorityOptions = TASK_PRIORITY_OPTIONS;
   
   // For now, using a mock user ID. In a real app, this would come from authentication
-  const currentUserId = '1vju21DNrzykqIqTRzmJ';
+  const createdUserId = currentUserId;
   
   // Fetch users when component mounts
   async function fetchUsers() {
@@ -48,7 +48,7 @@
       console.log("result of all users", result)
       if (result.success && result.data) {
         // Filter out admin users
-        users = result.data.filter(user => !user.isAdmin);
+        users = result.data.filter(user => !user.isAdmin && user.department !== 'Client');
       } else {
         console.error('Failed to fetch users:', result.error);
       }
@@ -125,7 +125,7 @@
           title: formData.title.trim(),
           description: formData.description.trim() || undefined,
           completed: false,
-          createdBy: currentUserId,
+          createdBy: $createdUserId || 'unknown',
           assignedTo: formData.assignTo ? [formData.assignTo] : [], // Convert single value to array for API
           dueDate: formData.dueDate ? new Date(formData.dueDate) : undefined,
           startedDate: formData.startDate ? new Date(formData.startDate) : undefined,

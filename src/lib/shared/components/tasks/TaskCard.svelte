@@ -127,6 +127,14 @@
       loadingUsers = false;
     }
   }
+
+  // Helper function to format long names
+  function formatName(name: string): string {
+    if (!name || name.length <= 12) {
+      return name;
+    }
+    return `${name.substring(0, 7)}...${name.substring(name.length - 3)}`;
+  }
 </script>
 
 <div class="border border-gray-200 rounded-lg p-4 hover:shadow-md transition-shadow shadow-sm {isDragOver ? 'border-blue-400 bg-blue-50' : isCompleted ? 'bg-green-100 border-green-200' : 'bg-gray-100'} relative cursor-pointer h-44 flex flex-col" 
@@ -325,7 +333,7 @@
               {(task.createdByUser?.name || 'U').charAt(0).toUpperCase()}
             </div>
           {/if}
-          <span>Created by {task.createdByUser?.name || 'Unknown'}</span>
+          <span>Created by {formatName(task.createdByUser?.name || 'Unknown')}</span>
         </div>
       </div>
     </div>
