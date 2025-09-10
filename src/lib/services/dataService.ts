@@ -5,11 +5,12 @@ import type { Task, User, ApiResponse } from '$lib/shared/models';
 /**
  * Get a user by their ID
  */
-export async function getUserById(userId: string): Promise<{ name: string; avatar?: string; role?: string; department?: string; isAdmin?: boolean } | undefined> {
+export async function getUserById(userId: string): Promise<{ id: string; name: string; avatar?: string; role?: string; department?: string; isAdmin?: boolean } | undefined> {
   try {
     const userResult = await UserService.getUser(userId);
     if (userResult.success && userResult.data) {
       return {
+        id: userResult.data.id,
         name: userResult.data.displayName || userResult.data.name,
         avatar: userResult.data.photoURL,
         role: userResult.data.role,

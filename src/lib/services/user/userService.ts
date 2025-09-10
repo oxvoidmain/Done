@@ -5,6 +5,7 @@ import {
   doc, 
   getDocs, 
   getDoc, 
+  setDoc,
   addDoc, 
   updateDoc, 
   deleteDoc, 
@@ -238,7 +239,55 @@ export class UserService {
       };
     }
   }
+  /**
+   * Create a new user by URL
+   */
+  static async createUserByURL(user: Omit<User, 'id' | 'createdAt' | 'updatedAt'>, id: string): Promise<ApiResponse<User>> {
+    try {
+      if (!user.name) {
+        return {
+          success: false,
+          error: 'Name and email are required'
+        };
+      }
 
+      // Check if user with this email already exists
+      const existingUser = await this.getUser(id);
+      if (existingUser.success && existingUser.data) {
+        return {
+          success: false,
+          error: 'User with this id already exists'
+        };
+      }
+
+      const userData = {
+        ...user,
+        createdAt: serverTimestamp(),
+        updatedAt: serverTimestamp()
+      };
+
+      await setDoc(doc(db, COLLECTION_NAME, id), userData);
+      
+      const newUser: User = {
+        id: id,
+        ...user,
+        createdAt: new Date(),
+        updatedAt: new Date()
+      };
+
+      return {
+        success: true,
+        data: newUser,
+        message: 'User created successfully'
+      };
+    } catch (error) {
+      console.error('Error creating user:', error);
+      return {
+        success: false,
+        error: error instanceof Error ? error.message : 'Failed to create user'
+      };
+    }
+  }
   /**
    * Update an existing user
    */

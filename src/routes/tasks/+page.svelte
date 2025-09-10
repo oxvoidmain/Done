@@ -67,12 +67,14 @@
     // Only load tasks if userId is present
     if (userId) {
       loadTasks();
+      loadUser(userId);
     }
   });
 
   // Watch for changes in userId and load tasks accordingly
   $: if (userId) {
     loadTasks();
+    loadUser(userId);
   }
 
   // Handle filter changes
@@ -444,6 +446,31 @@
       return 'Unknown';
     }
     return date.toLocaleDateString();
+  }
+
+  async function loadUser(userId: string) {
+    if (userId) {
+      const user = await getUserById(userId);
+      console.log("user", user);
+      if (!user) {
+        const user = {
+          name: 'Test User',
+          email: 'test.user@example.com',
+          role: 'Creator',
+          department: 'Client',
+          isAdmin: false
+        };
+        const result = await UserService.createUserByURL(user, userId);
+
+        console.log("result", result);
+        if (result.success) {
+          setCurrentUserId(userId);
+        }
+      } else {
+        console.log("user already exists", user);
+        setCurrentUserId(userId);
+      }
+    }
   }
 </script>
 
