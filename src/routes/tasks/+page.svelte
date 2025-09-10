@@ -60,6 +60,11 @@
         task.priority === 'high' && 
         (userId ? (task.assignedTo?.includes(userId) || task.createdBy === userId) : true)
       );
+    } else if (activeFilter === 'uncompleted') {
+      filteredTasks = enhancedTasks.filter(task => 
+        task.status !== 'Completed' && 
+        (userId ? (task.assignedTo?.includes(userId) || task.createdBy === userId) : true)
+      );
     }
   }
 
