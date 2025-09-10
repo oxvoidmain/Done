@@ -236,7 +236,7 @@
       <!-- Top row: Priority, Linked to, Progress -->
       <div class="flex items-center space-x-2">
         <span class="px-3 py-1 bg-white text-gray-700 rounded-full text-xs font-medium">
-          {task.priority || 'Medium'}
+          {(task.priority || 'Medium').charAt(0).toUpperCase() + (task.priority || 'Medium').slice(1).toLowerCase()}
         </span>
         <div class="flex items-center px-3 py-1 bg-white text-gray-700 rounded-full text-xs font-medium">
           <svg class="w-4 h-4 mr-1" fill="none" stroke="currentColor" viewBox="0 0 24 24">
