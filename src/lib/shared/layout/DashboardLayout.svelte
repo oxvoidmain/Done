@@ -33,7 +33,7 @@
     {/if}
     
     <!-- Main Content -->
-    <main class="flex-1 px-6 py-4 overflow-y-auto min-h-0 mb-[15%]">
+    <main class="flex-1 px-6 py-4 overflow-y-auto min-h-0 mb-[12%] sm:mb-[15%] 3xl:mb-[18%]">
       <slot />
     </main>
   </div>
