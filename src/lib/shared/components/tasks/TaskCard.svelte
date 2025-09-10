@@ -16,7 +16,6 @@
   export let isDragOver: boolean = false;
   export let onEdit: (taskId: string) => void = () => {};
   export let onDelete: (taskId: string) => void = () => {};
-  export let isEditing: boolean = false;
 
   import { TASK_STATUS_CONFIG, TASK_PRIORITY_CONFIG } from '$lib/shared/constants/task';
   

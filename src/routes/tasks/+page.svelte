@@ -506,7 +506,6 @@
             onDrop={(e) => handleDrop(e, task.id)}
             onDragEnd={handleDragEnd}
             isDragOver={draggedOverTaskId === task.id}
-            isEditing={editingTaskId === task.id}
             onEdit={(taskId) => editTask(tasks.find(t => t.id === taskId)!)}
             onDelete={deleteTask}
           />
@@ -522,7 +521,6 @@
             onDrop={(e) => handleDrop(e, task.id)}
             onDragEnd={handleDragEnd}
             isDragOver={draggedOverTaskId === task.id}
-            isEditing={editingTaskId === task.id}
             onEdit={(taskId) => editTask(tasks.find(t => t.id === taskId)!)}
             onDelete={deleteTask}
           />
