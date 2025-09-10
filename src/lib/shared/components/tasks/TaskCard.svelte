@@ -21,12 +21,11 @@
   
   const statusConfig = TASK_STATUS_CONFIG;
   const priorityConfig = TASK_PRIORITY_CONFIG;
-
-  const status = statusConfig[task.status] || statusConfig['Not Started'];
+  const status = statusConfig[task.status] || statusConfig['not-started'];
   const priority = priorityConfig[task.priority] || priorityConfig['medium'];
 
   // Check if task is completed
-  $: isCompleted = task.completed || task.status === 'Completed';
+  $: isCompleted = task.completed || task.status === 'completed';
 
   // Get assigned users information from Firestore
   let assignedUsers: Array<{ id: string; name: string; avatar?: string; role?: string; department?: string }> = [];
@@ -273,16 +272,20 @@
       <div class="flex items-center space-x-2">
         <!-- Status -->
         <button class="flex items-center px-3 py-1 rounded-full text-xs font-medium {statusConfig[task.status]?.color || 'bg-gray-100 text-gray-700'}">
-          {#if task.status === 'In Progress'}
+          {#if statusConfig[task.status]?.label === 'In Progress'}
             <div class="w-2 h-2 rounded-full bg-blue-500 mr-2"></div>
-          {:else if task.status === 'Completed'}
+          {:else if statusConfig[task.status]?.label === 'Completed'}
             <div class="w-2 h-2 rounded-full bg-green-300 mr-2"></div>
-          {:else if task.status === 'Overdue'}
+          {:else if statusConfig[task.status]?.label === 'Overdue'}
             <div class="w-2 h-2 rounded-full bg-red-500 mr-2"></div>
+          {:else if statusConfig[task.status]?.label === 'Cancelled'}
+            <div class="w-2 h-2 rounded-full bg-gray-500 mr-2"></div>
+          {:else if statusConfig[task.status]?.label === 'Paused'}
+            <div class="w-2 h-2 rounded-full bg-yellow-500 mr-2"></div>
           {:else}
             <div class="w-2 h-2 rounded-full bg-gray-500 mr-2"></div>
           {/if}
-          {task.status || 'Not Started'}
+          {statusConfig[task.status]?.label || 'Not Started'}
         </button>
 
         <!-- Attachments -->

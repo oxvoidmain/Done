@@ -17,6 +17,7 @@
 
   let formData = {
     title: '',
+    status: '',
     description: '',
     priority: '',
     assignTo: '', // Changed from array to single string
@@ -33,9 +34,10 @@
   let startDateFocused = false;
   let dueDateFocused = false;
   
-  import { TASK_PRIORITY_OPTIONS } from '$lib/shared/constants/task';
+  import { TASK_PRIORITY_OPTIONS, TASK_STATUS_OPTIONS } from '$lib/shared/constants/task';
   
   const priorityOptions = TASK_PRIORITY_OPTIONS;
+  const statusOptions = TASK_STATUS_OPTIONS;
   
   // For now, using a mock user ID. In a real app, this would come from authentication
   const createdUserId = currentUserId;
@@ -65,6 +67,7 @@
       // Populate form with editing task data
       formData = {
         title: editingTask.title,
+        status: editingTask.status || '',
         description: editingTask.description || '',
         priority: editingTask.priority || '',
         assignTo: editingTask.assignedTo && editingTask.assignedTo.length > 0 ? editingTask.assignedTo[0] : '', // Take first assigned user
@@ -75,6 +78,7 @@
       // Reset form for new task
       formData = {
         title: '',
+        status: '',
         description: '',
         priority: '',
         assignTo: '',
@@ -103,7 +107,8 @@
           assignedTo: formData.assignTo ? [formData.assignTo] : [], // Convert single value to array for API
           dueDate: formData.dueDate ? new Date(formData.dueDate) : undefined,
           startedDate: formData.startDate ? new Date(formData.startDate) : undefined,
-          priority: (formData.priority as 'low' | 'medium' | 'high') || 'medium'
+          priority: (formData.priority as 'low' | 'medium' | 'high') || 'medium',
+          status: (formData.status as 'not-started' | 'in-progress' | 'completed' | 'overdue' | 'cancelled' | 'paused') || 'not-started'
         };
         
         const result = await TaskService.updateTask(editingTask.id, updates);
@@ -125,7 +130,8 @@
           assignedTo: formData.assignTo ? [formData.assignTo] : [], // Convert single value to array for API
           dueDate: formData.dueDate ? new Date(formData.dueDate) : undefined,
           startedDate: formData.startDate ? new Date(formData.startDate) : undefined,
-          priority: (formData.priority as 'low' | 'medium' | 'high') || 'medium'
+          priority: (formData.priority as 'low' | 'medium' | 'high') || 'medium',
+          status: (formData.status as 'not-started' | 'in-progress' | 'completed' | 'overdue' | 'cancelled' | 'paused') || 'not-started'
         };
         
         const result = await TaskService.createTask(taskData);
@@ -294,6 +300,26 @@
             >
               <option value="">Priority</option>
               {#each priorityOptions as option}
+                <option value={option.value}>{option.label}</option>
+              {/each}
+            </select>
+            <div class="absolute inset-y-0 right-0 flex items-center pr-3 pointer-events-none">
+              <svg class="w-5 h-5 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7" />
+              </svg>
+            </div>
+          </div>
+        </div>
+        <!-- Status -->
+        <div>
+          <div class="relative">
+            <select
+              id="status"
+              bind:value={formData.status}
+              class="w-full px-3 py-1 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500 transition-colors duration-200 text-gray-400 appearance-none bg-white"
+            >
+              <option value="">Status</option>
+              {#each statusOptions as option}
                 <option value={option.value}>{option.label}</option>
               {/each}
             </select>

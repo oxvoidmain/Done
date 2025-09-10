@@ -52,7 +52,7 @@
       ) : enhancedTasks;
     } else if (activeFilter === 'overdue') {
       filteredTasks = enhancedTasks.filter(task => 
-        task.status === 'Overdue' && 
+        task.status === 'overdue' && 
         (userId ? (task.assignedTo?.includes(userId) || task.createdBy === userId) : true)
       );
     } else if (activeFilter === 'high-priority') {
@@ -62,7 +62,7 @@
       );
     } else if (activeFilter === 'uncompleted') {
       filteredTasks = enhancedTasks.filter(task => 
-        task.status !== 'Completed' && 
+        task.status !== 'completed' && 
         (userId ? (task.assignedTo?.includes(userId) || task.createdBy === userId) : true)
       );
     }
@@ -90,16 +90,16 @@
   // Enhanced conversion function that fetches real user data from Firestore
   async function convertTaskToUITaskWithRealUsers(task: Task): Promise<UITask> {
     // Determine status based on completion and due date
-    let status: 'Not Started' | 'In Progress' | 'Completed' | 'Overdue' = 'Not Started';
-    if (task.completed) {
-      status = 'Completed';
-    } else if (task.dueDate && new Date() > task.dueDate) {
-      status = 'Overdue';
-    } else if (task.startedDate && task.dueDate && new Date() > task.startedDate && new Date() < task.dueDate) {
-      status = 'In Progress';
-    } else if (task.startedDate && new Date() < task.startedDate) {
-      status = 'Not Started';
-    }
+    // let status: 'Not Started' | 'In Progress' | 'Completed' | 'Overdue' = 'Not Started';
+    // if (task.completed) {
+    //   status = 'Completed';
+    // } else if (task.dueDate && new Date() > task.dueDate) {
+    //   status = 'Overdue';
+    // } else if (task.startedDate && task.dueDate && new Date() > task.startedDate && new Date() < task.dueDate) {
+    //   status = 'In Progress';
+    // } else if (task.startedDate && new Date() < task.startedDate) {
+    //   status = 'Not Started';
+    // }
 
     // Get user information for createdBy from Firestore
     let createdByUser = { name: 'Unknown User', avatar: undefined as string | undefined };
@@ -136,7 +136,7 @@
 
     return {
       ...task,
-      status,
+      // status,
       startDate: task.startedDate ? task.startedDate.toISOString() : '',
       isLinked: false, // Default value
       attachments: 0, // Default value
@@ -180,18 +180,18 @@
       // Fallback to basic conversion if enhancement fails
       enhancedTasks = tasks.map(task => {
         // Simple fallback conversion without user data
-        let status: 'Not Started' | 'In Progress' | 'Completed' | 'Overdue' = 'Not Started';
-        if (task.completed) {
-          status = 'Completed';
-        } else if (task.dueDate && new Date() > task.dueDate) {
-          status = 'Overdue';
-        } else if (task.startedDate) {
-          status = 'In Progress';
-        }
+        // let status: 'Not Started' | 'In Progress' | 'Completed' | 'Overdue' = 'Not Started';
+        // if (task.completed) {
+        //   status = 'Completed';
+        // } else if (task.dueDate && new Date() > task.dueDate) {
+        //   status = 'Overdue';
+        // } else if (task.startedDate) {
+        //   status = 'In Progress';
+        // }  
+        console.log('task', task);
 
         return {
           ...task,
-          status,
           startDate: task.startedDate ? task.startedDate.toISOString() : '',
           isLinked: false,
           attachments: 0,
@@ -219,6 +219,7 @@
     try {
       const newTask = {
         title: taskForm.title,
+        status: 'not-started' as 'not-started' | 'in-progress' | 'completed' | 'overdue' | 'cancelled' | 'paused',
         description: taskForm.description,
         completed: false,
         createdBy: 'user-2', // Replace with actual user ID from Firebase Auth
