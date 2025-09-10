@@ -498,16 +498,16 @@
           <p class="mt-2 text-gray-600">Loading tasks...</p>
         </div>
       {:else if filteredTasks.length === 0 && userId}
-        <div class="flex justify-center items-start py-4 px-4">
-          <!-- Simple Plus Button -->
+        <div class="flex justify-center items-start px-4">
+          <!-- Plus Button styled to match TaskCard -->
           <div 
-            class="flex items-center justify-center w-12 h-12 text-gray-400 hover:text-gray-600 transition-colors cursor-pointer" 
+            class="border border-gray-200 rounded-lg bg-gray-100 hover:shadow-md transition-shadow shadow-sm cursor-pointer h-44 w-full flex items-center justify-center text-gray-400 hover:text-gray-600 transition-colors" 
             on:click={handleAddTask}
             on:keydown={(e) => e.key === 'Enter' && handleAddTask()}
             role="button"
             tabindex="0"
           >
-            <svg class="w-10 h-10" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <svg class="w-12 h-12" fill="none" stroke="currentColor" viewBox="0 0 24 24">
               <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"></path>
             </svg>
           </div>
