@@ -22,8 +22,6 @@
   const statusConfig = TASK_STATUS_CONFIG;
   const priorityConfig = TASK_PRIORITY_CONFIG;
 
-  $: console.log('Task status:', task.status);
-
   const status = statusConfig[task.status] || statusConfig['Not Started'];
   const priority = priorityConfig[task.priority] || priorityConfig['medium'];
 

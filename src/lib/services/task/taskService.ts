@@ -49,16 +49,11 @@ export class TaskService {
 
   static async getAllTasks(): Promise<ApiResponse<Task[]>> {
     try {
-
-      console.log('db', db);
-
       const tasksQuery = query(collection(db, COLLECTION_NAME));
       const querySnapshot = await getDocs(tasksQuery);
-      console.log('querySnapshot', querySnapshot);
       const tasks: Task[] = [];
       querySnapshot.forEach((doc) => {
         const data = doc.data();
-        console.log('data', data);
         tasks.push({
           id: doc.id,
           title: data.title,
@@ -73,7 +68,6 @@ export class TaskService {
           priority: data.priority || 'medium'
         });
       });
-      console.log('tasks', tasks);
       return {
         success: true,
         data: tasks

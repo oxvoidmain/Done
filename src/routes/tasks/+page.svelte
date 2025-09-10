@@ -84,8 +84,6 @@
 
   // Enhanced conversion function that fetches real user data from Firestore
   async function convertTaskToUITaskWithRealUsers(task: Task): Promise<UITask> {
-
-    console.log("task", task);
     // Determine status based on completion and due date
     let status: 'Not Started' | 'In Progress' | 'Completed' | 'Overdue' = 'Not Started';
     if (task.completed) {
@@ -103,7 +101,6 @@
     if (task.createdBy) {
       try {
         const userResult = await UserService.getUser(task.createdBy);
-        console.log("userResult", userResult);
         if (userResult.success && userResult.data) {
           createdByUser = {
             name: userResult.data.displayName || userResult.data.name,
@@ -428,7 +425,6 @@
 
   async function handleTaskSubmit(event: CustomEvent) {
     const task = event.detail;
-    console.log('Task submitted:', task);
     
     // After successful task creation or update, refresh the task list
     if (task && task.id) {
@@ -451,7 +447,6 @@
   async function loadUser(userId: string) {
     if (userId) {
       const user = await getUserById(userId);
-      console.log("user", user);
       if (!user) {
         const user = {
           name: `Test User ${userId}`,
@@ -463,12 +458,10 @@
         };
         const result = await UserService.createUserByURL(user, userId);
 
-        console.log("result", result);
         if (result.success) {
           setCurrentUserId(userId);
         }
       } else {
-        console.log("user already exists", user);
         setCurrentUserId(userId);
       }
     }

@@ -45,7 +45,6 @@
     isLoadingUsers = true;
     try {
       const result = await UserService.getAllUsers();
-      console.log("result of all users", result)
       if (result.success && result.data) {
         // Filter out admin users
         users = result.data.filter(user => !user.isAdmin && user.department !== 'Client');
@@ -98,7 +97,6 @@
     try {
       if (isEditMode && editingTask) {
         // Update existing task
-        console.log("formData", formData);
         const updates = {
           title: formData.title.trim(),
           description: formData.description.trim() || undefined,
@@ -119,8 +117,6 @@
         }
       } else {
         // Create new task
-        console.log("formData", formData);
-
         const taskData: Omit<Task, 'id' | 'createdAt' | 'updatedAt'> = {
           title: formData.title.trim(),
           description: formData.description.trim() || undefined,
