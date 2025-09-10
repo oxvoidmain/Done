@@ -363,11 +363,13 @@
   }
 
   function handleTaskSelect(taskId: string) {
-    if (selectedTasks.includes(taskId)) {
-      selectedTasks = selectedTasks.filter(id => id !== taskId);
-    } else {
-      selectedTasks = [...selectedTasks, taskId];
-    }
+    // if (selectedTasks.includes(taskId)) {
+    //   selectedTasks = selectedTasks.filter(id => id !== taskId);
+    // } else {
+    //   selectedTasks = [...selectedTasks, taskId];
+      // Automatically mark task as completed when selected
+      toggleTaskCompletion(taskId);
+    // }
   }
 
   function handleDragStart(e: DragEvent, taskId: string) {
@@ -483,7 +485,7 @@
 >
   <div class="space-y-6">
     <!-- Messages -->
-    {#if message}
+    <!-- {#if message}
       <div class="bg-green-100 border border-green-400 text-green-700 px-4 py-3 rounded">
         {message}
       </div>
@@ -493,7 +495,7 @@
       <div class="bg-red-100 border border-red-400 text-red-700 px-4 py-3 rounded">
         {error}
       </div>
-    {/if}
+    {/if} -->
 
     <!-- Task cards showcase -->
     <div class="space-y-4">
