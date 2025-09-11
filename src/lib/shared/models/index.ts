@@ -24,6 +24,7 @@ export interface Task {
   updatedAt: Date;
   dueDate?: Date;
   startedDate?: Date;
+  dateCompleted?: Date; // Date when the task was completed (date-only)
   priority: 'low' | 'medium' | 'high';
   status: 'not-started' | 'in-progress' | 'completed' | 'overdue' | 'cancelled' | 'paused';
 }

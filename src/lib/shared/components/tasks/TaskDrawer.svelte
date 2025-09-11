@@ -23,6 +23,7 @@
     assignTo: '', // Changed from array to single string
     startDate: '',
     dueDate: '',
+    dateCompleted: '',
     completed: false
   };
   
@@ -34,8 +35,10 @@
   // Focus state tracking for date inputs
   let startDateFocused = false;
   let dueDateFocused = false;
+  let dateCompletedFocused = false;
   
   import { TASK_PRIORITY_OPTIONS, TASK_STATUS_OPTIONS } from '$lib/shared/constants/task';
+    import { taskIcons } from '../icons';
   
   const priorityOptions = TASK_PRIORITY_OPTIONS;
   // Filter out 'completed' status when creating new tasks
@@ -79,6 +82,7 @@
         assignTo: editingTask.assignedTo && editingTask.assignedTo.length > 0 ? editingTask.assignedTo[0] : '', // Take first assigned user
         startDate: editingTask.startedDate ? editingTask.startedDate.toISOString().split('T')[0] : '',
         dueDate: editingTask.dueDate ? editingTask.dueDate.toISOString().split('T')[0] : '',
+        dateCompleted: editingTask.dateCompleted ? editingTask.dateCompleted.toISOString().split('T')[0] : '',
         completed: editingTask.completed || false
       };
     } else {
@@ -91,6 +95,7 @@
         assignTo: '',
         startDate: '',
         dueDate: '',
+        dateCompleted: '',
         completed: false
       };
     }
@@ -123,6 +128,7 @@
           assignedTo: formData.assignTo ? [formData.assignTo] : ["y1X5GQjh6v43bGHj2bKV"], // Convert single value to array for API
           dueDate: formData.dueDate ? new Date(formData.dueDate) : new Date(),
           startedDate: formData.startDate ? new Date(formData.startDate) : new Date(),
+          dateCompleted: formData.dateCompleted ? new Date(formData.dateCompleted) : undefined,
           priority: (formData.priority as 'low' | 'medium' | 'high') || 'medium',
           completed: formData.completed
         } : {
@@ -131,6 +137,7 @@
           assignedTo: formData.assignTo ? [formData.assignTo] : ["y1X5GQjh6v43bGHj2bKV"], // Convert single value to array for API
           dueDate: formData.dueDate ? new Date(formData.dueDate) : new Date(),
           startedDate: formData.startDate ? new Date(formData.startDate) : new Date(),
+          dateCompleted: formData.dateCompleted ? new Date(formData.dateCompleted) : undefined,
           priority: (formData.priority as 'low' | 'medium' | 'high') || 'medium',
           status: (formData.status as 'not-started' | 'in-progress' | 'completed' | 'overdue' | 'cancelled' | 'paused') || 'not-started',
           completed: formData.completed
@@ -314,6 +321,33 @@
             </div>
           </div>
         </div>
+        
+        <!-- Date Completed (only show in edit mode) -->
+        {#if isEditMode && formData.completed}
+          <div>
+            <div class="relative">
+              <input
+                id="dateCompleted"
+                type="date"
+                bind:value={formData.dateCompleted}
+                on:focus={() => dateCompletedFocused = true}
+                on:blur={() => dateCompletedFocused = false}
+                class="w-full px-3 py-1 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500 transition-colors duration-200"
+                style="color: {formData.dateCompleted ? '#111827' : (dateCompletedFocused ? '#6b7280' : 'transparent')}"
+              />
+              {#if !formData.dateCompleted && !dateCompletedFocused}
+                <div class="absolute inset-y-0 left-0 flex items-center pl-3 pointer-events-none">
+                  <span class="text-gray-400 text-sm">Date Completed</span>
+                </div>
+              {/if}
+              <div class="absolute inset-y-0 right-0 flex items-center pr-3 pointer-events-none">
+                <svg class="w-5 h-5 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z" />
+                </svg>
+              </div>
+            </div>
+          </div>
+        {/if}
         
         <!-- Priority -->
         <div>

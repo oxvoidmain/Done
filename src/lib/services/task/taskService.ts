@@ -66,6 +66,7 @@ export class TaskService {
           updatedAt: this.convertToDate(data.updatedAt) || new Date(),
           dueDate: this.convertToDate(data.dueDate),
           startedDate: this.convertToDate(data.startedDate),
+          dateCompleted: this.convertToDate(data.dateCompleted),
           priority: data.priority || 'medium'
         });
       });
@@ -117,6 +118,7 @@ export class TaskService {
           updatedAt: this.convertToDate(data.updatedAt) || new Date(),
           dueDate: this.convertToDate(data.dueDate),
           startedDate: this.convertToDate(data.startedDate),
+          dateCompleted: this.convertToDate(data.dateCompleted),
           priority: data.priority || 'medium'
         });
       });
@@ -346,6 +348,7 @@ export class TaskService {
           updatedAt: this.convertToDate(data.updatedAt) || new Date(),
           dueDate: this.convertToDate(data.dueDate),
           startedDate: this.convertToDate(data.startedDate),
+          dateCompleted: this.convertToDate(data.dateCompleted),
           priority: data.priority || 'medium'
         });
       });
@@ -399,6 +402,7 @@ export class TaskService {
           updatedAt: this.convertToDate(data.updatedAt) || new Date(),
           dueDate: this.convertToDate(data.dueDate),
           startedDate: this.convertToDate(data.startedDate),
+          dateCompleted: this.convertToDate(data.dateCompleted),
           priority: data.priority || 'medium'
         });
       });
@@ -438,7 +442,20 @@ export class TaskService {
 
       const newCompletedStatus = !existingTask.data.completed;
       
-      return await this.updateTask(id, { completed: newCompletedStatus });
+      // If marking as completed, set the dateCompleted to today's date (date-only)
+      // If marking as incomplete, clear the dateCompleted
+      const updateData: any = { completed: newCompletedStatus };
+      if (newCompletedStatus) {
+        // Set dateCompleted to today's date (date-only, no time)
+        const today = new Date();
+        today.setHours(0, 0, 0, 0); // Reset time to start of day
+        updateData.dateCompleted = today;
+      } else {
+        // Clear dateCompleted when marking as incomplete
+        updateData.dateCompleted = null;
+      }
+      
+      return await this.updateTask(id, updateData);
     } catch (error) {
       console.error('Error toggling task completion:', error);
       return {
@@ -489,6 +506,7 @@ export class TaskService {
           updatedAt: this.convertToDate(data.updatedAt) || new Date(),
           dueDate: this.convertToDate(data.dueDate),
           startedDate: this.convertToDate(data.startedDate),
+          dateCompleted: this.convertToDate(data.dateCompleted),
           priority: data.priority || 'medium'
         });
       });
@@ -542,6 +560,7 @@ export class TaskService {
           updatedAt: this.convertToDate(data.updatedAt) || new Date(),
           dueDate: this.convertToDate(data.dueDate),
           startedDate: this.convertToDate(data.startedDate),
+          dateCompleted: this.convertToDate(data.dateCompleted),
           priority: data.priority || 'medium'
         });
       });
