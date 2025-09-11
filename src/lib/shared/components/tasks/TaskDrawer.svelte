@@ -279,6 +279,9 @@
 
         <!-- Start Date -->
         <div>
+          {#if isEditMode}
+            <label for="startDate" class="block text-sm font-medium text-gray-400 mb-1">Start Date</label>
+          {/if}
           <div class="relative">
             <input
               id="startDate"
@@ -304,6 +307,9 @@
         
         <!-- Due Date -->
         <div>
+          {#if isEditMode}
+            <label for="dueDate" class="block text-sm font-medium text-gray-400 mb-1">Due Date</label>
+          {/if}
           <div class="relative">
             <input
               id="dueDate"
@@ -330,6 +336,7 @@
         <!-- Date Completed (only show in edit mode) -->
         {#if isEditMode && formData.completed}
           <div>
+            <label for="dateCompleted" class="block text-sm font-medium text-gray-400 mb-1">Date Completed</label>
             <div class="relative">
               <input
                 id="dateCompleted"
