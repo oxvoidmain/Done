@@ -52,7 +52,7 @@
       ) : enhancedTasks;
     } else if (activeFilter === 'overdue') {
       filteredTasks = enhancedTasks.filter(task => 
-        task.status === 'overdue' && 
+        task.dueDate && task.dueDate < new Date() && task.completed === false &&
         (userId ? (task.assignedTo?.includes(userId) || task.createdBy === userId) : true)
       );
     } else if (activeFilter === 'high-priority') {

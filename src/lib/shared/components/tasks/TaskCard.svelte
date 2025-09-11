@@ -304,7 +304,7 @@
           {:else}
             <div class="w-2 h-2 rounded-full bg-gray-500 mr-2"></div>
           {/if}
-          {statusConfig[task.status]?.label || 'Not Started'}
+          {task.completed ? 'Completed' : statusConfig[task.status]?.label || 'Not Started'}
         </button>
 
         <!-- Attachments -->
