@@ -349,7 +349,7 @@
               />
               {#if !formData.dateCompleted && !dateCompletedFocused}
                 <div class="absolute inset-y-0 left-0 flex items-center pl-3 pointer-events-none">
-                  <span class="text-gray-400 text-sm">Date Completed</span>
+                  <span class="text-gray-400 text-sm">Completed Date</span>
                 </div>
               {/if}
               <div class="absolute inset-y-0 right-0 flex items-center pr-3 pointer-events-none">
