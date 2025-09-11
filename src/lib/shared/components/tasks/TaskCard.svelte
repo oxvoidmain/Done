@@ -326,7 +326,7 @@
         </div>
 
         <!-- Created by -->
-        <div class="flex items-center px-3 py-1 bg-[#2e5283] text-white rounded-full text-xs font-medium">
+        <!-- <div class="flex items-center px-3 py-1 bg-[#2e5283] text-white rounded-full text-xs font-medium">
           {#if task.createdByUser?.avatar}
             <img src={task.createdByUser.avatar} alt={task.createdByUser.name || 'Unknown'} class="w-5 h-5 rounded-full mr-2" />
           {:else}
@@ -335,7 +335,7 @@
             </div>
           {/if}
           <span>Created by {formatName(task.createdByUser?.name || 'Unknown')}</span>
-        </div>
+        </div> -->
       </div>
     </div>
   </div>
