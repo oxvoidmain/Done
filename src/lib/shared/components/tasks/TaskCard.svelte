@@ -275,8 +275,10 @@
       <!-- Bottom row: Status, Attachments, Assigned to, Created by -->
       <div class="flex items-center space-x-2">
         <!-- Status -->
-        <button class="flex items-center px-3 py-1 rounded-full text-xs font-medium {statusConfig[task.status]?.color || 'bg-gray-100 text-gray-700'}">
-          {#if statusConfig[task.status]?.label === 'In Progress'}
+        <button class="flex items-center px-3 py-1 rounded-full text-xs font-medium { task.completed ? 'bg-green-200 text-green-700' : (statusConfig[task.status]?.color || 'bg-gray-100 text-gray-700')}">
+          {#if task.completed}
+            <div class="w-2 h-2 rounded-full bg-green-300 mr-2"></div>
+          {:else if statusConfig[task.status]?.label === 'In Progress'}
             <div class="w-2 h-2 rounded-full bg-blue-500 mr-2"></div>
           {:else if statusConfig[task.status]?.label === 'Completed'}
             <div class="w-2 h-2 rounded-full bg-green-300 mr-2"></div>
