@@ -22,7 +22,8 @@
     priority: '',
     assignTo: '', // Changed from array to single string
     startDate: '',
-    dueDate: ''
+    dueDate: '',
+    completed: false
   };
   
   let isLoading = false;
@@ -68,14 +69,17 @@
     fetchUsers();
     if (isEditMode && editingTask) {
       // Populate form with editing task data
+      // If task is completed, set status to 'completed'
+      const initialStatus = editingTask.completed ? 'completed' : (editingTask.status || '');
       formData = {
         title: editingTask.title,
-        status: editingTask.status || '',
+        status: initialStatus,
         description: editingTask.description || '',
         priority: editingTask.priority || '',
         assignTo: editingTask.assignedTo && editingTask.assignedTo.length > 0 ? editingTask.assignedTo[0] : '', // Take first assigned user
         startDate: editingTask.startedDate ? editingTask.startedDate.toISOString().split('T')[0] : '',
-        dueDate: editingTask.dueDate ? editingTask.dueDate.toISOString().split('T')[0] : ''
+        dueDate: editingTask.dueDate ? editingTask.dueDate.toISOString().split('T')[0] : '',
+        completed: editingTask.completed || false
       };
     } else {
       // Reset form for new task
@@ -86,9 +90,17 @@
         priority: '',
         assignTo: '',
         startDate: '',
-        dueDate: ''
+        dueDate: '',
+        completed: false
       };
     }
+  }
+
+  // Reactive statement to sync completed field with status field
+  $: if (formData.status === 'completed') {
+    formData.completed = true;
+  } else if (formData.status && formData.status !== 'completed') {
+    formData.completed = false;
   }
   
   async function handleSubmit() {
@@ -111,7 +123,8 @@
           dueDate: formData.dueDate ? new Date(formData.dueDate) : new Date(),
           startedDate: formData.startDate ? new Date(formData.startDate) : new Date(),
           priority: (formData.priority as 'low' | 'medium' | 'high') || 'medium',
-          status: (formData.status as 'not-started' | 'in-progress' | 'completed' | 'overdue' | 'cancelled' | 'paused') || 'not-started'
+          status: (formData.status as 'not-started' | 'in-progress' | 'completed' | 'overdue' | 'cancelled' | 'paused') || 'not-started',
+          completed: formData.completed
         };
         
         const result = await TaskService.updateTask(editingTask.id, updates);

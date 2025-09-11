@@ -200,7 +200,7 @@
     
 
     <!-- Main content area -->
-    <div class="flex-1 min-w-0 flex flex-col">
+    <div class="flex-1 min-w-0 flex flex-col h-full pt-6">
       <!-- Title and description -->
       <div class="mb-3 flex-1 min-h-0">
         <div class="flex items-start space-x-2">
