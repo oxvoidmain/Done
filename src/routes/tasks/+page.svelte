@@ -60,7 +60,7 @@
         task.priority === 'high' && 
         (userId ? (task.assignedTo?.includes(userId) || task.createdBy === userId) : true)
       );
-    } else if (activeFilter === 'uncompleted') {
+    } else if (activeFilter === 'active') {
       filteredTasks = enhancedTasks.filter(task => 
         task.status !== 'completed' && 
         (userId ? (task.assignedTo?.includes(userId) || task.createdBy === userId) : true)

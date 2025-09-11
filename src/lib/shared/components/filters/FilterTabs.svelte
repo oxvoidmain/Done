@@ -8,7 +8,7 @@
     { id: 'all', label: 'All' },
     { id: 'overdue', label: 'Overdue' },
     { id: 'high-priority', label: 'High Priority' },
-    { id: 'uncompleted', label: 'Uncompleted' },
+    { id: 'active', label: 'Active' },
   ];
 
   function handleFilterChange(filterId: string) {
