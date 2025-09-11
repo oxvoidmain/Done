@@ -234,7 +234,11 @@
     <div class="flex flex-col space-y-2 w-2/3 flex-shrink-0">
       <!-- Top row: Priority, Linked to, Progress -->
       <div class="flex items-center space-x-2">
-        <span class="px-3 py-1 bg-white text-gray-700 rounded-full text-xs font-medium">
+        <span class="px-3 py-1 rounded-full text-xs font-medium text-white {
+          task.priority === 'high' ? 'bg-blue-800' : 
+          task.priority === 'medium' ? 'bg-blue-500' : 
+          'bg-blue-300'
+        }">
           {(task.priority || 'Medium').charAt(0).toUpperCase() + (task.priority || 'Medium').slice(1).toLowerCase()}
         </span>
         <div class="flex items-center px-3 py-1 bg-white text-gray-700 rounded-full text-xs font-medium">
