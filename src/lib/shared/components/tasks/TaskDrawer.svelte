@@ -37,7 +37,10 @@
   import { TASK_PRIORITY_OPTIONS, TASK_STATUS_OPTIONS } from '$lib/shared/constants/task';
   
   const priorityOptions = TASK_PRIORITY_OPTIONS;
-  const statusOptions = TASK_STATUS_OPTIONS;
+  // Filter out 'completed' status when creating new tasks
+  $: statusOptions = isEditMode 
+    ? TASK_STATUS_OPTIONS 
+    : TASK_STATUS_OPTIONS.filter(option => option.value !== 'completed');
   
   // For now, using a mock user ID. In a real app, this would come from authentication
   const createdUserId = currentUserId;
