@@ -12,7 +12,6 @@ export const TASK_STATUS_OPTIONS = [
   { value: 'not-started', label: 'Not Started' },
   { value: 'in-progress', label: 'In Progress' },
   { value: 'completed', label: 'Completed' },
-  { value: 'overdue', label: 'Overdue' },
   { value: 'cancelled', label: 'Cancelled' },
   { value: 'paused', label: 'Paused' }
 ] as const;
