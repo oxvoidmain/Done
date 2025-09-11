@@ -27,6 +27,19 @@
   // Check if task is completed
   $: isCompleted = task.completed || task.status === 'completed';
 
+  // Check if task is overdue
+  $: isOverdue = (() => {
+    if (!task.dueDate) return false;
+    try {
+      const dueDate = new Date(task.dueDate);
+      const today = new Date();
+      today.setHours(0, 0, 0, 0); // Reset time to start of day for accurate comparison
+      return dueDate < today;
+    } catch {
+      return false;
+    }
+  })();
+
   // Get assigned users information from Firestore
   let assignedUsers: Array<{ id: string; name: string; avatar?: string; role?: string; department?: string }> = [];
   let loadingUsers = false;
@@ -261,7 +274,7 @@
             }
           })()}
         </div>
-        <div class="px-3 py-1 bg-red-100 text-red-700 rounded-full text-xs font-medium">
+        <div class="px-3 py-1 {isOverdue ? 'bg-red-100 text-red-700' : 'bg-blue-100 text-blue-700'} rounded-full text-xs font-medium">
           Due {(() => {
             try {
               return task.dueDate ? task.dueDate.toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' }) : 'Not set';
