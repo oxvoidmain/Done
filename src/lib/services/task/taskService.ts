@@ -49,7 +49,10 @@ export class TaskService {
 
   static async getAllTasks(): Promise<ApiResponse<Task[]>> {
     try {
-      const tasksQuery = query(collection(db, COLLECTION_NAME));
+      const tasksQuery = query(
+        collection(db, COLLECTION_NAME),
+        orderBy('createdAt', 'desc')
+      );
       const querySnapshot = await getDocs(tasksQuery);
       const tasks: Task[] = [];
       querySnapshot.forEach((doc) => {
