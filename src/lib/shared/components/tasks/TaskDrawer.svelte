@@ -103,10 +103,10 @@
         // Update existing task
         const updates = {
           title: formData.title.trim(),
-          description: formData.description.trim() || undefined,
-          assignedTo: formData.assignTo ? [formData.assignTo] : [], // Convert single value to array for API
-          dueDate: formData.dueDate ? new Date(formData.dueDate) : undefined,
-          startedDate: formData.startDate ? new Date(formData.startDate) : undefined,
+          description: formData.description.trim() || "",
+          assignedTo: formData.assignTo ? [formData.assignTo] : ["y1X5GQjh6v43bGHj2bKV"], // Convert single value to array for API
+          dueDate: formData.dueDate ? new Date(formData.dueDate) : new Date(),
+          startedDate: formData.startDate ? new Date(formData.startDate) : new Date(),
           priority: (formData.priority as 'low' | 'medium' | 'high') || 'medium',
           status: (formData.status as 'not-started' | 'in-progress' | 'completed' | 'overdue' | 'cancelled' | 'paused') || 'not-started'
         };
@@ -124,12 +124,12 @@
         // Create new task
         const taskData: Omit<Task, 'id' | 'createdAt' | 'updatedAt'> = {
           title: formData.title.trim(),
-          description: formData.description.trim() || undefined,
+          description: formData.description.trim() || '',
           completed: false,
           createdBy: $createdUserId || 'unknown',
-          assignedTo: formData.assignTo ? [formData.assignTo] : [], // Convert single value to array for API
-          dueDate: formData.dueDate ? new Date(formData.dueDate) : undefined,
-          startedDate: formData.startDate ? new Date(formData.startDate) : undefined,
+          assignedTo: formData.assignTo ? [formData.assignTo] : ["y1X5GQjh6v43bGHj2bKV"], // Convert single value to array for API
+          dueDate: formData.dueDate ? new Date(formData.dueDate) : new Date(),
+          startedDate: formData.startDate ? new Date(formData.startDate) : new Date(),
           priority: (formData.priority as 'low' | 'medium' | 'high') || 'medium',
           status: (formData.status as 'not-started' | 'in-progress' | 'completed' | 'overdue' | 'cancelled' | 'paused') || 'not-started'
         };
@@ -210,11 +210,11 @@
   <div class="flex-1 px-6 py-4 overflow-y-auto">
     <form on:submit|preventDefault={handleSubmit} class="h-full flex flex-col">
       <!-- Error Message -->
-      {#if errorMessage}
+      <!-- {#if errorMessage}
         <div class="mb-4 p-3 bg-red-100 border border-red-400 text-red-700 rounded-lg">
           {errorMessage}
         </div>
-      {/if}
+      {/if} -->
       
       <div class="flex-1 space-y-4">
         <!-- Title -->
