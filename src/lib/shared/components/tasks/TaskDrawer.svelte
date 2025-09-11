@@ -99,6 +99,7 @@
   // Reactive statement to sync completed field with status field
   $: if (formData.status === 'completed') {
     formData.completed = true;
+    // Don't update the status field, just set completed to true
   } else if (formData.status && formData.status !== 'completed') {
     formData.completed = false;
   }
@@ -116,7 +117,15 @@
     try {
       if (isEditMode && editingTask) {
         // Update existing task
-        const updates = {
+        const updates = formData.status === 'completed' ? {
+          title: formData.title.trim(),
+          description: formData.description.trim() || "",
+          assignedTo: formData.assignTo ? [formData.assignTo] : ["y1X5GQjh6v43bGHj2bKV"], // Convert single value to array for API
+          dueDate: formData.dueDate ? new Date(formData.dueDate) : new Date(),
+          startedDate: formData.startDate ? new Date(formData.startDate) : new Date(),
+          priority: (formData.priority as 'low' | 'medium' | 'high') || 'medium',
+          completed: formData.completed
+        } : {
           title: formData.title.trim(),
           description: formData.description.trim() || "",
           assignedTo: formData.assignTo ? [formData.assignTo] : ["y1X5GQjh6v43bGHj2bKV"], // Convert single value to array for API
