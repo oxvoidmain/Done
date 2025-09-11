@@ -104,7 +104,11 @@
   // Reactive statement to sync completed field with status field
   $: if (formData.status === 'completed') {
     formData.completed = true;
-    // Don't update the status field, just set completed to true
+    // Auto-set dateCompleted to today if not already set
+    if (!formData.dateCompleted) {
+      const today = new Date();
+      formData.dateCompleted = today.toISOString().split('T')[0];
+    }
   } else if (formData.status && formData.status !== 'completed') {
     formData.completed = false;
   }
@@ -122,25 +126,26 @@
     try {
       if (isEditMode && editingTask) {
         // Update existing task
+        const baseUpdates: any = {
+          title: formData.title.trim(),
+          description: formData.description.trim() || "",
+          assignedTo: formData.assignTo ? [formData.assignTo] : ["y1X5GQjh6v43bGHj2bKV"], // Convert single value to array for API
+          dueDate: formData.dueDate ? new Date(formData.dueDate) : new Date(),
+          startedDate: formData.startDate ? new Date(formData.startDate) : new Date(),
+          priority: (formData.priority as 'low' | 'medium' | 'high') || 'medium',
+          completed: formData.completed
+        };
+
+        // Add dateCompleted only if it has a value
+        if (formData.dateCompleted) {
+          baseUpdates.dateCompleted = new Date(formData.dateCompleted);
+        }
+
         const updates = formData.status === 'completed' ? {
-          title: formData.title.trim(),
-          description: formData.description.trim() || "",
-          assignedTo: formData.assignTo ? [formData.assignTo] : ["y1X5GQjh6v43bGHj2bKV"], // Convert single value to array for API
-          dueDate: formData.dueDate ? new Date(formData.dueDate) : new Date(),
-          startedDate: formData.startDate ? new Date(formData.startDate) : new Date(),
-          dateCompleted: formData.dateCompleted ? new Date(formData.dateCompleted) : undefined,
-          priority: (formData.priority as 'low' | 'medium' | 'high') || 'medium',
-          completed: formData.completed
+          ...baseUpdates
         } : {
-          title: formData.title.trim(),
-          description: formData.description.trim() || "",
-          assignedTo: formData.assignTo ? [formData.assignTo] : ["y1X5GQjh6v43bGHj2bKV"], // Convert single value to array for API
-          dueDate: formData.dueDate ? new Date(formData.dueDate) : new Date(),
-          startedDate: formData.startDate ? new Date(formData.startDate) : new Date(),
-          dateCompleted: formData.dateCompleted ? new Date(formData.dateCompleted) : undefined,
-          priority: (formData.priority as 'low' | 'medium' | 'high') || 'medium',
-          status: (formData.status as 'not-started' | 'in-progress' | 'completed' | 'overdue' | 'cancelled' | 'paused') || 'not-started',
-          completed: formData.completed
+          ...baseUpdates,
+          status: (formData.status as 'not-started' | 'in-progress' | 'completed' | 'overdue' | 'cancelled' | 'paused') || 'not-started'
         };
         
         const result = await TaskService.updateTask(editingTask.id, updates);
