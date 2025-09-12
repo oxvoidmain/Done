@@ -1,14 +1,14 @@
 # Mock Data
 
-This directory contains mock data for development and testing purposes.
+This directory contains comprehensive mock data for development and testing purposes. The mock data is designed to simulate a real-world task management application with realistic user relationships, task assignments, and goal tracking.
 
 ## Structure
 
-- `users.ts` - Mock user data with IDs, names, roles, and departments
-- `tasks.ts` - Mock task data with createdBy and assignedTo fields
-- `goals.ts` - Mock goal data with createdBy and assignedTo fields
-- `dashboard.ts` - Mock dashboard data with createdBy and assignedTo fields
-- `index.ts` - Exports and utility functions
+- `users.ts` - Mock user data with IDs, names, roles, departments, and avatars
+- `tasks.ts` - Mock task data with user relationships, priorities, and statuses
+- `goals.ts` - Mock goal data with user relationships and progress tracking
+- `dashboard.ts` - Mock dashboard data with aggregated views
+- `index.ts` - Central exports and utility functions for data manipulation
 
 ## User Data
 
@@ -24,13 +24,26 @@ interface MockUser {
 }
 ```
 
+### Available Users
+
+The mock data includes users from different departments and roles:
+- **Engineering**: Developers, Tech Leads, DevOps Engineers
+- **Product**: Product Managers, UX Designers
+- **Marketing**: Marketing Managers, Content Creators
+- **Sales**: Sales Representatives, Account Managers
+- **Operations**: Operations Managers, Support Staff
+
 ## Task and Goal Data
 
-Tasks and goals include `createdBy` and `assignedTo` fields:
+Tasks and goals include comprehensive user relationship data:
 
 - `createdBy`: User ID of the person who created the task/goal
 - `assignedTo`: Array of user IDs assigned to the task/goal
 - `createdByUser`: Object containing the creator's name and avatar for display
+- `status`: Current status (not-started, in-progress, completed, overdue, cancelled, paused)
+- `priority`: Priority level (low, medium, high)
+- `dueDate`: Optional due date for tasks
+- `progress`: Progress percentage for goals (0-100)
 
 ## Utility Functions
 
@@ -66,7 +79,29 @@ const assignedNames = assignedUsers.map(u => u.name).join(', ');
 
 ## Data Consistency
 
-All mock data is designed to be consistent:
-- User IDs in `createdBy` and `assignedTo` fields correspond to actual users in the users array
-- The `createdByUser` object provides immediate access to creator information without additional lookups
-- Department and role information is realistic and varied across different user types 
+All mock data is designed to be consistent and realistic:
+
+- **User Relationships**: User IDs in `createdBy` and `assignedTo` fields correspond to actual users in the users array
+- **Immediate Access**: The `createdByUser` object provides immediate access to creator information without additional lookups
+- **Realistic Data**: Department and role information is realistic and varied across different user types
+- **Status Consistency**: Task statuses are logically consistent with due dates and completion states
+- **Priority Distribution**: Tasks have a realistic distribution of priority levels
+- **Date Ranges**: Due dates and creation dates follow logical sequences
+
+## Usage in Development
+
+The mock data is used throughout the application for:
+
+- **Component Development**: Testing UI components with realistic data
+- **Service Testing**: Validating service layer functionality
+- **User Experience**: Providing a realistic feel during development
+- **Demo Purposes**: Showcasing application features with sample data
+
+## Integration with Services
+
+The mock data integrates seamlessly with the application's service layer:
+
+- **TaskService**: Uses mock tasks for development and testing
+- **UserService**: Provides user lookup and management functionality
+- **GoalService**: Manages goal-related operations with mock data
+- **Dashboard Services**: Aggregates mock data for dashboard views 

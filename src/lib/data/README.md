@@ -1,19 +1,29 @@
 # Data Layer
 
-This directory contains all data-related files including mock data, services, and data models.
+This directory contains all data-related files including mock data, services, and data models. The data layer provides a clean separation between the UI components and the data sources, making it easier to maintain and test the application.
 
 ## Structure
 
 ```
 src/lib/data/
 ├── mock/           # Mock data for development and testing
-│   ├── tasks.ts    # Mock task data
-│   ├── goals.ts    # Mock goal data
-│   ├── users.ts    # Mock user data
-│   ├── dashboard.ts # Mock dashboard data
-│   └── index.ts    # Central export file
+│   ├── tasks.ts    # Mock task data with user relationships
+│   ├── goals.ts    # Mock goal data with user relationships
+│   ├── users.ts    # Mock user data with roles and departments
+│   ├── dashboard.ts # Mock dashboard data with user relationships
+│   ├── index.ts    # Central export file with utility functions
+│   └── README.md   # Mock data documentation
 └── README.md       # This file
 ```
+
+## Purpose
+
+The data layer serves as a bridge between the application's UI components and the backend services. It provides:
+
+1. **Mock Data**: Realistic test data for development and component testing
+2. **Data Models**: TypeScript interfaces that define the structure of data objects
+3. **Utility Functions**: Helper functions for data manipulation and user lookups
+4. **Consistency**: Ensures all parts of the application use the same data structures
 
 ## Mock Data
 
@@ -67,19 +77,46 @@ Each mock data file exports TypeScript interfaces that define the structure of t
 - `MockDashboardTask`: Simplified task for dashboard display
 - `MockDashboardGoal`: Simplified goal for dashboard display
 
+## Integration with Services
+
+The mock data is used by various service classes in the application:
+
+- **TaskService**: Uses mock data for development and testing
+- **UserService**: Provides user lookup functionality
+- **GoalService**: Manages goal-related data operations
+
+## Data Relationships
+
+The mock data includes proper relationships between entities:
+
+- **Tasks** are created by users and assigned to multiple users
+- **Goals** are associated with users and contain references to tasks
+- **Users** have roles and departments for proper access control
+- **Dashboard data** provides aggregated views of tasks and goals
+
 ## Migration from Embedded Data
 
 The following components have been updated to use centralized mock data:
 
-- `src/routes/tasks/+page.svelte`
-- `src/routes/goals/+page.svelte`
-- `src/routes/components/+page.svelte`
-- `src/routes/+page.svelte` (dashboard)
+- `src/routes/tasks/+page.svelte` - Task management page
+- `src/routes/goals/+page.svelte` - Goal tracking page
+- `src/routes/components/+page.svelte` - Component showcase
+- `src/routes/+page.svelte` - Dashboard page
 
-## Future Enhancements
+## Current Status
 
-1. **API Integration**: Replace mock data with real API calls
-2. **Data Services**: Create service classes for data operations
-3. **State Management**: Implement proper state management for data
-4. **Caching**: Add caching layer for better performance
-5. **Real-time Updates**: Implement real-time data synchronization 
+✅ **Completed**:
+- Mock data structure and relationships
+- Utility functions for user lookups
+- Integration with service classes
+- Component migration to use centralized data
+
+🔄 **In Progress**:
+- Firebase integration for real-time data
+- Enhanced error handling and validation
+
+📋 **Planned**:
+- Data caching layer
+- Offline support
+- Real-time synchronization
+- Advanced filtering and search capabilities 

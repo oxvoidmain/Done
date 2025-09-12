@@ -1,13 +1,46 @@
-# Svelte + TS + Vite
+# Done. - Task Management Application
 
-This template should help get you started developing with Svelte and TypeScript in Vite.
+A modern task management application built with SvelteKit, TypeScript, and Firebase. This application provides a comprehensive solution for managing tasks, goals, and team collaboration with a clean, intuitive interface.
+
+## Features
+
+- **Task Management**: Create, edit, delete, and track tasks with priority levels and due dates
+- **User Management**: Multi-user support with role-based access control
+- **Goal Tracking**: Set and monitor progress towards goals
+- **Real-time Updates**: Firebase integration for live data synchronization
+- **Responsive Design**: Modern UI built with Tailwind CSS
+- **Component Library**: Reusable Svelte components for consistent design
+- **Type Safety**: Full TypeScript support throughout the application
+
+## Project Structure
+
+```
+src/
+├── lib/
+│   ├── core/                 # Core services (Firebase, Stripe)
+│   ├── data/                 # Data layer and mock data
+│   ├── services/             # Business logic services
+│   ├── shared/               # Shared components and utilities
+│   │   ├── components/       # Reusable UI components
+│   │   ├── constants/        # Application constants
+│   │   ├── layout/           # Layout components
+│   │   └── models/           # TypeScript interfaces
+│   └── stores/               # Svelte stores for state management
+├── routes/                   # SvelteKit pages and layouts
+│   ├── tasks/               # Task management pages
+│   ├── goals/               # Goal tracking pages
+│   ├── components/          # Component showcase
+│   └── ...                  # Other feature pages
+└── assets/                  # Static assets
+```
 
 ## Getting Started
 
 ### Prerequisites
 
-- Node.js (version 16 or higher)
+- Node.js (version 18 or higher)
 - Yarn package manager
+- Firebase project (for backend services)
 
 ### Installation
 
@@ -15,6 +48,20 @@ This template should help get you started developing with Svelte and TypeScript 
 2. Install dependencies:
    ```bash
    yarn install
+   ```
+
+3. Set up environment variables:
+   ```bash
+   cp env.example .env
+   ```
+   Update `.env` with your Firebase configuration:
+   ```env
+   VITE_FIREBASE_API_KEY=your_api_key
+   VITE_FIREBASE_AUTH_DOMAIN=your_project.firebaseapp.com
+   VITE_FIREBASE_PROJECT_ID=your_project_id
+   VITE_FIREBASE_STORAGE_BUCKET=your_project.appspot.com
+   VITE_FIREBASE_MESSAGING_SENDER_ID=your_sender_id
+   VITE_FIREBASE_APP_ID=your_app_id
    ```
 
 ### Development
@@ -31,48 +78,93 @@ yarn preview
 
 # Type checking
 yarn check
+
+# Watch mode for type checking
+yarn check:watch
 ```
+
+## Key Technologies
+
+- **SvelteKit**: Full-stack framework for building web applications
+- **TypeScript**: Type-safe JavaScript development
+- **Firebase**: Backend-as-a-Service for authentication and data storage
+- **Tailwind CSS**: Utility-first CSS framework for styling
+- **Vite**: Fast build tool and development server
+
+## Pages and Features
+
+- **Dashboard** (`/`): Overview of recent tasks and upcoming goals
+- **Tasks** (`/tasks`): Complete task management with CRUD operations
+- **Goals** (`/goals`): Goal setting and progress tracking
+- **Components** (`/components`): Showcase of reusable UI components
+- **Projects** (`/projects`): Project management (coming soon)
+- **Decisions** (`/decisions`): Decision tracking (coming soon)
+- **SOP Vault** (`/sop-vault`): Standard Operating Procedures (coming soon)
+- **Ad-hoc** (`/ad-hoc`): Ad-hoc task management (coming soon)
+- **Constraint Buster** (`/constraint-buster`): Constraint identification (coming soon)
+- **Vendor Loop** (`/vendor-loop`): Vendor management (coming soon)
+
+## Component Library
+
+The application includes a comprehensive component library with:
+
+- **Task Components**: TaskCard, TaskList, TaskDrawer
+- **Badge Components**: StatusBadge, PriorityBadge
+- **Button Components**: Button, AttachmentButton
+- **User Components**: UserAvatar, UserGroup
+- **Utility Components**: DateDisplay, MentionTag, LinkIndicator, DragHandle
+- **Layout Components**: TopBar, FilterTabs, Sidebar, Header, Footer
+
+## Data Models
+
+The application uses well-defined TypeScript interfaces:
+
+- **Task**: Core task model with status, priority, and user assignments
+- **User**: User model with roles and department information
+- **Goal**: Goal model with progress tracking
+- **UITask**: Extended task model for UI components
 
 ## Recommended IDE Setup
 
 [VS Code](https://code.visualstudio.com/) + [Svelte](https://marketplace.visualstudio.com/items?itemName=svelte.svelte-vscode).
 
-## Need an official Svelte framework?
+## Development Notes
 
-Check out [SvelteKit](https://github.com/sveltejs/kit#readme), which is also powered by Vite. Deploy anywhere with its serverless-first approach and adapt to various platforms, with out of the box support for TypeScript, SCSS, and Less, and easily-added support for mdsvex, GraphQL, PostCSS, Tailwind CSS, and more.
+### Firebase Setup
 
-## Technical considerations
+1. Create a Firebase project at [Firebase Console](https://console.firebase.google.com/)
+2. Enable Firestore Database
+3. Set up Authentication (optional, for user management)
+4. Configure security rules for your collections
+5. Add your Firebase configuration to the `.env` file
 
-**Why use this over SvelteKit?**
+### Component Development
 
-- It brings its own routing solution which might not be preferable for some users.
-- It is first and foremost a framework that just happens to use Vite under the hood, not a Vite app.
+- All components are located in `src/lib/shared/components/`
+- Components follow a consistent naming convention and structure
+- Each component includes proper TypeScript interfaces
+- Components are designed to be reusable across the application
 
-This template contains as little as possible to get started with Vite + TypeScript + Svelte, while taking into account the developer experience with regards to HMR and intellisense. It demonstrates capabilities on par with the other `create-vite` templates and is a good starting point for beginners dipping their toes into a Vite + Svelte project.
+### State Management
 
-Should you later need the extended capabilities and extensibility provided by SvelteKit, the template has been structured similarly to SvelteKit so that it is easy to migrate.
+- User state is managed through Svelte stores (`src/lib/stores/`)
+- Firebase data is fetched through service classes (`src/lib/services/`)
+- Component state is managed locally with Svelte's reactive statements
 
-**Why `global.d.ts` instead of `compilerOptions.types` inside `jsconfig.json` or `tsconfig.json`?**
+### Styling
 
-Setting `compilerOptions.types` shuts out all other types not explicitly listed in the configuration. Using triple-slash references keeps the default TypeScript setting of accepting type information from the entire workspace, while also adding `svelte` and `vite/client` type information.
+- Tailwind CSS is used for all styling
+- Custom CSS classes are defined in `src/app.css`
+- Components use consistent color schemes and spacing
 
-**Why include `.vscode/extensions.json`?**
+## Contributing
 
-Other templates indirectly recommend extensions via the README, but this file allows VS Code to prompt the user to install the recommended extension upon opening the project.
+1. Fork the repository
+2. Create a feature branch
+3. Make your changes
+4. Add tests if applicable
+5. Submit a pull request
 
-**Why enable `allowJs` in the TS template?**
+## License
 
-While `allowJs: false` would indeed prevent the use of `.js` files in the project, it does not prevent the use of JavaScript syntax in `.svelte` files. In addition, it would force `checkJs: false`, bringing the worst of both worlds: not being able to guarantee the entire codebase is TypeScript, and also having worse typechecking for the existing JavaScript. In addition, there are valid use cases in which a mixed codebase may be relevant.
-
-**Why is HMR not preserving my local component state?**
-
-HMR state preservation comes with a number of gotchas! It has been disabled by default in both `svelte-hmr` and `@sveltejs/vite-plugin-svelte` due to its often surprising behavior. You can read the details [here](https://github.com/rixo/svelte-hmr#svelte-hmr).
-
-If you have state that's important to retain within a component, consider creating an external store which would not be replaced by HMR.
-
-```ts
-// store.ts
-// An extremely simple external store
-import { writable } from 'svelte/store'
-export default writable(0)
-```
+This project is licensed under the MIT License.

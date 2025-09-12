@@ -1,19 +1,21 @@
 # Component Library
 
-This directory contains all reusable components for the Done. application. All components are built with Svelte and styled with Tailwind CSS.
+This directory contains all reusable components for the Done. application. All components are built with Svelte 5 and styled with Tailwind CSS. The component library follows a consistent design system and provides comprehensive functionality for task management, user interaction, and data display.
 
 ## Component Categories
 
 ### Task Components
 
 #### TaskCard
-A comprehensive task display component that shows all task information including title, description, metadata, status, and user information.
+A comprehensive task display component that shows all task information including title, description, metadata, status, and user information. Features drag-and-drop support and interactive elements.
 
 **Props:**
-- `task` (object): Task data object
+- `task` (UITask): Task data object with UI-specific properties
 - `isSelected` (boolean): Whether the task is selected
 - `onSelect` (function): Callback when task is selected
 - `onEdit` (function): Callback when task is edited
+- `onDelete` (function): Callback when task is deleted
+- `draggable` (boolean): Whether the task can be dragged
 
 **Usage:**
 ```svelte
@@ -22,18 +24,21 @@ A comprehensive task display component that shows all task information including
   isSelected={false}
   onSelect={(taskId) => console.log('Selected:', taskId)}
   onEdit={(taskId) => console.log('Edit:', taskId)}
+  onDelete={(taskId) => console.log('Delete:', taskId)}
+  draggable={true}
 />
 ```
 
 #### TaskList
-Container component for displaying multiple TaskCard components with proper spacing and empty state handling.
+Container component for displaying multiple TaskCard components with proper spacing, empty state handling, and drag-and-drop support.
 
 **Props:**
-- `tasks` (array): Array of task objects
-- `selectedTasks` (array): Array of selected task IDs
+- `tasks` (UITask[]): Array of task objects
+- `selectedTasks` (string[]): Array of selected task IDs
 - `onTaskSelect` (function): Callback when tasks are selected
 - `onTaskEdit` (function): Callback when tasks are edited
 - `onTaskDelete` (function): Callback when tasks are deleted
+- `onTaskReorder` (function): Callback when tasks are reordered via drag-and-drop
 
 **Usage:**
 ```svelte
@@ -42,16 +47,39 @@ Container component for displaying multiple TaskCard components with proper spac
   selectedTasks={selectedTaskIds}
   onTaskSelect={handleTaskSelect}
   onTaskEdit={handleTaskEdit}
+  onTaskDelete={handleTaskDelete}
+  onTaskReorder={handleTaskReorder}
+/>
+```
+
+#### TaskDrawer
+A slide-out drawer component for creating and editing tasks with a comprehensive form interface.
+
+**Props:**
+- `isOpen` (boolean): Whether the drawer is open
+- `task` (UITask | null): Task to edit (null for new task)
+- `onClose` (function): Callback when drawer is closed
+- `onSave` (function): Callback when task is saved
+- `onDelete` (function): Callback when task is deleted
+
+**Usage:**
+```svelte
+<TaskDrawer 
+  isOpen={isDrawerOpen}
+  task={editingTask}
+  onClose={() => isDrawerOpen = false}
+  onSave={handleTaskSave}
+  onDelete={handleTaskDelete}
 />
 ```
 
 ### Badge Components
 
 #### StatusBadge
-Displays task status with appropriate colors and optional status dot.
+Displays task status with appropriate colors and optional status dot. Supports all task statuses including cancelled and paused.
 
 **Props:**
-- `status` (string): 'not-started' | 'in-progress' | 'completed' | 'overdue'
+- `status` (string): 'not-started' | 'in-progress' | 'completed' | 'overdue' | 'cancelled' | 'paused'
 - `showDot` (boolean): Whether to show the status dot
 - `size` (string): 'sm' | 'md' | 'lg'
 
@@ -192,12 +220,14 @@ Drag handle component for drag and drop functionality.
 ### Layout Components
 
 #### TopBar
-Header component with title, search, and action buttons.
+Header component with title, search, and action buttons. Provides consistent navigation across the application.
 
 **Props:**
 - `title` (string): Page title
 - `showSearch` (boolean): Whether to show search bar
 - `showAddButton` (boolean): Whether to show add button
+- `onSearch` (function): Callback when search is performed
+- `onAdd` (function): Callback when add button is clicked
 
 **Usage:**
 ```svelte
@@ -205,15 +235,18 @@ Header component with title, search, and action buttons.
   title="Tasks"
   showSearch={true}
   showAddButton={true}
+  onSearch={handleSearch}
+  onAdd={handleAddTask}
 />
 ```
 
 #### FilterTabs
-Filter tabs component for task filtering.
+Filter tabs component for task filtering with active state management.
 
 **Props:**
 - `activeFilter` (string): Currently active filter
-- `filters` (array): Array of filter objects
+- `filters` (array): Array of filter objects with id and label
+- `onFilterChange` (function): Callback when filter changes
 
 **Usage:**
 ```svelte
@@ -221,8 +254,59 @@ Filter tabs component for task filtering.
   bind:activeFilter
   filters={[
     { id: 'all', label: 'All' },
-    { id: 'my-tasks', label: 'My Tasks' }
+    { id: 'my-tasks', label: 'My Tasks' },
+    { id: 'completed', label: 'Completed' }
   ]}
+  onFilterChange={handleFilterChange}
+/>
+```
+
+#### Sidebar
+Navigation sidebar component with menu items and user information.
+
+**Props:**
+- `activePage` (string): Currently active page
+- `onPageChange` (function): Callback when page changes
+- `user` (User): Current user information
+
+**Usage:**
+```svelte
+<Sidebar 
+  activePage="tasks"
+  onPageChange={handlePageChange}
+  user={currentUser}
+/>
+```
+
+#### Header
+Main header component with branding and user controls.
+
+**Props:**
+- `title` (string): Application title
+- `user` (User): Current user information
+- `onLogout` (function): Callback when user logs out
+
+**Usage:**
+```svelte
+<Header 
+  title="Done."
+  user={currentUser}
+  onLogout={handleLogout}
+/>
+```
+
+#### Footer
+Footer component with links and copyright information.
+
+**Props:**
+- `links` (array): Array of footer links
+- `copyright` (string): Copyright text
+
+**Usage:**
+```svelte
+<Footer 
+  links={footerLinks}
+  copyright="© 2024 Done. All rights reserved."
 />
 ```
 
@@ -241,14 +325,15 @@ interface Task {
   updatedAt: Date;
   dueDate?: Date;
   startedDate?: Date;
+  dateCompleted?: Date; // Date when task was completed
   priority: 'low' | 'medium' | 'high';
+  status: 'not-started' | 'in-progress' | 'completed' | 'overdue' | 'cancelled' | 'paused';
 }
 ```
 
 ### UI Task Interface (extends Task)
 ```typescript
 interface UITask extends Task {
-  status: 'not-started' | 'in-progress' | 'completed' | 'overdue';
   startDate: string; // Planned start date
   isLinked: boolean;
   attachments: number;
@@ -263,25 +348,67 @@ interface UITask extends Task {
 ### User Object
 ```typescript
 interface User {
+  id: string;
   name: string;
-  avatar?: string;
-  email?: string;
+  email: string;
+  displayName?: string;
+  photoURL?: string;
+  createdAt: Date;
+  updatedAt: Date;
+  role: string;
+  isAdmin: boolean;
+  department: string;
 }
 ```
 
 ## Styling
 
 All components use Tailwind CSS classes and follow a consistent design system:
-- Primary color: Blue (`blue-600`)
-- Success: Green (`green-600`)
-- Warning: Yellow (`yellow-600`)
-- Error: Red (`red-600`)
-- Neutral: Gray (`gray-600`)
+- **Primary color**: Blue (`blue-600`)
+- **Success**: Green (`green-600`)
+- **Warning**: Yellow (`yellow-600`)
+- **Error**: Red (`red-600`)
+- **Neutral**: Gray (`gray-600`)
+- **Status colors**: Custom colors for different task statuses
+- **Priority colors**: Distinct colors for low, medium, and high priorities
+
+## Component Architecture
+
+### Design Principles
+- **Consistency**: All components follow the same design patterns
+- **Reusability**: Components are designed to be used across different contexts
+- **Accessibility**: Proper ARIA labels and keyboard navigation
+- **Responsiveness**: Mobile-first design with responsive breakpoints
+- **Type Safety**: Full TypeScript support with proper interfaces
+
+### State Management
+- **Local State**: Component-specific state managed with Svelte's reactive statements
+- **Props**: Data passed down from parent components
+- **Callbacks**: Event handling through callback functions
+- **Stores**: Global state managed through Svelte stores when needed
 
 ## Accessibility
 
-Components include proper ARIA labels and semantic HTML where appropriate. Interactive elements are keyboard accessible and include proper focus states.
+Components include comprehensive accessibility features:
+- **ARIA Labels**: Proper labeling for screen readers
+- **Semantic HTML**: Correct HTML elements for content structure
+- **Keyboard Navigation**: Full keyboard accessibility
+- **Focus Management**: Proper focus states and focus trapping
+- **Color Contrast**: WCAG compliant color combinations
 
 ## Browser Support
 
-Components are built for modern browsers with ES6+ support. They use CSS Grid and Flexbox for layout. 
+Components are built for modern browsers with:
+- **ES6+ Support**: Modern JavaScript features
+- **CSS Grid & Flexbox**: Modern layout techniques
+- **CSS Custom Properties**: Dynamic theming support
+- **Intersection Observer**: For performance optimizations
+
+## Performance
+
+Components are optimized for performance:
+- **Lazy Loading**: Components load only when needed
+- **Virtual Scrolling**: For large lists of tasks
+- **Debounced Inputs**: For search and filtering
+- **Memoization**: Expensive calculations are cached
+- **Bundle Splitting**: Code splitting for better loading times 
