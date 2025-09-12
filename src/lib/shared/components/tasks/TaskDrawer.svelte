@@ -112,6 +112,9 @@
   } else if (formData.status && formData.status !== 'completed') {
     formData.completed = false;
   }
+
+  // Check if due date is before start date
+  $: isDateInvalid = !!(formData.startDate && formData.dueDate && new Date(formData.dueDate) < new Date(formData.startDate));
   
   async function handleSubmit() {
     const validationError = validateFormData(formData, users);
@@ -331,6 +334,9 @@
               </svg>
             </div>
           </div>
+          {#if isDateInvalid}
+            <p class="text-red-500 text-sm mt-1">Start date must be before due date</p>
+          {/if}
         </div>
         
         <!-- Date Completed (only show in edit mode) -->
@@ -439,7 +445,7 @@
           variant="primary" 
           size="lg" 
           className="w-full bg-blue-600 hover:bg-blue-700 text-white font-medium py-2 px-4 rounded-lg transition-colors duration-200 disabled:opacity-50 disabled:cursor-not-allowed"
-          disabled={isLoading}
+          disabled={isLoading || (isDateInvalid)}
         >
           {isLoading ? (isEditMode ? 'Updating...' : 'Creating...') : (isEditMode ? 'Update' : 'Add')}
         </Button>
