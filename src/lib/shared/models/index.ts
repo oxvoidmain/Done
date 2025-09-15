@@ -4,6 +4,7 @@ export interface User {
   id: string;
   name: string;
   email: string;
+  password: string; // In a real app, this should be hashed
   displayName?: string;
   photoURL?: string;
   createdAt: Date;
@@ -11,6 +12,18 @@ export interface User {
   role: string;
   isAdmin: boolean;
   department: string;
+}
+
+export interface UserCredentials {
+  email: string;
+  password: string;
+}
+
+export interface UserRegistration {
+  email: string;
+  password: string;
+  name?: string;
+  displayName?: string;
 }
 
 export interface Task {

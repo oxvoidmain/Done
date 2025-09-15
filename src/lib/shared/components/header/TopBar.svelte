@@ -1,10 +1,29 @@
 <script lang="ts">
+  import { authStore } from '$lib/stores/authStore';
+  
   export let title: string = 'Page Title';
   export let showSearch: boolean = true;
   export let showAddButton: boolean = true;
   export let onAddClick: (() => void) | undefined = undefined;
   export let isTaskRoute: boolean = false;
+  
+  let showUserMenu = false;
+  
+  async function handleLogout() {
+    try {
+      await authStore.signOut();
+      showUserMenu = false;
+    } catch (error) {
+      console.error('Logout failed:', error);
+    }
+  }
+  
+  function handleClickOutside() {
+    showUserMenu = false;
+  }
 </script>
+
+<svelte:window on:click={handleClickOutside} />
 
 <header class="bg-white border-b border-gray-200 px-6 py-4 flex items-center justify-between">
 
@@ -50,13 +69,40 @@
     {/if}
   </div>
 
-  <!-- Right Side: Search and User Profile -->
-  <div class="flex items-center space-x-4">
-    <!-- User Avatar -->
-    <div class="w-8 h-8 bg-gray-300 rounded-full flex items-center justify-center">
-      <svg class="w-5 h-5 text-gray-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z"></path>
-      </svg>
+  <!-- Right Side: User Profile -->
+  <div class="flex items-center space-x-4 relative">
+    <!-- User Avatar with Dropdown -->
+    <div class="relative">
+      <button
+        on:click|stopPropagation={() => showUserMenu = !showUserMenu}
+        class="w-8 h-8 bg-gray-300 rounded-full flex items-center justify-center hover:bg-gray-400 transition-colors"
+        aria-label="User menu"
+      >
+        <svg class="w-5 h-5 text-gray-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z"></path>
+        </svg>
+      </button>
+      
+      <!-- Dropdown Menu -->
+      {#if showUserMenu}
+        <div 
+          class="absolute right-0 mt-2 w-48 bg-white rounded-md shadow-lg border border-gray-200 z-50" 
+          on:click|stopPropagation
+          on:keydown|stopPropagation
+          role="menu"
+          tabindex="-1"
+        >
+          <div class="py-1">
+            <button
+              on:click={handleLogout}
+              class="block w-full text-left px-4 py-2 text-sm text-gray-700 hover:bg-gray-100 transition-colors"
+              role="menuitem"
+            >
+              Sign out
+            </button>
+          </div>
+        </div>
+      {/if}
     </div>
   </div>
 </header> 

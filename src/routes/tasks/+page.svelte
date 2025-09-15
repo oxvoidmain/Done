@@ -459,6 +459,7 @@
         const user = {
           name: `Test User ${userId}`,
           email: `test.${userId}@example.com`,
+          password: 'defaultPassword123', // Default password for test users
           displayName: `Test-${userId}`,
           role: 'Creator',
           department: 'Client',
