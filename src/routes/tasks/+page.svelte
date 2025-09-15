@@ -6,6 +6,7 @@
   import { TaskService, UserService, getUserById, getUsersByIds } from '$lib/services';
   import type { Task, UITask, User } from '$lib/shared/models';
   import { currentUserId, setCurrentUserId } from '$lib/stores/userStore';
+  import { authStore } from '$lib/stores/authStore';
 
   // Use TaskService to fetch real data
   let tasks: Task[] = [];
@@ -34,12 +35,12 @@
   let editingTaskId: string | null = null;
 
   // Get user ID from URL parameters and store it
-  $: {
-    const urlUserId = $page.url.searchParams.get('id');
-    if (urlUserId && urlUserId !== $currentUserId) {
-      setCurrentUserId(urlUserId);
-    }
-  }
+  // $: {
+  //   const urlUserId = $page.url.searchParams.get('id');
+  //   if (urlUserId && urlUserId !== $currentUserId) {
+  //     setCurrentUserId(urlUserId);
+  //   }
+  // }
 
   // Use the stored user ID
   $: userId = $currentUserId;
@@ -456,20 +457,8 @@
     if (userId) {
       const user = await getUserById(userId);
       if (!user) {
-        const user = {
-          name: `Test User ${userId}`,
-          email: `test.${userId}@example.com`,
-          password: 'defaultPassword123', // Default password for test users
-          displayName: `Test-${userId}`,
-          role: 'Creator',
-          department: 'Client',
-          isAdmin: false
-        };
-        const result = await UserService.createUserByURL(user, userId);
-
-        if (result.success) {
-          setCurrentUserId(userId);
-        }
+        // If user doesn't exist, sign out
+        await authStore.signOut();
       } else {
         setCurrentUserId(userId);
       }
