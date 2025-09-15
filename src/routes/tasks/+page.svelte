@@ -62,7 +62,7 @@
       );
     } else if (activeFilter === 'active') {
       filteredTasks = enhancedTasks.filter(task => 
-        task.status !== 'completed' && 
+        task.completed === false && 
         (userId ? (task.assignedTo?.includes(userId) || task.createdBy === userId) : true)
       );
     }
