@@ -145,8 +145,6 @@ function createAuthStore() {
           ...newUser,
           id: docRef.id
         };
-
-        console.log('user', user);
         
         // Store in localStorage
         localStorage.setItem('currentUser', JSON.stringify(user));
