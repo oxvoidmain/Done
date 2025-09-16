@@ -193,66 +193,127 @@ export class TaskService {
     }
   }
 
-    /**
-   * Get a single task by ID
-   */
-    static async getTaskByIdAndUserId(id: string, userId: string): Promise<ApiResponse<Task>> {
-      try {
-        if (!id) {
-          return {
-            success: false,
-            error: 'Task ID is required'
-          };
-        }
-
-        if (!userId) {
-          return {
-            success: false,
-            error: 'User ID is required'
-          };
-        }
-
-        const taskQuery = query(collection(db, COLLECTION_NAME), where('createdBy', '==', userId));
-        const querySnapshot = await getDocs(taskQuery);
-        const taskDoc = querySnapshot.docs.find(doc => doc.id === id);
-        
-        if (!taskDoc) {
-          return {
-            success: false,
-            error: 'Task not found'
-          };
-        }
-
-        const data = taskDoc.data();
-        const task: Task = {
-          id: taskDoc.id,
-          orderId: data.orderId,
-          title: data.title,
-          description: data.description || '',
-          completed: data.completed || false,
-          status: data.status || 'Not Started',
-          createdBy: data.createdBy,
-          assignedTo: data.assignedTo || [],
-          createdAt: this.convertToDate(data.createdAt) || new Date(),
-          updatedAt: this.convertToDate(data.updatedAt) || new Date(),
-          dueDate: this.convertToDate(data.dueDate),
-          startedDate: this.convertToDate(data.startedDate),
-          dateCompleted: this.convertToDate(data.dateCompleted),
-          priority: data.priority || 'medium'
-        };
-
-        return {
-          success: true,
-          data: task
-        };
-      } catch (error) {
-        console.error('Error fetching task:', error);
+  /**
+ * Get a single task by ID
+ */
+  static async getTaskByIdAndUserId(id: string, userId: string): Promise<ApiResponse<Task>> {
+    try {
+      if (!id) {
         return {
           success: false,
-          error: error instanceof Error ? error.message : 'Failed to fetch task'
+          error: 'Task ID is required'
         };
       }
+
+      if (!userId) {
+        return {
+          success: false,
+          error: 'User ID is required'
+        };
+      }
+
+      const taskQuery = query(collection(db, COLLECTION_NAME), where('createdBy', '==', userId));
+      const querySnapshot = await getDocs(taskQuery);
+      const taskDoc = querySnapshot.docs.find(doc => doc.id === id);
+      
+      if (!taskDoc) {
+        return {
+          success: false,
+          error: 'Task not found'
+        };
+      }
+
+      const data = taskDoc.data();
+      const task: Task = {
+        id: taskDoc.id,
+        orderId: data.orderId,
+        title: data.title,
+        description: data.description || '',
+        completed: data.completed || false,
+        status: data.status || 'Not Started',
+        createdBy: data.createdBy,
+        assignedTo: data.assignedTo || [],
+        createdAt: this.convertToDate(data.createdAt) || new Date(),
+        updatedAt: this.convertToDate(data.updatedAt) || new Date(),
+        dueDate: this.convertToDate(data.dueDate),
+        startedDate: this.convertToDate(data.startedDate),
+        dateCompleted: this.convertToDate(data.dateCompleted),
+        priority: data.priority || 'medium'
+      };
+
+      return {
+        success: true,
+        data: task
+      };
+    } catch (error) {
+      console.error('Error fetching task:', error);
+      return {
+        success: false,
+        error: error instanceof Error ? error.message : 'Failed to fetch task'
+      };
     }
+  }
+
+  /**
+ * Get a single task by ID
+ */
+  static async getTaskByOrderIdAndUserId(orderId: number, userId: string): Promise<ApiResponse<Task>> {
+    try {
+      if (!orderId) {
+        return {
+          success: false,
+          error: 'Task order ID is required'
+        };
+      }
+
+      if (!userId) {
+        return {
+          success: false,
+          error: 'User ID is required'
+        };
+      }
+
+      const taskQuery = query(collection(db, COLLECTION_NAME), where('createdBy', '==', userId));
+      const querySnapshot = await getDocs(taskQuery);
+      const taskDoc = querySnapshot.docs.find(doc => doc.data().orderId === orderId);
+      
+      if (!taskDoc) {
+        return {
+          success: false,
+          error: 'Task not found'
+        };
+      }
+
+      const data = taskDoc.data();
+      const task: Task = {
+        id: taskDoc.id,
+        orderId: data.orderId,
+        title: data.title,
+        description: data.description || '',
+        completed: data.completed || false,
+        status: data.status || 'Not Started',
+        createdBy: data.createdBy,
+        assignedTo: data.assignedTo || [],
+        createdAt: this.convertToDate(data.createdAt) || new Date(),
+        updatedAt: this.convertToDate(data.updatedAt) || new Date(),
+        dueDate: this.convertToDate(data.dueDate),
+        startedDate: this.convertToDate(data.startedDate),
+        dateCompleted: this.convertToDate(data.dateCompleted),
+        priority: data.priority || 'medium'
+      };
+
+      return {
+        success: true,
+        data: task
+      };
+    } catch (error) {
+      console.error('Error fetching task:', error);
+      return {
+        success: false,
+        error: error instanceof Error ? error.message : 'Failed to fetch task'
+      };
+    }
+  }
 
   /**
    * Create a new task
@@ -444,18 +505,34 @@ export class TaskService {
 
       const task1OrderId = task1Result.data.orderId;
       const task2OrderId = task2Result.data.orderId;
-
-      // Swap the order IDs
-      await Promise.all([
-        updateDoc(doc(db, COLLECTION_NAME, taskId1), { 
-          orderId: task2OrderId, 
-          updatedAt: serverTimestamp() 
-        }),
-        updateDoc(doc(db, COLLECTION_NAME, taskId2), { 
-          orderId: task1OrderId, 
-          updatedAt: serverTimestamp() 
-        })
-      ]);
+      let tasks = []
+      if(task1OrderId < task2OrderId){
+        console.log('task1OrderId < task2OrderId');
+        for(let taskOrderid = task2OrderId ; taskOrderid > task1OrderId ; taskOrderid--){
+          const task = await this.getTaskByOrderIdAndUserId(taskOrderid, userId);
+          if(task.success && task.data){
+            tasks.push(task.data);
+          }
+        }
+        console.log('tasks', tasks);
+        for(let i = 0; i < tasks.length; i++){
+          await updateDoc(doc(db, COLLECTION_NAME, tasks[i].id), { orderId: task2OrderId - 1 - i, updatedAt: serverTimestamp() });
+        }
+        await updateDoc(doc(db, COLLECTION_NAME, taskId1), { orderId: task2OrderId, updatedAt: serverTimestamp() });
+      } else {
+        console.log('task1OrderId > task2OrderId');
+        for(let taskOrderid = task2OrderId ; taskOrderid < task1OrderId ; taskOrderid++){
+          const task = await this.getTaskByOrderIdAndUserId(taskOrderid, userId);
+          if(task.success && task.data){
+            tasks.push(task.data);
+          }
+        }
+        console.log('tasks', tasks);
+        for(let i = 0; i < tasks.length; i++){
+          await updateDoc(doc(db, COLLECTION_NAME, tasks[i].id), { orderId: task2OrderId + i + 1, updatedAt: serverTimestamp() });
+        }
+        await updateDoc(doc(db, COLLECTION_NAME, taskId1), { orderId: task2OrderId, updatedAt: serverTimestamp() });
+      }
 
       return {
         success: true,
