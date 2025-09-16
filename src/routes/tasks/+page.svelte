@@ -391,13 +391,14 @@
     }
   }
 
-  function handleDrop(e: DragEvent, targetTaskId: string) {
+  async function handleDrop(e: DragEvent, targetTaskId: string) {
     e.preventDefault();
     if (draggedTaskId && draggedTaskId !== targetTaskId) {
       const draggedIndex = filteredTasks.findIndex(task => task.id === draggedTaskId);
       const targetIndex = filteredTasks.findIndex(task => task.id === targetTaskId);
       
       if (draggedIndex !== -1 && targetIndex !== -1) {
+        // Optimistically update the UI first
         const [draggedTask] = filteredTasks.splice(draggedIndex, 1);
         filteredTasks.splice(targetIndex, 0, draggedTask);
         filteredTasks = [...filteredTasks]; // Trigger reactivity
@@ -409,6 +410,27 @@
           const [originalDraggedTask] = tasks.splice(originalDraggedIndex, 1);
           tasks.splice(originalTargetIndex, 0, originalDraggedTask);
           tasks = [...tasks];
+        }
+
+        // Now persist the order change to the database by swapping orderIds
+        try {
+          const result = await TaskService.swapTaskOrder(draggedTaskId, targetTaskId);
+          if (!result.success) {
+            console.error('Failed to swap task order:', result.error);
+            // Optionally revert the UI changes if the database update failed
+            // For now, we'll just log the error and keep the optimistic update
+            error = result.error || 'Failed to update task order';
+          } else {
+            // Optionally show success message
+            message = 'Task order updated successfully!';
+            // Clear the message after a short delay
+            setTimeout(() => {
+              message = '';
+            }, 2000);
+          }
+        } catch (err) {
+          console.error('Error swapping task order:', err);
+          error = 'Error updating task order';
         }
       }
     }

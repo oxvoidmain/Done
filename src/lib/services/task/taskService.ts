@@ -294,6 +294,115 @@ export class TaskService {
   }
 
   /**
+   * Update task order IDs for drag and drop reordering
+   */
+  static async updateTaskOrder(taskId: string, newOrderId: number): Promise<ApiResponse<Task>> {
+    try {
+      if (!taskId) {
+        return {
+          success: false,
+          error: 'Task ID is required'
+        };
+      }
+
+      // First, get the existing task to ensure it exists
+      const existingTask = await this.getTask(taskId);
+      if (!existingTask.success || !existingTask.data) {
+        return {
+          success: false,
+          error: 'Task not found'
+        };
+      }
+
+      const updateData = {
+        orderId: newOrderId,
+        updatedAt: serverTimestamp()
+      };
+
+      await updateDoc(doc(db, COLLECTION_NAME, taskId), updateData);
+
+      // Return the updated task
+      const updatedTask: Task = {
+        ...existingTask.data,
+        orderId: newOrderId,
+        updatedAt: new Date()
+      };
+
+      return {
+        success: true,
+        data: updatedTask,
+        message: 'Task order updated successfully'
+      };
+    } catch (error) {
+      console.error('Error updating task order:', error);
+      return {
+        success: false,
+        error: error instanceof Error ? error.message : 'Failed to update task order'
+      };
+    }
+  }
+
+  /**
+   * Swap order IDs between two tasks
+   */
+  static async swapTaskOrder(taskId1: string, taskId2: string): Promise<ApiResponse<void>> {
+    try {
+      if (!taskId1 || !taskId2) {
+        return {
+          success: false,
+          error: 'Both task IDs are required'
+        };
+      }
+
+      // Get both tasks
+      const [task1Result, task2Result] = await Promise.all([
+        this.getTask(taskId1),
+        this.getTask(taskId2)
+      ]);
+
+      if (!task1Result.success || !task1Result.data) {
+        return {
+          success: false,
+          error: 'First task not found'
+        };
+      }
+
+      if (!task2Result.success || !task2Result.data) {
+        return {
+          success: false,
+          error: 'Second task not found'
+        };
+      }
+
+      const task1OrderId = task1Result.data.orderId;
+      const task2OrderId = task2Result.data.orderId;
+
+      // Swap the order IDs
+      await Promise.all([
+        updateDoc(doc(db, COLLECTION_NAME, taskId1), { 
+          orderId: task2OrderId, 
+          updatedAt: serverTimestamp() 
+        }),
+        updateDoc(doc(db, COLLECTION_NAME, taskId2), { 
+          orderId: task1OrderId, 
+          updatedAt: serverTimestamp() 
+        })
+      ]);
+
+      return {
+        success: true,
+        message: 'Task order swapped successfully'
+      };
+    } catch (error) {
+      console.error('Error swapping task order:', error);
+      return {
+        success: false,
+        error: error instanceof Error ? error.message : 'Failed to swap task order'
+      };
+    }
+  }
+
+  /**
    * Delete a task
    */
   static async deleteTask(id: string): Promise<ApiResponse<void>> {
