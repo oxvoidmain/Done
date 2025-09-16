@@ -283,6 +283,17 @@
             }
           })()}
         </div>
+        {#if isCompleted && task.dateCompleted}
+          <div class="px-3 py-1 bg-green-200 text-green-700 rounded-full text-xs font-medium border border-green-200">
+            Completed {(() => {
+              try {
+                return task.dateCompleted.toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' });
+              } catch {
+                return 'Unknown';
+              }
+            })()}
+          </div>
+        {/if}
       </div>
 
       <!-- Bottom row: Status, Attachments, Assigned to, Created by -->
