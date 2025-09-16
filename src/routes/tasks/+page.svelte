@@ -27,7 +27,7 @@
   let taskForm = {
     title: '',
     description: '',
-    priority: 'medium' as 'low' | 'medium' | 'high',
+    priority: 'medium' as 'low' | 'medium' | 'high', // Default: Medium
     dueDate: '',
     startedDate: ''
   };
@@ -220,14 +220,14 @@
     try {
       const newTask = {
         title: taskForm.title,
-        status: 'not-started' as 'not-started' | 'in-progress' | 'completed' | 'overdue' | 'cancelled' | 'paused',
+        status: 'not-started' as 'not-started' | 'in-progress' | 'completed' | 'overdue' | 'cancelled' | 'paused', // Default: Not Started
         description: taskForm.description,
         completed: false,
         createdBy: 'user-2', // Replace with actual user ID from Firebase Auth
         assignedTo: ['user-2'], // Replace with actual user ID from Firebase Auth
-        dueDate: taskForm.dueDate ? new Date(taskForm.dueDate) : undefined,
-        startedDate: taskForm.startedDate ? new Date(taskForm.startedDate) : undefined,
-        priority: taskForm.priority
+        dueDate: taskForm.dueDate ? new Date(taskForm.dueDate) : new Date(), // Default: Current date
+        startedDate: taskForm.startedDate ? new Date(taskForm.startedDate) : new Date(), // Default: Current date
+        priority: taskForm.priority // Default: Medium (already set in form)
       };
 
       const result = await TaskService.createTask(newTask);
@@ -347,12 +347,13 @@
   }
 
   function resetForm() {
+    const today = new Date().toISOString().split('T')[0];
     taskForm = {
       title: '',
       description: '',
-      priority: 'medium',
-      dueDate: '',
-      startedDate: ''
+      priority: 'medium', // Default: Medium
+      dueDate: today, // Default: Current date
+      startedDate: today // Default: Current date
     };
     editingTaskId = null;
     message = '';

@@ -15,12 +15,13 @@
   let error = '';
 
   // Form data for creating/editing tasks
+  const today = new Date().toISOString().split('T')[0];
   let taskForm = {
     title: '',
     description: '',
-    priority: 'medium' as 'low' | 'medium' | 'high',
-    dueDate: '',
-    startedDate: ''
+    priority: 'medium' as 'low' | 'medium' | 'high', // Default: Medium
+    dueDate: today, // Default: Current date
+    startedDate: today // Default: Current date
   };
 
   let editingTaskId: string | null = null;
@@ -85,9 +86,10 @@
         completed: false,
         createdBy: userId,
         assignedTo: [userId],
-        dueDate: taskForm.dueDate ? new Date(taskForm.dueDate) : undefined,
-        startedDate: taskForm.startedDate ? new Date(taskForm.startedDate) : undefined,
-        priority: taskForm.priority
+        dueDate: taskForm.dueDate ? new Date(taskForm.dueDate) : new Date(), // Default: Current date
+        startedDate: taskForm.startedDate ? new Date(taskForm.startedDate) : new Date(), // Default: Current date
+        priority: taskForm.priority, // Default: Medium (already set in form)
+        status: 'not-started' as 'not-started' | 'in-progress' | 'completed' | 'overdue' | 'cancelled' | 'paused' // Default: Not Started
       };
 
       const result = await TaskService.createTask(newTask);
@@ -201,12 +203,13 @@
   }
 
   function resetForm() {
+    const today = new Date().toISOString().split('T')[0];
     taskForm = {
       title: '',
       description: '',
-      priority: 'medium',
-      dueDate: '',
-      startedDate: ''
+      priority: 'medium', // Default: Medium
+      dueDate: today, // Default: Current date
+      startedDate: today // Default: Current date
     };
     editingTaskId = null;
     message = '';

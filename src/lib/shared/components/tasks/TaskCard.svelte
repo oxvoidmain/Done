@@ -147,7 +147,7 @@
   }
 </script>
 
-<div class="border border-gray-200 rounded-lg px-4 py-2 hover:shadow-md transition-shadow shadow-sm {isDragOver ? 'border-blue-400 bg-blue-50' : isCompleted ? 'bg-green-100 border-green-200' : 'bg-gray-100'} relative cursor-pointer h-44 flex flex-col" 
+<div class="border border-gray-200 rounded-lg px-4 py-2 hover:shadow-md transition-shadow shadow-sm {isDragOver ? 'border-blue-400 bg-blue-50' : isCompleted ? 'bg-green-100 border-green-200' : 'bg-gray-100'} relative cursor-pointer h-40 flex flex-col" 
      draggable="true"
      role="button"
      tabindex="0"
@@ -200,7 +200,7 @@
     
 
     <!-- Main content area -->
-    <div class="flex-1 min-w-0 flex flex-col h-full pt-6">
+    <div class="flex-1 min-w-0 flex flex-col h-full pt-4">
       <!-- Title and description -->
       <div class="mb-3 flex-1 min-h-0">
         <div class="flex items-start space-x-2">
@@ -244,7 +244,7 @@
     </div>
 
     <!-- Right side: All metadata labels -->
-    <div class="flex flex-col space-y-2 w-2/3 flex-shrink-0">
+    <div class="flex flex-col space-y-2 h-full pt-4 w-2/3 flex-shrink-0">
       <!-- Top row: Priority, Linked to, Progress -->
       <div class="flex items-center space-x-2">
         <span class="px-3 py-1 rounded-full text-xs font-medium text-white {

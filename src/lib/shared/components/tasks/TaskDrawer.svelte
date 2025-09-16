@@ -86,15 +86,16 @@
         completed: editingTask.completed || false
       };
     } else {
-      // Reset form for new task
+      // Reset form for new task with defaults
+      const today = new Date().toISOString().split('T')[0];
       formData = {
         title: '',
-        status: '',
+        status: 'not-started', // Default: Not Started
         description: '',
-        priority: '',
+        priority: 'medium', // Default: Medium
         assignTo: '',
-        startDate: '',
-        dueDate: '',
+        startDate: today, // Default: Current date
+        dueDate: today, // Default: Current date
         dateCompleted: '',
         completed: false
       };
