@@ -414,7 +414,11 @@
 
         // Now persist the order change to the database by swapping orderIds
         try {
-          const result = await TaskService.swapTaskOrder(draggedTaskId, targetTaskId);
+          if (!userId) {
+            console.error('User ID is required for swapping task order');
+            return;
+          }
+          const result = await TaskService.swapTaskOrder(draggedTaskId, targetTaskId, userId);
           if (!result.success) {
             console.error('Failed to swap task order:', result.error);
             // Optionally revert the UI changes if the database update failed

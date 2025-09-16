@@ -193,6 +193,67 @@ export class TaskService {
     }
   }
 
+    /**
+   * Get a single task by ID
+   */
+    static async getTaskByIdAndUserId(id: string, userId: string): Promise<ApiResponse<Task>> {
+      try {
+        if (!id) {
+          return {
+            success: false,
+            error: 'Task ID is required'
+          };
+        }
+
+        if (!userId) {
+          return {
+            success: false,
+            error: 'User ID is required'
+          };
+        }
+
+        const taskQuery = query(collection(db, COLLECTION_NAME), where('createdBy', '==', userId));
+        const querySnapshot = await getDocs(taskQuery);
+        const taskDoc = querySnapshot.docs.find(doc => doc.id === id);
+        
+        if (!taskDoc) {
+          return {
+            success: false,
+            error: 'Task not found'
+          };
+        }
+
+        const data = taskDoc.data();
+        const task: Task = {
+          id: taskDoc.id,
+          orderId: data.orderId,
+          title: data.title,
+          description: data.description || '',
+          completed: data.completed || false,
+          status: data.status || 'Not Started',
+          createdBy: data.createdBy,
+          assignedTo: data.assignedTo || [],
+          createdAt: this.convertToDate(data.createdAt) || new Date(),
+          updatedAt: this.convertToDate(data.updatedAt) || new Date(),
+          dueDate: this.convertToDate(data.dueDate),
+          startedDate: this.convertToDate(data.startedDate),
+          dateCompleted: this.convertToDate(data.dateCompleted),
+          priority: data.priority || 'medium'
+        };
+
+        return {
+          success: true,
+          data: task
+        };
+      } catch (error) {
+        console.error('Error fetching task:', error);
+        return {
+          success: false,
+          error: error instanceof Error ? error.message : 'Failed to fetch task'
+        };
+      }
+    }
+
   /**
    * Create a new task
    */
@@ -345,7 +406,7 @@ export class TaskService {
   /**
    * Swap order IDs between two tasks
    */
-  static async swapTaskOrder(taskId1: string, taskId2: string): Promise<ApiResponse<void>> {
+  static async swapTaskOrder(taskId1: string, taskId2: string, userId: string): Promise<ApiResponse<void>> {
     try {
       if (!taskId1 || !taskId2) {
         return {
@@ -354,10 +415,17 @@ export class TaskService {
         };
       }
 
+      if (!userId) {
+        return {
+          success: false,
+          error: 'User ID is required'
+        };
+      }
+
       // Get both tasks
       const [task1Result, task2Result] = await Promise.all([
-        this.getTask(taskId1),
-        this.getTask(taskId2)
+        this.getTaskByIdAndUserId(taskId1, userId),
+        this.getTaskByIdAndUserId(taskId2, userId)
       ]);
 
       if (!task1Result.success || !task1Result.data) {
