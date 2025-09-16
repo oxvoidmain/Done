@@ -163,7 +163,7 @@
         }
       } else {
         // Create new task
-        const taskData: Omit<Task, 'id' | 'createdAt' | 'updatedAt'> = {
+        const taskData: Omit<Task, 'id' | 'createdAt' | 'updatedAt' | 'orderId'> = {
           title: formData.title.trim(),
           description: formData.description.trim() || '',
           completed: false,

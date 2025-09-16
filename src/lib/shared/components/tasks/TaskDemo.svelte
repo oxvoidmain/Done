@@ -278,7 +278,7 @@
           placeholder="Enter task description"
         ></textarea>
       </div>
-      
+
       <div class="grid grid-cols-2 gap-4">
         <div>
           <label for="priority" class="block text-sm font-medium text-gray-700 mb-1">

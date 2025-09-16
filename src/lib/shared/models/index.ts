@@ -28,6 +28,7 @@ export interface UserRegistration {
 
 export interface Task {
   id: string;
+  orderId: number; // Order identifier for task ordering/tracking, default: 0
   title: string;
   description?: string;
   completed: boolean;

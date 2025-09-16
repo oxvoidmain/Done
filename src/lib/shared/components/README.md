@@ -316,6 +316,7 @@ Footer component with links and copyright information.
 ```typescript
 interface Task {
   id: string;
+  orderId: number; // Auto-generated order ID (1 + count of user's tasks)
   title: string;
   description?: string;
   completed: boolean;

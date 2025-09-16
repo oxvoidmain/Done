@@ -51,7 +51,7 @@ export class TaskService {
     try {
       const tasksQuery = query(
         collection(db, COLLECTION_NAME),
-        orderBy('createdAt', 'desc')
+        orderBy('orderId', 'desc')
       );
       const querySnapshot = await getDocs(tasksQuery);
       const tasks: Task[] = [];
@@ -59,6 +59,7 @@ export class TaskService {
         const data = doc.data();
         tasks.push({
           id: doc.id,
+          orderId: data.orderId ?? 0,
           title: data.title,
           description: data.description || '',
           completed: data.completed || false,
@@ -101,7 +102,7 @@ export class TaskService {
       const tasksQuery = query(
         collection(db, COLLECTION_NAME),
         where('assignedTo', 'array-contains', userId),
-        orderBy('createdAt', 'desc')
+        orderBy('orderId', 'desc')
       );
 
       const querySnapshot = await getDocs(tasksQuery);
@@ -111,6 +112,7 @@ export class TaskService {
         const data = doc.data();
         tasks.push({
           id: doc.id,
+          orderId: data.orderId ?? 0,
           title: data.title,
           description: data.description || '',
           completed: data.completed || false,
@@ -163,6 +165,7 @@ export class TaskService {
       const data = taskDoc.data();
       const task: Task = {
         id: taskDoc.id,
+        orderId: data.orderId,
         title: data.title,
         description: data.description || '',
         completed: data.completed || false,
@@ -173,6 +176,7 @@ export class TaskService {
         updatedAt: this.convertToDate(data.updatedAt) || new Date(),
         dueDate: this.convertToDate(data.dueDate),
         startedDate: this.convertToDate(data.startedDate),
+        dateCompleted: this.convertToDate(data.dateCompleted),
         priority: data.priority || 'medium'
       };
 
@@ -192,7 +196,7 @@ export class TaskService {
   /**
    * Create a new task
    */
-  static async createTask(task: Omit<Task, 'id' | 'createdAt' | 'updatedAt'>): Promise<ApiResponse<Task>> {
+  static async createTask(task: Omit<Task, 'id' | 'createdAt' | 'updatedAt' | 'orderId'>): Promise<ApiResponse<Task>> {
     try {
       if (!task.title || !task.createdBy) {
         return {
@@ -201,8 +205,17 @@ export class TaskService {
         };
       }
 
+      // Get count of tasks created by this user to auto-generate orderId
+      const userTasksQuery = query(
+        collection(db, COLLECTION_NAME),
+        where('createdBy', '==', task.createdBy)
+      );
+      const userTasksSnapshot = await getDocs(userTasksQuery);
+      const orderId = userTasksSnapshot.size + 1;
+
       const taskData = {
         ...task,
+        orderId,
         createdAt: serverTimestamp(),
         updatedAt: serverTimestamp()
       };
@@ -212,6 +225,7 @@ export class TaskService {
       const newTask: Task = {
         id: docRef.id,
         ...task,
+        orderId,
         createdAt: new Date(),
         updatedAt: new Date(),
       };
@@ -341,6 +355,7 @@ export class TaskService {
         const data = doc.data();
         tasks.push({
           id: doc.id,
+          orderId: data.orderId ?? 0,
           title: data.title,
           description: data.description || '',
           completed: data.completed || false,
@@ -395,6 +410,7 @@ export class TaskService {
         const data = doc.data();
         tasks.push({
           id: doc.id,
+          orderId: data.orderId ?? 0,
           title: data.title,
           description: data.description || '',
           completed: data.completed || false,
@@ -499,6 +515,7 @@ export class TaskService {
         const data = doc.data();
         tasks.push({
           id: doc.id,
+          orderId: data.orderId ?? 0,
           title: data.title,
           description: data.description || '',
           completed: data.completed || false,
@@ -553,6 +570,7 @@ export class TaskService {
         const data = doc.data();
         tasks.push({
           id: doc.id,
+          orderId: data.orderId ?? 0,
           title: data.title,
           description: data.description || '',
           completed: data.completed || false,

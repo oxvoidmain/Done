@@ -52,6 +52,7 @@ The service works with the existing `Task` interface:
 ```typescript
 interface Task {
   id: string;
+  orderId: number; // Auto-generated order ID (1 + count of user's tasks)
   title: string;
   description?: string;
   completed: boolean;

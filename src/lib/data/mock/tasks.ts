@@ -3,6 +3,7 @@ import type { UITask } from '$lib/shared/models';
 export const mockTasks: UITask[] = [
   {
     id: '1',
+    orderId: 1001,
     title: 'Design new landing page',
     description: 'Create a modern and responsive landing page for the new product launch. @john please review the mockups.',
     completed: false,
@@ -25,6 +26,7 @@ export const mockTasks: UITask[] = [
   },
   {
     id: '2',
+    orderId: 1002,
     title: 'Update API documentation',
     description: 'Review and update the REST API documentation to include new endpoints and examples.',
     completed: false,
@@ -46,6 +48,7 @@ export const mockTasks: UITask[] = [
   },
   {
     id: '3',
+    orderId: 1003,
     title: 'Fix authentication bug',
     description: 'Investigate and fix the authentication issue reported by users in production.',
     completed: true,
@@ -67,6 +70,7 @@ export const mockTasks: UITask[] = [
   },
   {
     id: '4',
+    orderId: 1004,
     title: 'Implement user dashboard',
     description: 'Create a comprehensive user dashboard with analytics and reporting features.',
     completed: false,
@@ -88,6 +92,7 @@ export const mockTasks: UITask[] = [
   },
   {
     id: '5',
+    orderId: 1005,
     title: 'Conduct security audit',
     description: 'Perform comprehensive security review of the application and infrastructure.',
     completed: false,
@@ -111,6 +116,7 @@ export const mockTasks: UITask[] = [
 
 export const mockTaskForComponents: UITask = {
   id: '1',
+  orderId: 2001,
   title: 'Complete Employee Policy',
   description: 'Write up documents and get @Fred to verify and check documents for errors. Be sure to include more notes once complete for next task and as reference for future tasks.',
   completed: false,
