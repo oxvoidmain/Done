@@ -53,12 +53,12 @@
       ) : enhancedTasks;
     } else if (activeFilter === 'overdue') {
       filteredTasks = enhancedTasks.filter(task => 
-        task.dueDate && task.dueDate < new Date() && task.completed === false &&
+        task.dueDate && new Date() > new Date(task.dueDate.getTime() + 24 * 60 * 60 * 1000) && task.completed === false &&
         (userId ? (task.assignedTo?.includes(userId) || task.createdBy === userId) : true)
       );
     } else if (activeFilter === 'high-priority') {
       filteredTasks = enhancedTasks.filter(task => 
-        task.priority === 'high' && 
+        task.priority === 'high' && task.completed === false &&
         (userId ? (task.assignedTo?.includes(userId) || task.createdBy === userId) : true)
       );
     } else if (activeFilter === 'active') {
