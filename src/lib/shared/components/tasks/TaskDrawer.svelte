@@ -1,3 +1,5 @@
+<svelte:options runes={true} />
+
 <script lang="ts">
   import { createEventDispatcher } from 'svelte';
   import Button from '../buttons/Button.svelte';
@@ -7,15 +9,23 @@
   import type { User } from '$lib/shared/models';
   import { validateFormData } from '$lib/services/validate/task.validate';
   import { currentUserId } from '$lib/stores/userStore';
-  export let isOpen = false;
-  export let onClose: () => void;
-  export let editingTask: Task | null = null;
-  export let isEditMode = false;
+  
+  let {
+    isOpen = false,
+    onClose,
+    editingTask = null,
+    isEditMode = false
+  }: {
+    isOpen?: boolean;
+    onClose: () => void;
+    editingTask?: Task | null;
+    isEditMode?: boolean;
+  } = $props();
   
   const dispatch = createEventDispatcher();
   let assignSelect: HTMLSelectElement; // reference to the select
 
-  let formData = {
+  let formData = $state({
     title: '',
     status: '',
     description: '',
@@ -25,29 +35,36 @@
     dueDate: '',
     dateCompleted: '',
     completed: false
-  };
+  });
   
-  let isLoading = false;
-  let errorMessage = '';
-  let users: User[] = [];
-  let isLoadingUsers = false;
+  let isLoading = $state(false);
+  let errorMessage = $state('');
+  let users = $state<User[]>([]);
+  let isLoadingUsers = $state(false);
   
   // Focus state tracking for date inputs
-  let startDateFocused = false;
-  let dueDateFocused = false;
-  let dateCompletedFocused = false;
+  let startDateFocused = $state(false);
+  let dueDateFocused = $state(false);
+  let dateCompletedFocused = $state(false);
   
   import { TASK_PRIORITY_OPTIONS, TASK_STATUS_OPTIONS } from '$lib/shared/constants/task';
     import { taskIcons } from '../icons';
   
   const priorityOptions = TASK_PRIORITY_OPTIONS;
   // Filter out 'completed' status when creating new tasks
-  $: statusOptions = isEditMode 
+  const statusOptions = $derived(isEditMode 
     ? TASK_STATUS_OPTIONS 
-    : TASK_STATUS_OPTIONS.filter(option => option.value !== 'completed');
+    : TASK_STATUS_OPTIONS.filter(option => option.value !== 'completed'));
   
   // For now, using a mock user ID. In a real app, this would come from authentication
-  const createdUserId = currentUserId;
+  let createdUserId = $state<string | null>(null);
+  
+  $effect(() => {
+    const unsubscribe = currentUserId.subscribe((id) => {
+      createdUserId = id;
+    });
+    return unsubscribe;
+  });
   
   // Fetch users when component mounts
   async function fetchUsers() {
@@ -68,54 +85,58 @@
   }
   
   // Fetch users when drawer opens
-  $: if (isOpen) {
-    fetchUsers();
-    if (isEditMode && editingTask) {
-      // Populate form with editing task data
-      // If task is completed, set status to 'completed'
-      const initialStatus = editingTask.completed ? 'completed' : (editingTask.status || '');
-      formData = {
-        title: editingTask.title,
-        status: initialStatus,
-        description: editingTask.description || '',
-        priority: editingTask.priority || '',
-        assignTo: editingTask.assignedTo && editingTask.assignedTo.length > 0 ? editingTask.assignedTo[0] : '', // Take first assigned user
-        startDate: editingTask.startedDate ? editingTask.startedDate.toISOString().split('T')[0] : '',
-        dueDate: editingTask.dueDate ? editingTask.dueDate.toISOString().split('T')[0] : '',
-        dateCompleted: editingTask.dateCompleted ? editingTask.dateCompleted.toISOString().split('T')[0] : '',
-        completed: editingTask.completed || false
-      };
-    } else {
-      // Reset form for new task with defaults
-      const today = new Date().toISOString().split('T')[0];
-      formData = {
-        title: '',
-        status: 'not-started', // Default: Not Started
-        description: '',
-        priority: 'medium', // Default: Medium
-        assignTo: '',
-        startDate: today, // Default: Current date
-        dueDate: today, // Default: Current date
-        dateCompleted: '',
-        completed: false
-      };
+  $effect(() => {
+    if (isOpen) {
+      fetchUsers();
+      if (isEditMode && editingTask) {
+        // Populate form with editing task data
+        // If task is completed, set status to 'completed'
+        const initialStatus = editingTask.completed ? 'completed' : (editingTask.status || '');
+        formData = {
+          title: editingTask.title,
+          status: initialStatus,
+          description: editingTask.description || '',
+          priority: editingTask.priority || '',
+          assignTo: editingTask.assignedTo && editingTask.assignedTo.length > 0 ? editingTask.assignedTo[0] : '', // Take first assigned user
+          startDate: editingTask.startedDate ? editingTask.startedDate.toISOString().split('T')[0] : '',
+          dueDate: editingTask.dueDate ? editingTask.dueDate.toISOString().split('T')[0] : '',
+          dateCompleted: editingTask.dateCompleted ? editingTask.dateCompleted.toISOString().split('T')[0] : '',
+          completed: editingTask.completed || false
+        };
+      } else {
+        // Reset form for new task with defaults
+        const today = new Date().toISOString().split('T')[0];
+        formData = {
+          title: '',
+          status: 'not-started', // Default: Not Started
+          description: '',
+          priority: 'medium', // Default: Medium
+          assignTo: '',
+          startDate: today, // Default: Current date
+          dueDate: today, // Default: Current date
+          dateCompleted: '',
+          completed: false
+        };
+      }
     }
-  }
+  });
 
   // Reactive statement to sync completed field with status field
-  $: if (formData.status === 'completed') {
-    formData.completed = true;
-    // Auto-set dateCompleted to today if not already set
-    if (!formData.dateCompleted) {
-      const today = new Date();
-      formData.dateCompleted = today.toISOString().split('T')[0];
+  $effect(() => {
+    if (formData.status === 'completed') {
+      formData.completed = true;
+      // Auto-set dateCompleted to today if not already set
+      if (!formData.dateCompleted) {
+        const today = new Date();
+        formData.dateCompleted = today.toISOString().split('T')[0];
+      }
+    } else if (formData.status && formData.status !== 'completed') {
+      formData.completed = false;
     }
-  } else if (formData.status && formData.status !== 'completed') {
-    formData.completed = false;
-  }
+  });
 
   // Check if due date is before start date
-  $: isDateInvalid = !!(formData.startDate && formData.dueDate && new Date(formData.dueDate) < new Date(formData.startDate));
+  const isDateInvalid = $derived(!!(formData.startDate && formData.dueDate && new Date(formData.dueDate) < new Date(formData.startDate)));
   
   async function handleSubmit() {
     const validationError = validateFormData(formData, users);
@@ -167,7 +188,7 @@
           title: formData.title.trim(),
           description: formData.description.trim() || '',
           completed: false,
-          createdBy: $createdUserId || 'unknown',
+            createdBy: createdUserId || 'unknown',
           assignedTo: formData.assignTo ? [formData.assignTo] : ["y1X5GQjh6v43bGHj2bKV"], // Convert single value to array for API
           dueDate: formData.dueDate ? new Date(formData.dueDate) : new Date(),
           startedDate: formData.startDate ? new Date(formData.startDate) : new Date(),
@@ -219,14 +240,14 @@
 
 <!-- Backdrop -->
 {#if isOpen}
-  <div 
-    class="fixed inset-0 bg-black bg-opacity-50 z-40 transition-opacity duration-300"
-    on:click={handleClose}
-    on:keydown={(e) => e.key === 'Escape' && handleClose()}
-    tabindex="0"
-    role="button"
-    aria-label="Close drawer"
-  ></div>
+    <div 
+      class="fixed inset-0 bg-black bg-opacity-50 z-40 transition-opacity duration-300"
+      onclick={handleClose}
+      onkeydown={(e) => e.key === 'Escape' && handleClose()}
+      tabindex="0"
+      role="button"
+      aria-label="Close drawer"
+    ></div>
 {/if}
 
 <!-- Drawer -->
@@ -236,11 +257,11 @@
   <!-- Header -->
   <div class="flex items-center justify-between px-6 py-4 border-b border-gray-200">
     <h2 class="text-xl font-semibold text-gray-900">{isEditMode ? 'Edit Task' : 'Create Task'}</h2>
-    <button
-      on:click={handleClose}
-      class="p-2 hover:bg-gray-100 rounded-lg transition-colors duration-200"
-      aria-label="Close drawer"
-    >
+      <button
+        onclick={handleClose}
+        class="p-2 hover:bg-gray-100 rounded-lg transition-colors duration-200"
+        aria-label="Close drawer"
+      >
       <svg class="w-5 h-5 text-gray-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" />
       </svg>
@@ -249,7 +270,7 @@
   
   <!-- Form -->
   <div class="flex-1 px-6 py-4 overflow-y-auto">
-    <form on:submit|preventDefault={handleSubmit} class="h-full flex flex-col">
+    <form onsubmit={handleSubmit} class="h-full flex flex-col">
       <!-- Error Message -->
       <!-- {#if errorMessage}
         <div class="mb-4 p-3 bg-red-100 border border-red-400 text-red-700 rounded-lg">
@@ -291,8 +312,8 @@
               id="startDate"
               type="date"
               bind:value={formData.startDate}
-              on:focus={() => startDateFocused = true}
-              on:blur={() => startDateFocused = false}
+                onfocus={() => startDateFocused = true}
+                onblur={() => startDateFocused = false}
               class="w-full px-3 py-1 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500 transition-colors duration-200"
               style="color: {formData.startDate ? '#111827' : (startDateFocused ? '#6b7280' : 'transparent')}"
             />
@@ -319,8 +340,8 @@
               id="dueDate"
               type="date"
               bind:value={formData.dueDate}
-              on:focus={() => dueDateFocused = true}
-              on:blur={() => dueDateFocused = false}
+                onfocus={() => dueDateFocused = true}
+                onblur={() => dueDateFocused = false}
               class="w-full px-3 py-1 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500 transition-colors duration-200"
               style="color: {formData.dueDate ? '#111827' : (dueDateFocused ? '#6b7280' : 'transparent')}"
             />
@@ -349,8 +370,8 @@
                 id="dateCompleted"
                 type="date"
                 bind:value={formData.dateCompleted}
-                on:focus={() => dateCompletedFocused = true}
-                on:blur={() => dateCompletedFocused = false}
+                  onfocus={() => dateCompletedFocused = true}
+                  onblur={() => dateCompletedFocused = false}
                 class="w-full px-3 py-1 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500 transition-colors duration-200"
                 style="color: {formData.dateCompleted ? '#111827' : (dateCompletedFocused ? '#6b7280' : 'transparent')}"
               />
@@ -414,7 +435,7 @@
             <select
               id="assignTo"
               bind:this={assignSelect}
-              on:change={(e) => handleAssign(assignSelect.value)}
+                onchange={(e) => handleAssign(assignSelect.value)}
               class="w-full px-3 py-1 border border-gray-300 rounded-lg focus:ring-2 
                      focus:ring-blue-500 focus:border-blue-500 transition-colors duration-200 
                      text-gray-400 appearance-none bg-white"

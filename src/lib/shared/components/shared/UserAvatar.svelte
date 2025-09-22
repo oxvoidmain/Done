@@ -1,11 +1,19 @@
+<svelte:options runes={true} />
+
 <script lang="ts">
-  export let user: {
-    name: string;
-    avatar?: string;
-    email?: string;
-  };
-  export let size: 'xs' | 'sm' | 'md' | 'lg' | 'xl' = 'md';
-  export let showTooltip: boolean = false;
+  let {
+    user,
+    size = 'md',
+    showTooltip = false
+  }: {
+    user: {
+      name: string;
+      avatar?: string;
+      email?: string;
+    };
+    size?: 'xs' | 'sm' | 'md' | 'lg' | 'xl';
+    showTooltip?: boolean;
+  } = $props();
 
   import { UI_AVATAR_SIZE_CONFIG } from '$lib/shared/constants/ui';
   

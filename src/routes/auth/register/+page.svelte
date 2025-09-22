@@ -1,20 +1,25 @@
+<svelte:options runes={true} />
+
 <script lang="ts">
   import { goto } from '$app/navigation';
   import { authStore } from '$lib/stores/authStore';
   
-  let email = '';
-  let password = '';
-  let confirmPassword = '';
-  let name = '';
-  let displayName = '';
-  let error = '';
-  let loading = false;
+  let email = $state('');
+  let password = $state('');
+  let confirmPassword = $state('');
+  let name = $state('');
+  let displayName = $state('');
+  let error = $state('');
+  let loading = $state(false);
   
-  $: authStore.subscribe(state => {
-    loading = state.loading;
-    if (state.error) {
-      error = state.error;
-    }
+  $effect(() => {
+    const unsubscribe = authStore.subscribe(state => {
+      loading = state.loading;
+      if (state.error) {
+        error = state.error;
+      }
+    });
+    return unsubscribe;
   });
   
   async function handleRegister() {
@@ -59,7 +64,7 @@
       </p>
     </div>
     
-    <form class="mt-8 space-y-6" on:submit|preventDefault={handleRegister}>
+    <form class="mt-8 space-y-6" onsubmit={handleRegister}>
       {#if error}
         <div class="bg-red-50 border border-red-200 text-red-600 px-4 py-3 rounded-md">
           {error}
@@ -152,7 +157,7 @@
         
         <button
           type="button"
-          on:click={handleBack}
+          onclick={handleBack}
           class="group relative w-full flex justify-center py-3 px-4 border border-gray-300 text-sm font-medium rounded-md text-gray-700 bg-white hover:bg-gray-50 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-500 transition-colors"
         >
           Back

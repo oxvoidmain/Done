@@ -1,15 +1,22 @@
+<svelte:options runes={true} />
+
 <script lang="ts">
   import { createEventDispatcher } from 'svelte';
   
   const dispatch = createEventDispatcher();
   
-  export let activeFilter: string = 'all';
-  export let filters: Array<{id: string, label: string, count?: number}> = [
-    { id: 'all', label: 'All' },
-    { id: 'overdue', label: 'Overdue' },
-    { id: 'high-priority', label: 'High Priority' },
-    { id: 'active', label: 'Active' },
-  ];
+  let {
+    activeFilter = 'all',
+    filters = [
+      { id: 'all', label: 'All' },
+      { id: 'overdue', label: 'Overdue' },
+      { id: 'high-priority', label: 'High Priority' },
+      { id: 'active', label: 'Active' },
+    ]
+  }: {
+    activeFilter?: string;
+    filters?: Array<{id: string, label: string, count?: number}>;
+  } = $props();
 
   function handleFilterChange(filterId: string) {
     activeFilter = filterId;
@@ -22,7 +29,7 @@
     {#each filters as filter}
       <button 
         class="px-4 py-2 rounded-lg text-sm font-medium transition-colors whitespace-nowrap {activeFilter === filter.id ? 'bg-blue-600 text-white' : 'bg-gray-100 text-gray-700 hover:bg-gray-200'}"
-        on:click={() => handleFilterChange(filter.id)}
+        onclick={() => handleFilterChange(filter.id)}
       >
         {filter.label}
         {#if filter.count !== undefined}

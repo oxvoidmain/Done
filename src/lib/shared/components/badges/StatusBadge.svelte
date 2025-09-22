@@ -1,7 +1,15 @@
+<svelte:options runes={true} />
+
 <script lang="ts">
-  export let status: 'not-started' | 'in-progress' | 'completed' | 'overdue';
-  export let showDot: boolean = true;
-  export let size: 'sm' | 'md' | 'lg' = 'sm';
+  let {
+    status,
+    showDot = true,
+    size = 'sm'
+  }: {
+    status: 'not-started' | 'in-progress' | 'completed' | 'overdue';
+    showDot?: boolean;
+    size?: 'sm' | 'md' | 'lg';
+  } = $props();
 
   import { STATUS_CONFIG } from '$lib/shared/constants/status';
   import { UI_SIZE_CONFIG, UI_DOT_SIZE_CONFIG } from '$lib/shared/constants/ui';

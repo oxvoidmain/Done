@@ -1,3 +1,5 @@
+<svelte:options runes={true} />
+
 <script lang="ts">
   import { onMount } from 'svelte';
   import { page } from '$app/stores';
@@ -9,30 +11,30 @@
   import { authStore } from '$lib/stores/authStore';
 
   // Use TaskService to fetch real data
-  let tasks: Task[] = [];
-  let enhancedTasks: UITask[] = [];
-  let filteredTasks: UITask[] = [];
-  let loading = false;
-  let loadingUsers = false;
-  let error = '';
-  let message = '';
+  let tasks = $state<Task[]>([]);
+  let enhancedTasks = $state<UITask[]>([]);
+  let filteredTasks = $state<UITask[]>([]);
+  let loading = $state(false);
+  let loadingUsers = $state(false);
+  let error = $state('');
+  let message = $state('');
 
-  let selectedTasks: string[] = [];
-  let draggedTaskId: string | null = null;
-  let draggedOverTaskId: string | null = null;
-  let isDrawerOpen = false;
-  let activeFilter = 'all';
+  let selectedTasks = $state<string[]>([]);
+  let draggedTaskId = $state<string | null>(null);
+  let draggedOverTaskId = $state<string | null>(null);
+  let isDrawerOpen = $state(false);
+  let activeFilter = $state('all');
 
   // Form data for creating/editing tasks
-  let taskForm = {
+  let taskForm = $state({
     title: '',
     description: '',
     priority: 'medium' as 'low' | 'medium' | 'high', // Default: Medium
     dueDate: '',
     startedDate: ''
-  };
+  });
 
-  let editingTaskId: string | null = null;
+  let editingTaskId = $state<string | null>(null);
 
   // Get user ID from URL parameters and store it
   // $: {
@@ -43,31 +45,40 @@
   // }
 
   // Use the stored user ID
-  $: userId = $currentUserId;
+  let userId = $state<string | null>(null);
+  
+  $effect(() => {
+    const unsubscribe = currentUserId.subscribe((id) => {
+      userId = id;
+    });
+    return unsubscribe;
+  });
 
   // Apply filters based on activeFilter
-  $: {
+  $effect(() => {
     if (activeFilter === 'all') {
       filteredTasks = userId ? enhancedTasks.filter(task => 
-        task.assignedTo?.includes(userId) || task.createdBy === userId
+        task.assignedTo?.includes(userId!) || task.createdBy === userId
       ) : enhancedTasks;
     } else if (activeFilter === 'overdue') {
       filteredTasks = enhancedTasks.filter(task => 
         task.dueDate && new Date() > new Date(task.dueDate.getTime() + 24 * 60 * 60 * 1000) && task.completed === false &&
-        (userId ? (task.assignedTo?.includes(userId) || task.createdBy === userId) : true)
+        (userId ? (task.assignedTo?.includes(userId!) || task.createdBy === userId) : true)
       );
     } else if (activeFilter === 'high-priority') {
       filteredTasks = enhancedTasks.filter(task => 
         task.priority === 'high' && task.completed === false &&
-        (userId ? (task.assignedTo?.includes(userId) || task.createdBy === userId) : true)
+        (userId ? (task.assignedTo?.includes(userId!) || task.createdBy === userId) : true)
       );
     } else if (activeFilter === 'active') {
       filteredTasks = enhancedTasks.filter(task => 
         task.completed === false && 
-        (userId ? (task.assignedTo?.includes(userId) || task.createdBy === userId) : true)
+        (userId ? (task.assignedTo?.includes(userId!) || task.createdBy === userId) : true)
       );
+    } else {
+      filteredTasks = enhancedTasks;
     }
-  }
+  });
 
   onMount(() => {
     // Only load tasks if userId is present
@@ -78,10 +89,12 @@
   });
 
   // Watch for changes in userId and load tasks accordingly
-  $: if (userId) {
-    loadTasks();
-    loadUser(userId);
-  }
+  $effect(() => {
+    if (userId) {
+      loadTasks();
+      loadUser(userId);
+    }
+  });
 
   // Handle filter changes
   function handleFilterChange(event: CustomEvent) {
@@ -493,14 +506,14 @@
   }
 </script>
 
-<DashboardLayout 
-  title="Tasks" 
-  activePage="tasks" 
-  showFilters={true} 
-  bind:activeFilter 
-  onAddClick={handleAddTask}
-  on:filterChange={handleFilterChange}
->
+  <DashboardLayout
+    title="Tasks"
+    activePage="tasks"
+    showFilters={true}
+    bind:activeFilter 
+    onAddClick={handleAddTask}
+    onFilterChange={handleFilterChange}
+  >
   <div class="space-y-6">
     <!-- Messages -->
     <!-- {#if message}
@@ -525,13 +538,13 @@
       {:else if filteredTasks.length === 0 && userId}
         <div class="flex justify-center items-start px-4">
           <!-- Plus Button styled to match TaskCard -->
-          <div 
-            class="border border-gray-200 rounded-lg bg-gray-100 hover:shadow-md transition-shadow shadow-sm cursor-pointer h-44 w-full flex items-center justify-center text-gray-400 hover:text-gray-600 transition-colors" 
-            on:click={handleAddTask}
-            on:keydown={(e) => e.key === 'Enter' && handleAddTask()}
-            role="button"
-            tabindex="0"
-          >
+            <div 
+              class="border border-gray-200 rounded-lg bg-gray-100 hover:shadow-md transition-shadow shadow-sm cursor-pointer h-44 w-full flex items-center justify-center text-gray-400 hover:text-gray-600 transition-colors" 
+              onclick={handleAddTask}
+              onkeydown={(e) => e.key === 'Enter' && handleAddTask()}
+              role="button"
+              tabindex="0"
+            >
             <svg class="w-12 h-12" fill="none" stroke="currentColor" viewBox="0 0 24 24">
               <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"></path>
             </svg>

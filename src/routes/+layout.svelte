@@ -1,3 +1,5 @@
+<svelte:options runes={true} />
+
 <script lang="ts">
   import { onMount } from 'svelte';
   import { goto } from '$app/navigation';
@@ -5,31 +7,35 @@
   import { authStore } from '$lib/stores/authStore';
   import '../app.css';
   
-  let authInitialized = false;
+  let authInitialized = $state(false);
+  let { children } = $props();
   
   onMount(() => {
     authStore.init();
     authInitialized = true;
   });
   
-  $: if (authInitialized) {
-    authStore.subscribe((state) => {
-      const isAuthRoute = $page.url.pathname.startsWith('/auth');
-      
-      if (state.loading) {
-        // Still loading auth state
-        return;
-      }
-      
-      if (!state.user && !isAuthRoute) {
-        // Not authenticated and not on auth page - redirect to auth
-        goto('/auth');
-      } else if (state.user && isAuthRoute) {
-        // Authenticated but on auth page - redirect to dashboard
-        goto('/');
-      }
-    });
-  }
+  $effect(() => {
+    if (authInitialized) {
+      const unsubscribe = authStore.subscribe((state) => {
+        const isAuthRoute = $page.url.pathname.startsWith('/auth');
+        
+        if (state.loading) {
+          // Still loading auth state
+          return;
+        }
+        
+        if (!state.user && !isAuthRoute) {
+          // Not authenticated and not on auth page - redirect to auth
+          goto('/auth');
+        } else if (state.user && isAuthRoute) {
+          // Authenticated but on auth page - redirect to dashboard
+          goto('/');
+        }
+      });
+      return unsubscribe;
+    }
+  });
 </script>
 
 {#if !authInitialized}
@@ -41,6 +47,6 @@
   </div>
 {:else}
   <main class="h-screen flex flex-col overflow-hidden" style="transform-origin: top left;">
-    <slot />
+    {@render children()}
   </main>
 {/if} 

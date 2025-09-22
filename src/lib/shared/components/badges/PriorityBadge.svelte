@@ -1,6 +1,13 @@
+<svelte:options runes={true} />
+
 <script lang="ts">
-  export let priority: 'low' | 'medium' | 'high';
-  export let size: 'sm' | 'md' | 'lg' = 'sm';
+  let {
+    priority,
+    size = 'sm'
+  }: {
+    priority: 'low' | 'medium' | 'high';
+    size?: 'sm' | 'md' | 'lg';
+  } = $props();
 
   import { PRIORITY_CONFIG } from '$lib/shared/constants/priority';
   import { UI_SIZE_CONFIG } from '$lib/shared/constants/ui';

@@ -1,3 +1,5 @@
+<svelte:options runes={true} />
+
 <script lang="ts">
   import Icon from '@iconify/svelte';
   import { taskIcons } from '../icons/index.js';
@@ -5,17 +7,29 @@
   import { UserService } from '$lib/services';
   import { onMount } from 'svelte';
   
-  export let task: UITask;
-
-  export let isSelected: boolean = false;
-  export let onSelect: (taskId: string) => void = () => {};
-  export let onDragStart: (e: DragEvent) => void = () => {};
-  export let onDragOver: (e: DragEvent) => void = () => {};
-  export let onDrop: (e: DragEvent) => void = () => {};
-  export let onDragEnd: () => void = () => {};
-  export let isDragOver: boolean = false;
-  export let onEdit: (taskId: string) => void = () => {};
-  export let onDelete: (taskId: string) => void = () => {};
+  let {
+    task,
+    isSelected = false,
+    onSelect = () => {},
+    onDragStart = () => {},
+    onDragOver = () => {},
+    onDrop = () => {},
+    onDragEnd = () => {},
+    isDragOver = false,
+    onEdit = () => {},
+    onDelete = () => {}
+  }: {
+    task: UITask;
+    isSelected?: boolean;
+    onSelect?: (taskId: string) => void;
+    onDragStart?: (e: DragEvent) => void;
+    onDragOver?: (e: DragEvent) => void;
+    onDrop?: (e: DragEvent) => void;
+    onDragEnd?: () => void;
+    isDragOver?: boolean;
+    onEdit?: (taskId: string) => void;
+    onDelete?: (taskId: string) => void;
+  } = $props();
 
   import { TASK_STATUS_CONFIG, TASK_PRIORITY_CONFIG } from '$lib/shared/constants/task';
   
@@ -25,10 +39,10 @@
   const priority = priorityConfig[task.priority] || priorityConfig['medium'];
 
   // Check if task is completed
-  $: isCompleted = task.completed || task.status === 'completed';
+  const isCompleted = $derived(task.completed || task.status === 'completed');
 
   // Check if task is overdue
-  $: isOverdue = (() => {
+  const isOverdue = $derived(() => {
     if (!task.dueDate) return false;
     try {
       const dueDate = new Date(task.dueDate);
@@ -38,14 +52,14 @@
     } catch {
       return false;
     }
-  })();
+  });
 
   // Get assigned users information from Firestore
-  let assignedUsers: Array<{ id: string; name: string; avatar?: string; role?: string; department?: string }> = [];
-  let loadingUsers = false;
+  let assignedUsers = $state<Array<{ id: string; name: string; avatar?: string; role?: string; department?: string }>>([]);
+  let loadingUsers = $state(false);
 
   // More menu state
-  let showMoreMenu = false;
+  let showMoreMenu = $state(false);
   let moreMenuRef: HTMLDivElement;
 
   onMount(() => {
@@ -151,17 +165,17 @@
      draggable="true"
      role="button"
      tabindex="0"
-     on:click={handleCardClick}
-     on:keydown={(e) => e.key === 'Enter' && handleCardClick(e as any)}
-     on:dragstart={onDragStart}
-     on:dragover={onDragOver}
-     on:drop={onDrop}
-     on:dragend={onDragEnd}>
+     onclick={handleCardClick}
+     onkeydown={(e) => e.key === 'Enter' && handleCardClick(e as any)}
+     ondragstart={onDragStart}
+     ondragover={onDragOver}
+     ondrop={onDrop}
+     ondragend={onDragEnd}>
   
   <!-- More menu button - positioned absolutely in top right -->
   <div class="absolute top-3 right-3 more-menu" bind:this={moreMenuRef}>
     <button 
-      on:click={toggleMoreMenu}
+      onclick={toggleMoreMenu}
       class="p-1 text-gray-500 hover:text-gray-700 hover:bg-gray-200 rounded-full transition-colors duration-200"
       aria-label="More options"
       title="More options"
@@ -175,7 +189,7 @@
     {#if showMoreMenu}
       <div class="absolute right-0 top-full mt-1 w-32 bg-white rounded-lg shadow-lg border border-gray-200 py-1 z-10">
         <button 
-          on:click={handleDelete}
+          onclick={handleDelete}
           class="w-full px-3 py-2 text-left text-sm text-red-600 hover:bg-red-50 flex items-center space-x-2"
         >
           <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -207,7 +221,7 @@
           <input 
             type="checkbox" 
             checked={isSelected || isCompleted}
-            on:change={() => onSelect(task.id)}
+            onchange={() => onSelect(task.id)}
             class="w-4 h-4 text-green-600 rounded-full mt-1 flex-shrink-0"
             style="accent-color: rgb(34 197 94); -webkit-appearance: none; appearance: none; border: {(isSelected || isCompleted) ? 'none' : '2px solid rgb(156 163 175)'}; background-color: {(isSelected || isCompleted) ? 'rgb(34 197 94)' : 'rgb(243 244 246)'};"
           />
@@ -274,7 +288,7 @@
             }
           })()}
         </div>
-        <div class="px-3 py-1 {isOverdue ? 'bg-red-100 text-red-700' : 'bg-blue-100 text-blue-700'} rounded-full text-xs font-medium">
+        <div class="px-3 py-1 {isOverdue() ? 'bg-red-100 text-red-700' : 'bg-blue-100 text-blue-700'} rounded-full text-xs font-medium">
           Due {(() => {
             try {
               return task.dueDate ? task.dueDate.toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' }) : 'Not set';
