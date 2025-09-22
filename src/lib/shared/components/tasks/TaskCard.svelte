@@ -161,7 +161,7 @@
   }
 </script>
 
-<div class="border border-gray-200 rounded-lg px-4 py-1 hover:shadow-md transition-shadow shadow-sm {isDragOver ? 'border-blue-400 bg-blue-50' : isCompleted ? 'bg-green-100 border-green-200' : 'bg-gray-100'} relative cursor-pointer h-40 flex flex-col" 
+<div class="border border-gray-200 rounded-lg px-4 py-1 hover:shadow-md transition-shadow shadow-sm {isDragOver ? 'border-blue-400 bg-blue-50' : isCompleted ? 'bg-green-100 border-green-200' : 'bg-gray-100'} relative cursor-pointer h-28 flex flex-col" 
      draggable="true"
      role="button"
      tabindex="0"
@@ -216,69 +216,60 @@
     <!-- Main content area -->
     <div class="flex-1 min-w-0 flex flex-col h-full py-4 justify-center">
       <!-- Title and description -->
-      <div class="mb-3 flex-1 min-h-0">
-        <div class="flex items-start space-x-2">
-          <input 
-            type="checkbox" 
-            checked={isSelected || isCompleted}
-            onchange={() => onSelect(task.id)}
-            class="w-4 h-4 text-green-600 rounded-full mt-1 flex-shrink-0"
-            style="accent-color: rgb(34 197 94); -webkit-appearance: none; appearance: none; border: {(isSelected || isCompleted) ? 'none' : '2px solid rgb(156 163 175)'}; background-color: {(isSelected || isCompleted) ? 'rgb(34 197 94)' : 'rgb(243 244 246)'};"
-          />
-          <div class="flex-1 min-w-0">
-            <h3 class="text-lg font-semibold text-gray-900 mb-1 pl-2 {isCompleted ? 'line-through text-gray-500' : ''} w-48 leading-tight overflow-hidden" style="display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical;">
-              {task.title}
-            </h3>
-            <!-- {#if isEditing}
-              <span class="inline-flex items-center px-2 py-1 rounded-full text-xs font-medium bg-blue-100 text-blue-800 ml-2">
-                <svg class="w-3 h-3 mr-1" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z" />
-                </svg>
-                Editing
-              </span>
-            {/if} -->
+      <div class="mb-3 flex items-center min-h-0">
+        <input 
+          type="checkbox" 
+          checked={isSelected || isCompleted}
+          onchange={() => onSelect(task.id)}
+          class="w-4 h-4 text-green-600 rounded-full mt-1 flex-shrink-0"
+          style="accent-color: rgb(34 197 94); -webkit-appearance: none; appearance: none; border: {(isSelected || isCompleted) ? 'none' : '2px solid rgb(156 163 175)'}; background-color: {(isSelected || isCompleted) ? 'rgb(34 197 94)' : 'rgb(243 244 246)'};"
+        />
+        <div class="flex flex-col min-w-0">
+          <div class="flex items-start space-x-2 flex-1 min-w-0 pl-4 mb-1">
+            <div class="flex-1 min-w-0">
+              <h3 class="text-lg font-semibold text-gray-900 mb-1 pl-2 {isCompleted ? 'line-through text-gray-500' : ''} w-48 leading-tight overflow-hidden" style="display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical;">
+                {task.title}
+              </h3>
+              <!-- {#if isEditing}
+                <span class="inline-flex items-center px-2 py-1 rounded-full text-xs font-medium bg-blue-100 text-blue-800 ml-2">
+                  <svg class="w-3 h-3 mr-1" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z" />
+                  </svg>
+                  Editing
+                </span>
+              {/if} -->
+            </div>
           </div>
-        </div>
-        <p class="text-gray-600 text-sm leading-relaxed pl-8 overflow-hidden">
-          {#if task.description && task.description.trim()}
-            {#each task.description.split(' ').slice(0, 10) as word}
-              {#if word.startsWith('@')}
-                <span class="text-blue-600 font-medium">{word}</span>
-              {:else}
-                {word}
+
+          <p class="text-gray-600 text-sm leading-relaxed pl-6 overflow-hidden">
+            {#if task.description && task.description.trim()}
+              {#each task.description.split(' ').slice(0, 10) as word}
+                {#if word.startsWith('@')}
+                  <span class="text-blue-600 font-medium">{word}</span>
+                {:else}
+                  {word}
+                {/if}
+                {' '}
+              {/each}
+              {#if task.description.split(' ').length > 10}
+                <span class="text-blue-600 cursor-pointer">...More</span>
               {/if}
-              {' '}
-            {/each}
-            {#if task.description.split(' ').length > 10}
-              <span class="text-blue-600 cursor-pointer">...More</span>
             {/if}
-          {/if}
-        </p>
+          </p>
+        </div>
       </div>
     </div>
 
     <!-- Right side: All metadata labels -->
-    <div class="flex flex-col space-y-2 h-full py-4 w-2/3 flex-shrink-0 justify-center">
+    <div class="flex flex-col space-y-3 h-full py-4 w-[55%] flex-shrink-0 justify-center">
       <!-- Top row: Priority, Linked to, Progress -->
       <div class="flex items-center space-x-2">
-        <span class="px-3 py-1 rounded-full text-xs font-medium text-white {
-          task.priority === 'high' ? 'bg-blue-800' : 
-          task.priority === 'medium' ? 'bg-blue-500' : 
-          'bg-blue-300'
-        }">
-          {(task.priority || 'Medium').charAt(0).toUpperCase() + (task.priority || 'Medium').slice(1).toLowerCase()}
-        </span>
         <div class="flex items-center px-3 py-1 bg-white text-gray-700 rounded-full text-xs font-medium">
           <svg class="w-4 h-4 mr-1" fill="none" stroke="currentColor" viewBox="0 0 24 24">
             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13.828 10.172a4 4 0 00-5.656 0l-4 4a4 4 0 105.656 5.656l1.102-1.101m-.758-4.899a4 4 0 005.656 0l4-4a4 4 0 00-5.656-5.656l-1.1 1.1"></path>
           </svg>
           <span>Linked to</span>
         </div>
-        <!-- <span class="px-3 py-1 bg-white text-gray-700 rounded-full text-xs font-medium">Progress</span> -->
-      </div>
-
-      <!-- Middle row: Dates -->
-      <div class="flex items-center space-x-2">
         <div class="px-3 py-1 bg-white text-gray-700 rounded-full text-xs font-medium">
           Start {(() => {
             try {
@@ -312,6 +303,15 @@
 
       <!-- Bottom row: Status, Attachments, Assigned to, Created by -->
       <div class="flex items-center space-x-2">
+        <!-- Priority -->
+        <span class="px-3 py-1 rounded-full text-xs font-medium text-white {
+          task.priority === 'high' ? 'bg-blue-800' : 
+          task.priority === 'medium' ? 'bg-blue-500' : 
+          'bg-blue-300'
+        }">
+          {(task.priority || 'Medium').charAt(0).toUpperCase() + (task.priority || 'Medium').slice(1).toLowerCase()}
+        </span>
+
         <!-- Status -->
         <button class="flex items-center px-3 py-1 rounded-full text-xs font-medium { task.completed ? 'bg-green-200 text-green-700' : (statusConfig[task.status]?.color || 'bg-gray-100 text-gray-700')}">
           {#if task.completed}
@@ -331,16 +331,6 @@
           {/if}
           {task.completed ? 'Completed' : statusConfig[task.status]?.label || 'Not Started'}
         </button>
-
-        <!-- Attachments -->
-        {#if task.attachments > 0}
-          <button class="flex items-center px-3 py-1 bg-[#306aba] text-white rounded-full text-xs font-medium">
-            <svg class="w-3 h-3 mr-1" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15.172 7l-6.586 6.586a2 2 0 102.828 2.828l6.414-6.586a4 4 0 00-5.656-5.656l-6.415 6.585a6 6 0 108.486 8.486L20.5 13"></path>
-            </svg>
-            {task.attachments} Attachments
-          </button>
-        {/if}
 
         <!-- Assigned to -->
         <div class="flex items-center px-3 py-1 bg-[#2e5283] text-white rounded-full text-xs font-medium">
@@ -368,6 +358,16 @@
             {/if}
           </span>
         </div>
+
+        <!-- Attachments -->
+        {#if task.attachments > 0}
+          <button class="flex items-center px-3 py-1 bg-[#306aba] text-white rounded-full text-xs font-medium">
+            <svg class="w-3 h-3 mr-1" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15.172 7l-6.586 6.586a2 2 0 102.828 2.828l6.414-6.586a4 4 0 00-5.656-5.656l-6.415 6.585a6 6 0 108.486 8.486L20.5 13"></path>
+            </svg>
+            {task.attachments} Attachments
+          </button>
+        {/if}
 
         <!-- Created by -->
         <!-- <div class="flex items-center px-3 py-1 bg-[#2e5283] text-white rounded-full text-xs font-medium">
