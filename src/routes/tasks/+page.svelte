@@ -506,14 +506,13 @@
   }
 </script>
 
-  <DashboardLayout
-    title="Tasks"
-    activePage="tasks"
-    showFilters={true}
-    bind:activeFilter 
-    onAddClick={handleAddTask}
-    onFilterChange={handleFilterChange}
-  >
+<DashboardLayout 
+  title="Tasks" 
+  activePage="tasks" 
+  bind:activeFilter 
+  onAddClick={handleAddTask}
+  onFilterChange={handleFilterChange}
+>
   <div class="space-y-6">
     <!-- Messages -->
     <!-- {#if message}

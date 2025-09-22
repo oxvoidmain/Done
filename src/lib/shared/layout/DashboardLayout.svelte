@@ -4,21 +4,25 @@
   import { page } from '$app/stores';
   import Sidebar from '../components/sidebar/Sidebar.svelte';
   import TopBar from '../components/header/TopBar.svelte';
-  import FilterTabs from '../components/filters/FilterTabs.svelte';
   
   let {
     title = 'Page Title',
     activePage = 'dashboard',
-    showFilters = false,
     activeFilter = $bindable('all'),
+    filters = [
+      { id: 'all', label: 'All Tasks' },
+      { id: 'overdue', label: 'Overdue' },
+      { id: 'high-priority', label: 'High Priority' },
+      { id: 'active', label: 'Active' },
+    ],
     onAddClick = undefined,
     children,
     onFilterChange
   }: {
     title?: string;
     activePage?: string;
-    showFilters?: boolean;
     activeFilter?: string;
+    filters?: Array<{id: string, label: string, count?: number}>;
     onAddClick?: (() => void) | undefined;
     children: any;
     onFilterChange?: (event: CustomEvent) => void;
@@ -42,12 +46,14 @@
   <!-- Main Content Area -->
   <div class="flex-1 ml-64 flex flex-col min-h-0">
     <!-- Top Bar - Only show on task-related routes -->
-      <TopBar {title} {onAddClick} {isTaskRoute} />
-    
-    <!-- Filter Tabs (optional) -->
-    {#if showFilters}
-      <FilterTabs {activeFilter} on:filterChange={handleFilterChange} />
-    {/if}
+    <TopBar 
+      {title} 
+      {onAddClick} 
+      {isTaskRoute} 
+      {activeFilter}
+      {filters}
+      on:filterChange={handleFilterChange}
+    />
 
     <!-- Main Content -->
     <main class="flex-1 px-6 py-4 overflow-y-auto min-h-0 mb-[12%] sm:mb-[15%] 3xl:mb-[18%]">
