@@ -14,4 +14,17 @@ export const FIREBASE_CONFIG = {
   messagingSenderId: import.meta.env.VITE_FIREBASE_MESSAGING_SENDER_ID,
   appId: import.meta.env.VITE_FIREBASE_APP_ID,
   measurementId: import.meta.env.VITE_FIREBASE_MEASUREMENT_ID
-} as const; 
+} as const;
+
+// Debug: Log configuration (remove in production)
+if (import.meta.env.DEV) {
+  console.log('Firebase Config:', {
+    apiKey: FIREBASE_CONFIG.apiKey ? 'Set' : 'Missing',
+    authDomain: FIREBASE_CONFIG.authDomain ? 'Set' : 'Missing',
+    projectId: FIREBASE_CONFIG.projectId ? 'Set' : 'Missing',
+    storageBucket: FIREBASE_CONFIG.storageBucket ? 'Set' : 'Missing',
+    messagingSenderId: FIREBASE_CONFIG.messagingSenderId ? 'Set' : 'Missing',
+    appId: FIREBASE_CONFIG.appId ? 'Set' : 'Missing',
+    measurementId: FIREBASE_CONFIG.measurementId ? 'Set' : 'Missing'
+  });
+} 

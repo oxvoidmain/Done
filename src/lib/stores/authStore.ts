@@ -9,7 +9,14 @@ import {
   collection,
   addDoc
 } from 'firebase/firestore';
-import { db } from '$lib/core/firebase/firebase';
+import {
+  onAuthStateChanged,
+  signInWithEmailAndPassword,
+  createUserWithEmailAndPassword,
+  signOut as firebaseSignOut,
+  updateProfile
+} from 'firebase/auth';
+import { db, auth } from '$lib/core/firebase/firebase';
 import type { User, UserCredentials, UserRegistration } from '$lib/shared/models';
 import { clearCurrentUserId, setCurrentUserId } from './userStore';
 
@@ -29,78 +36,96 @@ function createAuthStore() {
   return {
     subscribe,
     
-    // Initialize auth state - check if user is stored in localStorage
+    // Initialize auth state - listen to Firebase Auth state changes
     init: () => {
       update(state => ({ ...state, loading: true }));
       
-      try {
-        const storedUser = localStorage.getItem('currentUser');
-        if (storedUser) {
-          const user = JSON.parse(storedUser);
-          update(state => ({
-            ...state,
-            user,
-            loading: false,
-            error: null
-          }));
+      const unsubscribe = onAuthStateChanged(auth, async (firebaseUser) => {
+        if (firebaseUser) {
+          try {
+            // Get user data from Firestore
+            const userDoc = await getDoc(doc(db, 'users', firebaseUser.uid));
+            if (userDoc.exists()) {
+              const userData = userDoc.data() as Omit<User, 'id'>;
+              const user: User = {
+                ...userData,
+                id: firebaseUser.uid
+              };
+              
+              update(state => ({
+                ...state,
+                user,
+                loading: false,
+                error: null
+              }));
+              
+              setCurrentUserId(user.id);
+            } else {
+              // User exists in Firebase Auth but not in Firestore
+              // Create a basic user document
+              const newUser: Omit<User, 'id'> = {
+                name: firebaseUser.displayName || firebaseUser.email?.split('@')[0] || 'User',
+                email: firebaseUser.email || '',
+                displayName: firebaseUser.displayName || firebaseUser.email?.split('@')[0] || 'User',
+                createdAt: new Date(),
+                updatedAt: new Date(),
+                role: 'Creator',
+                isAdmin: false,
+                department: 'Client'
+              };
+              
+              await setDoc(doc(db, 'users', firebaseUser.uid), newUser);
+              
+              const user: User = {
+                ...newUser,
+                id: firebaseUser.uid
+              };
+              
+              update(state => ({
+                ...state,
+                user,
+                loading: false,
+                error: null
+              }));
+              
+              setCurrentUserId(user.id);
+            }
+          } catch (error) {
+            update(state => ({
+              ...state,
+              user: null,
+              loading: false,
+              error: 'Failed to load user data'
+            }));
+          }
         } else {
+          // User is signed out
           update(state => ({
             ...state,
             user: null,
             loading: false,
             error: null
           }));
+          clearCurrentUserId();
         }
-      } catch (error) {
-        update(state => ({
-          ...state,
-          user: null,
-          loading: false,
-          error: 'Failed to load user data'
-        }));
-      }
+      });
+      
+      // Return unsubscribe function for cleanup
+      return unsubscribe;
     },
 
-    // Sign in with email and password
+    // Sign in with email and password using Firebase Auth
     signIn: async (email: string, password: string) => {
       update(state => ({ ...state, loading: true, error: null }));
       
       try {
-        // Query Firestore for user with matching email
-        const usersRef = collection(db, 'users');
-        const q = query(usersRef, where('email', '==', email));
-        const querySnapshot = await getDocs(q);
+        // Use Firebase Auth to sign in - this handles password hashing/verification
+        const userCredential = await signInWithEmailAndPassword(auth, email, password);
         
-        if (querySnapshot.empty) {
-          throw new Error('User not found');
-        }
+        // The onAuthStateChanged listener will handle updating the store
+        // with the user data from Firestore
         
-        const userDoc = querySnapshot.docs[0];
-        const userData = userDoc.data() as User;
-        
-        // Check password
-        if (userData.password !== password) {
-          throw new Error('Invalid password');
-        }
-        
-        // Set user data
-        const user = {
-          ...userData,
-          id: userDoc.id
-        };
-        
-        // Store in localStorage
-        localStorage.setItem('currentUser', JSON.stringify(user));
-        setCurrentUserId(user.id);  // Set the user ID in the userStore
-        
-        update(state => ({
-          ...state,
-          user,
-          loading: false,
-          error: null
-        }));
-        
-        return user;
+        return userCredential.user;
       } catch (error: any) {
         update(state => ({
           ...state,
@@ -111,25 +136,26 @@ function createAuthStore() {
       }
     },
 
-    // Register with email and password
+    // Register with email and password using Firebase Auth
     register: async (email: string, password: string, name?: string, displayName?: string) => {
       update(state => ({ ...state, loading: true, error: null }));
       
       try {
-        // Check if user already exists
-        const usersRef = collection(db, 'users');
-        const q = query(usersRef, where('email', '==', email));
-        const querySnapshot = await getDocs(q);
+        // Use Firebase Auth to create user - this handles password hashing
+        const userCredential = await createUserWithEmailAndPassword(auth, email, password);
+        const firebaseUser = userCredential.user;
         
-        if (!querySnapshot.empty) {
-          throw new Error('User with this email already exists');
+        // Update the Firebase user's display name if provided
+        if (displayName || name) {
+          await updateProfile(firebaseUser, {
+            displayName: displayName || name
+          });
         }
         
-        // Create new user
+        // Create user document in Firestore
         const newUser: Omit<User, 'id'> = {
           name: name || email.split('@')[0],
           email,
-          password, // In a real app, this should be hashed
           displayName: displayName || name || email.split('@')[0],
           createdAt: new Date(),
           updatedAt: new Date(),
@@ -138,25 +164,13 @@ function createAuthStore() {
           department: 'Client'
         };
         
-        // Add user to Firestore
-        const docRef = await addDoc(usersRef, newUser);
+        // Store user data in Firestore using Firebase Auth UID
+        await setDoc(doc(db, 'users', firebaseUser.uid), newUser);
         
-        const user: User = {
-          ...newUser,
-          id: docRef.id
-        };
+        // The onAuthStateChanged listener will handle updating the store
+        // with the user data from Firestore
         
-        // Store in localStorage
-        localStorage.setItem('currentUser', JSON.stringify(user));
-        setCurrentUserId(user.id);  // Set the user ID in the userStore
-        update(state => ({
-          ...state,
-          user,
-          loading: false,
-          error: null
-        }));
-        
-        return user;
+        return firebaseUser;
       } catch (error: any) {
         update(state => ({
           ...state,
@@ -167,20 +181,16 @@ function createAuthStore() {
       }
     },
 
-    // Sign out
+    // Sign out using Firebase Auth
     signOut: async () => {
       update(state => ({ ...state, loading: true, error: null }));
       
       try {
-        // Remove from localStorage
-        localStorage.removeItem('currentUser');
-        clearCurrentUserId();  // Clear the user ID in the userStore
-        update(state => ({
-          ...state,
-          user: null,
-          loading: false,
-          error: null
-        }));
+        // Use Firebase Auth to sign out
+        await firebaseSignOut(auth);
+        
+        // The onAuthStateChanged listener will handle clearing the store
+        // and clearing the user ID in the userStore
       } catch (error: any) {
         update(state => ({
           ...state,

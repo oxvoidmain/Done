@@ -4,7 +4,6 @@ export interface User {
   id: string;
   name: string;
   email: string;
-  password: string; // In a real app, this should be hashed
   displayName?: string;
   photoURL?: string;
   createdAt: Date;

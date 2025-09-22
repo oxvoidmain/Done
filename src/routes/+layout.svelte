@@ -9,10 +9,17 @@
   
   let authInitialized = $state(false);
   let { children } = $props();
+  let authUnsubscribe: (() => void) | null = null;
   
   onMount(() => {
-    authStore.init();
+    authUnsubscribe = authStore.init();
     authInitialized = true;
+    
+    return () => {
+      if (authUnsubscribe) {
+        authUnsubscribe();
+      }
+    };
   });
   
   $effect(() => {
