@@ -227,7 +227,7 @@
         <div class="flex flex-col min-w-0">
           <div class="flex items-start space-x-2 flex-1 min-w-0 pl-4 mb-1">
             <div class="flex-1 min-w-0">
-              <h3 class="text-lg font-semibold text-gray-900 mb-1 pl-2 {isCompleted ? 'line-through text-gray-500' : ''} w-48 leading-tight overflow-hidden" style="display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical;">
+              <h3 class="text-lg font-semibold text-gray-900 mb-1 pl-2 {isCompleted ? 'line-through text-gray-500' : ''} w-[90%] leading-tight overflow-hidden" style="display: -webkit-box; -webkit-line-clamp: 1; -webkit-box-orient: vertical;">
                 {task.title}
               </h3>
               <!-- {#if isEditing}
@@ -241,9 +241,9 @@
             </div>
           </div>
 
-          <p class="text-gray-600 text-sm leading-relaxed pl-6 overflow-hidden">
+          <p class="text-gray-600 text-sm leading-relaxed pl-6 overflow-hidden" style="display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical;">
             {#if task.description && task.description.trim()}
-              {#each task.description.split(' ').slice(0, 10) as word}
+              {#each task.description.split(' ') as word}
                 {#if word.startsWith('@')}
                   <span class="text-blue-600 font-medium">{word}</span>
                 {:else}
@@ -251,9 +251,6 @@
                 {/if}
                 {' '}
               {/each}
-              {#if task.description.split(' ').length > 10}
-                <span class="text-blue-600 cursor-pointer">...More</span>
-              {/if}
             {/if}
           </p>
         </div>
