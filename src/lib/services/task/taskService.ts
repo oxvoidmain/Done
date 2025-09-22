@@ -14,6 +14,7 @@ import {
   serverTimestamp,
   Timestamp
 } from 'firebase/firestore';
+import { tasks } from '$lib/stores/taskStore';
 
 import { FIREBASE_COLLECTIONS } from '$lib/shared/constants/firebase';
 
@@ -316,7 +317,7 @@ export class TaskService {
   }
 
   /**
-   * Create a new task
+   * Create a new task with optimistic updates
    */
   static async createTask(task: Omit<Task, 'id' | 'createdAt' | 'updatedAt' | 'orderId'>): Promise<ApiResponse<Task>> {
     try {
@@ -335,6 +336,18 @@ export class TaskService {
       const userTasksSnapshot = await getDocs(userTasksQuery);
       const orderId = userTasksSnapshot.size + 1;
 
+      // Create optimistic task for immediate UI update
+      const optimisticTask: Task = {
+        id: `temp-${Date.now()}`, // Temporary ID
+        ...task,
+        orderId,
+        createdAt: new Date(),
+        updatedAt: new Date(),
+      };
+
+      // Optimistically add to store for immediate UI feedback
+      tasks.update(currentTasks => [optimisticTask, ...currentTasks]);
+
       const taskData = {
         ...task,
         orderId,
@@ -352,6 +365,12 @@ export class TaskService {
         updatedAt: new Date(),
       };
 
+      // Remove optimistic task and add real task
+      tasks.update(currentTasks => {
+        const filtered = currentTasks.filter(t => t.id !== optimisticTask.id);
+        return [newTask, ...filtered];
+      });
+
       return {
         success: true,
         data: newTask,
@@ -359,6 +378,12 @@ export class TaskService {
       };
     } catch (error) {
       console.error('Error creating task:', error);
+      
+      // Remove optimistic task on error
+      tasks.update(currentTasks => 
+        currentTasks.filter(t => !t.id.startsWith('temp-'))
+      );
+      
       return {
         success: false,
         error: error instanceof Error ? error.message : 'Failed to create task'
@@ -367,9 +392,11 @@ export class TaskService {
   }
 
   /**
-   * Update an existing task
+   * Update an existing task with optimistic updates
    */
   static async updateTask(id: string, updates: Partial<Omit<Task, 'id' | 'createdBy' | 'assignedTo' | 'createdAt'>>): Promise<ApiResponse<Task>> {
+    let existingTask: any = null;
+    
     try {
       if (!id) {
         return {
@@ -379,13 +406,27 @@ export class TaskService {
       }
 
       // First, get the existing task to ensure it exists and preserve userId
-      const existingTask = await this.getTask(id);
+      existingTask = await this.getTask(id);
       if (!existingTask.success || !existingTask.data) {
         return {
           success: false,
           error: 'Task not found'
         };
       }
+
+      // Create optimistic update
+      const optimisticTask: Task = {
+        ...existingTask.data,
+        ...updates,
+        updatedAt: new Date()
+      };
+
+      // Optimistically update the store
+      tasks.update(currentTasks => 
+        currentTasks.map(task => 
+          task.id === id ? optimisticTask : task
+        )
+      );
 
       const updateData = {
         ...updates,
@@ -408,6 +449,14 @@ export class TaskService {
       };
     } catch (error) {
       console.error('Error updating task:', error);
+      
+      // Revert optimistic update on error
+      tasks.update(currentTasks => 
+        currentTasks.map(task => 
+          task.id === id ? existingTask.data! : task
+        )
+      );
+      
       return {
         success: false,
         error: error instanceof Error ? error.message : 'Failed to update task'
@@ -548,9 +597,11 @@ export class TaskService {
   }
 
   /**
-   * Delete a task
+   * Delete a task with optimistic updates
    */
   static async deleteTask(id: string): Promise<ApiResponse<void>> {
+    let existingTask: any = null;
+    
     try {
       if (!id) {
         return {
@@ -560,13 +611,18 @@ export class TaskService {
       }
 
       // Check if task exists before deleting
-      const existingTask = await this.getTask(id);
+      existingTask = await this.getTask(id);
       if (!existingTask.success || !existingTask.data) {
         return {
           success: false,
           error: 'Task not found'
         };
       }
+
+      // Optimistically remove from store
+      tasks.update(currentTasks => 
+        currentTasks.filter(task => task.id !== id)
+      );
 
       await deleteDoc(doc(db, COLLECTION_NAME, id));
 
@@ -576,6 +632,12 @@ export class TaskService {
       };
     } catch (error) {
       console.error('Error deleting task:', error);
+      
+      // Revert optimistic deletion on error
+      if (existingTask && existingTask.success && existingTask.data) {
+        tasks.update(currentTasks => [existingTask.data!, ...currentTasks]);
+      }
+      
       return {
         success: false,
         error: error instanceof Error ? error.message : 'Failed to delete task'

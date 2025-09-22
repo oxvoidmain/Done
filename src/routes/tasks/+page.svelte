@@ -1,28 +1,31 @@
 <svelte:options runes={true} />
 
 <script lang="ts">
-  import { onMount } from 'svelte';
+  import { onMount, onDestroy } from 'svelte';
   import { page } from '$app/stores';
   import DashboardLayout from '$lib/shared/layout/DashboardLayout.svelte';
-  import { TaskCard, StatusBadge, PriorityBadge, Button, UserAvatar, TaskDrawer } from '$lib/shared/components';
+  import { TaskCard, StatusBadge, PriorityBadge, Button, UserAvatar, TaskDrawer, ConnectionStatus } from '$lib/shared/components';
+  import TaskDebug from '$lib/shared/components/debug/TaskDebug.svelte';
   import { TaskService, UserService, getUserById, getUsersByIds } from '$lib/services';
   import type { Task, UITask, User } from '$lib/shared/models';
   import { currentUserId, setCurrentUserId } from '$lib/stores/userStore';
   import { authStore } from '$lib/stores/authStore';
+  import { taskStore } from '$lib/stores/taskStore';
 
-  // Use TaskService to fetch real data
+  // Local state for UI interactions
+  let message = $state('');
+  let selectedTasks = $state<string[]>([]);
+  let draggedTaskId = $state<string | null>(null);
+  let draggedOverTaskId = $state<string | null>(null);
+  let isDrawerOpen = $state(false);
+
+  // Reactive state from task store
   let tasks = $state<Task[]>([]);
   let enhancedTasks = $state<UITask[]>([]);
   let filteredTasks = $state<UITask[]>([]);
   let loading = $state(false);
   let loadingUsers = $state(false);
-  let error = $state('');
-  let message = $state('');
-
-  let selectedTasks = $state<string[]>([]);
-  let draggedTaskId = $state<string | null>(null);
-  let draggedOverTaskId = $state<string | null>(null);
-  let isDrawerOpen = $state(false);
+  let error = $state<string | null>(null);
   let activeFilter = $state('all');
 
   // Form data for creating/editing tasks
@@ -50,176 +53,49 @@
   $effect(() => {
     const unsubscribe = currentUserId.subscribe((id) => {
       userId = id;
+      // Update the task store with the current user ID
+      taskStore.setCurrentUserId(id);
     });
     return unsubscribe;
   });
 
-  // Apply filters based on activeFilter
-  $effect(() => {
-    if (activeFilter === 'all') {
-      filteredTasks = userId ? enhancedTasks.filter(task => 
-        task.assignedTo?.includes(userId!) || task.createdBy === userId
-      ) : enhancedTasks;
-    } else if (activeFilter === 'overdue') {
-      filteredTasks = enhancedTasks.filter(task => 
-        task.dueDate && new Date() > new Date(task.dueDate.getTime() + 24 * 60 * 60 * 1000) && task.completed === false &&
-        (userId ? (task.assignedTo?.includes(userId!) || task.createdBy === userId) : true)
-      );
-    } else if (activeFilter === 'high-priority') {
-      filteredTasks = enhancedTasks.filter(task => 
-        task.priority === 'high' && task.completed === false &&
-        (userId ? (task.assignedTo?.includes(userId!) || task.createdBy === userId) : true)
-      );
-    } else if (activeFilter === 'active') {
-      filteredTasks = enhancedTasks.filter(task => 
-        task.completed === false && 
-        (userId ? (task.assignedTo?.includes(userId!) || task.createdBy === userId) : true)
-      );
-    } else {
-      filteredTasks = enhancedTasks;
-    }
-  });
-
   onMount(() => {
-    // Only load tasks if userId is present
+    // Initialize the task store with the current user ID
     if (userId) {
-      loadTasks();
-      loadUser(userId);
+      taskStore.setCurrentUserId(userId);
     }
+
+    // Subscribe to store values
+    const unsubscribeTasks = taskStore.tasks.subscribe(value => tasks = value);
+    const unsubscribeEnhancedTasks = taskStore.enhancedTasks.subscribe(value => enhancedTasks = value);
+    const unsubscribeFilteredTasks = taskStore.filteredTasks.subscribe(value => filteredTasks = value);
+    const unsubscribeLoading = taskStore.loading.subscribe(value => loading = value);
+    const unsubscribeLoadingUsers = taskStore.loadingUsers.subscribe(value => loadingUsers = value);
+    const unsubscribeError = taskStore.error.subscribe(value => error = value);
+    const unsubscribeActiveFilter = taskStore.activeFilter.subscribe(value => activeFilter = value);
+
+    return () => {
+      unsubscribeTasks();
+      unsubscribeEnhancedTasks();
+      unsubscribeFilteredTasks();
+      unsubscribeLoading();
+      unsubscribeLoadingUsers();
+      unsubscribeError();
+      unsubscribeActiveFilter();
+    };
   });
 
-  // Watch for changes in userId and load tasks accordingly
-  $effect(() => {
-    if (userId) {
-      loadTasks();
-      loadUser(userId);
-    }
+  onDestroy(() => {
+    // Clean up when component is destroyed
+    taskStore.destroy();
   });
 
   // Handle filter changes
   function handleFilterChange(event: CustomEvent) {
-    activeFilter = event.detail.filterId;
+    taskStore.setFilter(event.detail.filterId);
   }
 
-  // Enhanced conversion function that fetches real user data from Firestore
-  async function convertTaskToUITaskWithRealUsers(task: Task): Promise<UITask> {
-    // Determine status based on completion and due date
-    // let status: 'Not Started' | 'In Progress' | 'Completed' | 'Overdue' = 'Not Started';
-    // if (task.completed) {
-    //   status = 'Completed';
-    // } else if (task.dueDate && new Date() > task.dueDate) {
-    //   status = 'Overdue';
-    // } else if (task.startedDate && task.dueDate && new Date() > task.startedDate && new Date() < task.dueDate) {
-    //   status = 'In Progress';
-    // } else if (task.startedDate && new Date() < task.startedDate) {
-    //   status = 'Not Started';
-    // }
-
-    // Get user information for createdBy from Firestore
-    let createdByUser = { name: 'Unknown User', avatar: undefined as string | undefined };
-    if (task.createdBy) {
-      try {
-        const userResult = await UserService.getUser(task.createdBy);
-        if (userResult.success && userResult.data) {
-          createdByUser = {
-            name: userResult.data.displayName || userResult.data.name,
-            avatar: userResult.data.photoURL
-          };
-        } else {
-          // Fallback to mock data if Firebase fails
-          const mockUser = await getUserById(task.createdBy);
-          if (mockUser) {
-            createdByUser = {
-              name: mockUser.name,
-              avatar: mockUser.avatar
-            };
-          }
-        }
-      } catch (err) {
-        console.warn('Failed to fetch user info for:', task.createdBy, err);
-        // Fallback to mock data if Firebase fails
-        const mockUser = await getUserById(task.createdBy);
-        if (mockUser) {
-          createdByUser = {
-            name: mockUser.name,
-            avatar: mockUser.avatar
-          };
-        }
-      }
-    }
-
-    return {
-      ...task,
-      // status,
-      startDate: task.startedDate ? task.startedDate.toISOString() : '',
-      isLinked: false, // Default value
-      attachments: 0, // Default value
-      createdByUser,
-      mentions: [],
-      assignedTo: task.assignedTo || [], // Keep original IDs for TaskCard to handle
-      description: task.description || '', // Ensure description is always a string
-      priority: task.priority || 'medium' // Ensure priority has a default value
-    };
-  }
-
-  async function loadTasks() {
-    loading = true;
-    error = '';
-    
-    try {
-      const result = await TaskService.getAllTasks();
-      if (result.success) {
-        tasks = result.data || [];
-        // Enhance tasks with real user data from Firestore
-        await enhanceTasksWithUserData();
-      } else {
-        error = result.error || 'Failed to load tasks';
-      }
-    } catch (err) {
-      error = 'Error loading tasks';
-      console.error(err);
-    } finally {
-      loading = false;
-    }
-  }
-
-  // Enhance tasks with real user data from Firestore
-  async function enhanceTasksWithUserData() {
-    loadingUsers = true;
-    try {
-      const enhancedPromises = tasks.map(task => convertTaskToUITaskWithRealUsers(task));
-      enhancedTasks = await Promise.all(enhancedPromises);
-    } catch (err) {
-      console.error('Error enhancing tasks with user data:', err);
-      // Fallback to basic conversion if enhancement fails
-      enhancedTasks = tasks.map(task => {
-        // Simple fallback conversion without user data
-        // let status: 'Not Started' | 'In Progress' | 'Completed' | 'Overdue' = 'Not Started';
-        // if (task.completed) {
-        //   status = 'Completed';
-        // } else if (task.dueDate && new Date() > task.dueDate) {
-        //   status = 'Overdue';
-        // } else if (task.startedDate) {
-        //   status = 'In Progress';
-        // }  
-        console.log('task', task);
-
-        return {
-          ...task,
-          startDate: task.startedDate ? task.startedDate.toISOString() : '',
-          isLinked: false,
-          attachments: 0,
-          createdByUser: { name: 'Unknown User', avatar: undefined },
-          mentions: [],
-          assignedTo: task.assignedTo || [],
-          description: task.description || '',
-          priority: task.priority || 'medium'
-        };
-      });
-    } finally {
-      loadingUsers = false;
-    }
-  }
+  // All task loading and enhancement is now handled by the task store
 
   async function createTask() {
     if (!taskForm.title.trim()) {
@@ -248,7 +124,7 @@
       if (result.success) {
         message = 'Task created successfully!';
         resetForm();
-        await loadTasks();
+        // No need to manually load tasks - real-time stream will update automatically
         isDrawerOpen = false;
       } else {
         error = result.error || 'Failed to create task';
@@ -285,7 +161,7 @@
         message = 'Task updated successfully!';
         resetForm();
         editingTaskId = null;
-        await loadTasks();
+        // No need to manually load tasks - real-time stream will update automatically
         isDrawerOpen = false;
       } else {
         error = result.error || 'Failed to update task';
@@ -314,7 +190,7 @@
       
       if (result.success) {
         message = `Task "${taskTitle}" deleted successfully!`;
-        await loadTasks();
+        // Real-time stream will update automatically
       } else {
         error = result.error || 'Failed to delete task';
       }
@@ -335,7 +211,7 @@
       
       if (result.success) {
         message = 'Task completion toggled!';
-        await loadTasks();
+        // Real-time stream will update automatically
       } else {
         error = result.error || 'Failed to toggle task completion';
       }
@@ -477,7 +353,7 @@
     
     // After successful task creation or update, refresh the task list
     if (task && task.id) {
-      await loadTasks();
+        // Real-time stream will update automatically
       // Clear editing state if we were editing
       if (editingTaskId) {
         editingTaskId = null;
@@ -493,26 +369,21 @@
     return date.toLocaleDateString();
   }
 
-  async function loadUser(userId: string) {
-    if (userId) {
-      const user = await getUserById(userId);
-      if (!user) {
-        // If user doesn't exist, sign out
-        await authStore.signOut();
-      } else {
-        setCurrentUserId(userId);
-      }
-    }
-  }
 </script>
 
 <DashboardLayout 
   title="Tasks" 
   activePage="tasks" 
-  bind:activeFilter 
+  activeFilter={activeFilter} 
   onAddClick={handleAddTask}
   onFilterChange={handleFilterChange}
 >
+  <!-- Connection Status Indicator -->
+  <ConnectionStatus />
+  
+  <!-- Debug Component -->
+  <TaskDebug />
+  
   <div class="space-y-6">
     <!-- Messages -->
     <!-- {#if message}

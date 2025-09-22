@@ -24,4 +24,7 @@ export { default as UserGroup } from './shared/UserGroup.svelte';
 export { default as DateDisplay } from './shared/DateDisplay.svelte';
 export { default as MentionTag } from './shared/MentionTag.svelte';
 export { default as LinkIndicator } from './shared/LinkIndicator.svelte';
-export { default as DragHandle } from './shared/DragHandle.svelte'; 
+export { default as DragHandle } from './shared/DragHandle.svelte';
+
+// Loading components
+export { default as ConnectionStatus } from './loading/ConnectionStatus.svelte'; 

@@ -1,0 +1,263 @@
+import { writable, derived, type Readable } from 'svelte/store';
+import { TaskStreamService, type TaskStreamCallbacks } from '$lib/services/task/taskStreamService';
+import type { Task, UITask } from '$lib/shared/models';
+import { getUserById, getUsersByIds } from '$lib/services';
+
+// Base task store
+export const tasks = writable<Task[]>([]);
+export const loading = writable<boolean>(false);
+export const error = writable<string | null>(null);
+export const activeStreamId = writable<string | null>(null);
+
+// Enhanced tasks with user data
+export const enhancedTasks = writable<UITask[]>([]);
+export const loadingUsers = writable<boolean>(false);
+
+// Filtered tasks based on current filter
+export const filteredTasks = writable<UITask[]>([]);
+export const activeFilter = writable<string>('all');
+
+// Current user ID for filtering
+export const currentUserId = writable<string | null>(null);
+
+// Derived store for task statistics
+export const taskStats = derived(
+  [tasks, currentUserId],
+  ([$tasks, $currentUserId]) => {
+    if (!$currentUserId) return { total: 0, completed: 0, pending: 0, overdue: 0, highPriority: 0 };
+    
+    const userTasks = $tasks.filter(task => 
+      task.assignedTo?.includes($currentUserId) || task.createdBy === $currentUserId
+    );
+    
+    const now = new Date();
+    return {
+      total: userTasks.length,
+      completed: userTasks.filter(task => task.completed).length,
+      pending: userTasks.filter(task => !task.completed).length,
+      overdue: userTasks.filter(task => 
+        !task.completed && task.dueDate && task.dueDate < now
+      ).length,
+      highPriority: userTasks.filter(task => 
+        !task.completed && task.priority === 'high'
+      ).length
+    };
+  }
+);
+
+// Task store class for managing real-time updates
+export class TaskStore {
+  private static instance: TaskStore;
+  private currentUserId: string | null = null;
+  private streamId: string | null = null;
+
+  // Expose stores as public properties
+  public tasks = tasks;
+  public loading = loading;
+  public error = error;
+  public enhancedTasks = enhancedTasks;
+  public filteredTasks = filteredTasks;
+  public activeFilter = activeFilter;
+  public currentUserIdStore = currentUserId;
+  public loadingUsers = loadingUsers;
+  public taskStats = taskStats;
+
+  private constructor() {
+    // Subscribe to currentUserId changes
+    currentUserId.subscribe((userId) => {
+      this.currentUserId = userId;
+      if (userId) {
+        this.startTaskStream(userId);
+      } else {
+        this.stopTaskStream();
+      }
+    });
+
+    // Subscribe to enhancedTasks changes to update filteredTasks
+    enhancedTasks.subscribe((tasks) => {
+      this.updateFilteredTasks(tasks);
+    });
+
+    // Subscribe to activeFilter changes to update filteredTasks
+    activeFilter.subscribe(() => {
+      enhancedTasks.subscribe((tasks) => {
+        this.updateFilteredTasks(tasks);
+      });
+    });
+  }
+
+  public static getInstance(): TaskStore {
+    if (!TaskStore.instance) {
+      TaskStore.instance = new TaskStore();
+    }
+    return TaskStore.instance;
+  }
+
+  private startTaskStream(userId: string): void {
+    // Stop existing stream if any
+    this.stopTaskStream();
+
+    const callbacks: TaskStreamCallbacks = {
+      onTasksUpdate: (newTasks: Task[]) => {
+        tasks.set(newTasks);
+        this.enhanceTasksWithUserData(newTasks);
+        error.set(null);
+      },
+      onError: (err: Error) => {
+        console.error('Task stream error:', err);
+        error.set(err.message);
+        loading.set(false);
+      },
+      onLoadingChange: (isLoading: boolean) => {
+        loading.set(isLoading);
+      }
+    };
+
+    this.streamId = TaskStreamService.subscribeToUserTasksIncludingCreated(userId, callbacks);
+    activeStreamId.set(this.streamId);
+  }
+
+  private stopTaskStream(): void {
+    if (this.streamId) {
+      TaskStreamService.unsubscribe(this.streamId);
+      this.streamId = null;
+      activeStreamId.set(null);
+    }
+  }
+
+  private async enhanceTasksWithUserData(tasks: Task[]): Promise<void> {
+    if (tasks.length === 0) {
+      enhancedTasks.set([]);
+      return;
+    }
+
+    loadingUsers.set(true);
+    
+    try {
+      const enhancedTasksList: UITask[] = [];
+      
+      // Get unique user IDs from all tasks
+      const userIds = new Set<string>();
+      tasks.forEach(task => {
+        if (task.createdBy) userIds.add(task.createdBy);
+        if (task.assignedTo) {
+          task.assignedTo.forEach(id => userIds.add(id));
+        }
+      });
+
+      // Fetch all users in parallel
+      const users = await getUsersByIds(Array.from(userIds));
+      const userMap = new Map(users.map(user => [user.id, user]));
+
+      // Enhance each task with user data
+      for (const task of tasks) {
+        const createdByUser = task.createdBy ? userMap.get(task.createdBy) : null;
+        const assignedUsers = task.assignedTo?.map(id => userMap.get(id)).filter(Boolean) || [];
+
+        const enhancedTask: UITask = {
+          ...task,
+          startDate: task.startedDate ? task.startedDate.toISOString() : '',
+          isLinked: false,
+          attachments: 0,
+          createdByUser: createdByUser ? {
+            name: createdByUser.name,
+            avatar: createdByUser.avatar
+          } : { name: 'Unknown User', avatar: undefined },
+          mentions: [],
+          assignedTo: task.assignedTo || [],
+          description: task.description || '',
+          priority: task.priority || 'medium'
+        };
+
+        enhancedTasksList.push(enhancedTask);
+      }
+
+      enhancedTasks.set(enhancedTasksList);
+    } catch (err) {
+      console.error('Error enhancing tasks with user data:', err);
+      // Fallback to basic conversion
+      const fallbackTasks: UITask[] = tasks.map(task => ({
+        ...task,
+        startDate: task.startedDate ? task.startedDate.toISOString() : '',
+        isLinked: false,
+        attachments: 0,
+        createdByUser: { name: 'Unknown User', avatar: undefined },
+        mentions: [],
+        assignedTo: task.assignedTo || [],
+        description: task.description || '',
+        priority: task.priority || 'medium'
+      }));
+      enhancedTasks.set(fallbackTasks);
+    } finally {
+      loadingUsers.set(false);
+    }
+  }
+
+  private updateFilteredTasks(tasks: UITask[]): void {
+    const $activeFilter = this.getActiveFilter();
+    const $currentUserId = this.currentUserId;
+
+    let filtered: UITask[];
+
+    switch ($activeFilter) {
+      case 'all':
+        filtered = $currentUserId ? tasks.filter(task => 
+          task.assignedTo?.includes($currentUserId) || task.createdBy === $currentUserId
+        ) : tasks;
+        break;
+      
+      case 'overdue':
+        filtered = tasks.filter(task => 
+          task.dueDate && new Date() > new Date(task.dueDate.getTime() + 24 * 60 * 60 * 1000) && 
+          task.completed === false &&
+          ($currentUserId ? (task.assignedTo?.includes($currentUserId) || task.createdBy === $currentUserId) : true)
+        );
+        break;
+      
+      case 'high-priority':
+        filtered = tasks.filter(task => 
+          task.priority === 'high' && task.completed === false &&
+          ($currentUserId ? (task.assignedTo?.includes($currentUserId) || task.createdBy === $currentUserId) : true)
+        );
+        break;
+      
+      case 'active':
+        filtered = tasks.filter(task => 
+          task.completed === false && 
+          ($currentUserId ? (task.assignedTo?.includes($currentUserId) || task.createdBy === $currentUserId) : true)
+        );
+        break;
+      
+      default:
+        filtered = tasks;
+    }
+
+    filteredTasks.set(filtered);
+  }
+
+  private getActiveFilter(): string {
+    let filter = 'all';
+    activeFilter.subscribe(f => filter = f)();
+    return filter;
+  }
+
+  public setFilter(filter: string): void {
+    activeFilter.set(filter);
+  }
+
+  public setCurrentUserId(userId: string | null): void {
+    currentUserId.set(userId);
+  }
+
+  public getCurrentUserId(): string | null {
+    return this.currentUserId;
+  }
+
+  public destroy(): void {
+    this.stopTaskStream();
+    TaskStreamService.unsubscribeAll();
+  }
+}
+
+// Export singleton instance
+export const taskStore = TaskStore.getInstance();
