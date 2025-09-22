@@ -5,7 +5,6 @@
   import { page } from '$app/stores';
   import DashboardLayout from '$lib/shared/layout/DashboardLayout.svelte';
   import { TaskCard, StatusBadge, PriorityBadge, Button, UserAvatar, TaskDrawer, ConnectionStatus } from '$lib/shared/components';
-  import TaskDebug from '$lib/shared/components/debug/TaskDebug.svelte';
   import { TaskService, UserService, getUserById, getUsersByIds } from '$lib/services';
   import type { Task, UITask, User } from '$lib/shared/models';
   import { currentUserId, setCurrentUserId } from '$lib/stores/userStore';
@@ -382,7 +381,7 @@
   <ConnectionStatus />
   
   <!-- Debug Component -->
-  <TaskDebug />
+  <!-- <TaskDebug /> -->
   
   <div class="space-y-6">
     <!-- Messages -->
