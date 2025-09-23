@@ -224,7 +224,7 @@
           class="w-4 h-4 text-green-600 rounded-full mt-1 flex-shrink-0"
           style="accent-color: rgb(34 197 94); -webkit-appearance: none; appearance: none; border: {(isSelected || isCompleted) ? 'none' : '2px solid rgb(156 163 175)'}; background-color: {(isSelected || isCompleted) ? 'rgb(34 197 94)' : 'rgb(243 244 246)'};"
         />
-        <div class="flex flex-col min-w-0">
+        <div class="flex flex-col min-w-0 w-full">
           <div class="flex items-start space-x-2 flex-1 min-w-0 pl-4 mb-1">
             <div class="flex-1 min-w-0">
               <h3 class="text-lg font-semibold text-gray-900 mb-1 pl-2 {isCompleted ? 'line-through text-gray-500' : ''} w-[90%] leading-tight overflow-hidden" style="display: -webkit-box; -webkit-line-clamp: 1; -webkit-box-orient: vertical;">
@@ -241,7 +241,7 @@
             </div>
           </div>
 
-          <p class="text-gray-600 text-sm leading-relaxed pl-6 overflow-hidden" style="display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical;">
+          <p class="text-gray-600 text-sm leading-relaxed pl-6 overflow-hidden pr-[10%]" style="display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical;">
             {#if task.description && task.description.trim()}
               {#each task.description.split(' ') as word}
                 {#if word.startsWith('@')}
