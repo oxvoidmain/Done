@@ -51,19 +51,16 @@
   
   $effect(() => {
     const unsubscribe = currentUserId.subscribe((id) => {
-      userId = id;
-      // Update the task store with the current user ID
-      taskStore.setCurrentUserId(id);
+      if (userId !== id) {
+        userId = id;
+        // Update the task store with the current user ID
+        taskStore.setCurrentUserId(id);
+      }
     });
     return unsubscribe;
   });
 
   onMount(() => {
-    // Initialize the task store with the current user ID
-    if (userId) {
-      taskStore.setCurrentUserId(userId);
-    }
-
     // Subscribe to store values
     const unsubscribeTasks = taskStore.tasks.subscribe(value => tasks = value);
     const unsubscribeEnhancedTasks = taskStore.enhancedTasks.subscribe(value => enhancedTasks = value);

@@ -83,9 +83,7 @@ export class TaskStore {
 
     // Subscribe to activeFilter changes to update filteredTasks
     activeFilter.subscribe(() => {
-      enhancedTasks.subscribe((tasks) => {
-        this.updateFilteredTasks(tasks);
-      });
+      this.updateFilteredTasks(this.getEnhancedTasks());
     });
   }
 
@@ -112,7 +110,10 @@ export class TaskStore {
         loading.set(false);
       },
       onLoadingChange: (isLoading: boolean) => {
-        loading.set(isLoading);
+        // Only update loading state if we're not in the middle of a user action
+        if (!isUserActionInProgress) {
+          loading.set(isLoading);
+        }
       }
     };
 
@@ -128,12 +129,34 @@ export class TaskStore {
     }
   }
 
+  private userCache = new Map<string, any>();
+  private lastEnhancementHash = '';
+  private enhancementTimeout: NodeJS.Timeout | null = null;
+
   private async enhanceTasksWithUserData(tasks: Task[]): Promise<void> {
     if (tasks.length === 0) {
       enhancedTasks.set([]);
       return;
     }
 
+    // Create a hash of the tasks to check if we need to re-enhance
+    const tasksHash = this.createTasksHash(tasks);
+    if (tasksHash === this.lastEnhancementHash) {
+      return; // No need to re-enhance if tasks haven't changed
+    }
+
+    // Clear any pending enhancement
+    if (this.enhancementTimeout) {
+      clearTimeout(this.enhancementTimeout);
+    }
+
+    // Debounce enhancement to prevent rapid successive calls
+    this.enhancementTimeout = setTimeout(() => {
+      this.performEnhancement(tasks, tasksHash);
+    }, 100);
+  }
+
+  private async performEnhancement(tasks: Task[], tasksHash: string): Promise<void> {
     // Only show loading indicator if we're not in the middle of a user action
     if (!isUserActionInProgress) {
       loadingUsers.set(true);
@@ -151,9 +174,26 @@ export class TaskStore {
         }
       });
 
-      // Fetch all users in parallel
-      const users = await getUsersByIds(Array.from(userIds));
-      const userMap = new Map(users.map(user => [user.id, user]));
+      // Check cache first and only fetch missing users
+      const missingUserIds: string[] = [];
+      const userMap = new Map();
+      
+      for (const userId of userIds) {
+        if (this.userCache.has(userId)) {
+          userMap.set(userId, this.userCache.get(userId));
+        } else {
+          missingUserIds.push(userId);
+        }
+      }
+
+      // Fetch only missing users
+      if (missingUserIds.length > 0) {
+        const users = await getUsersByIds(missingUserIds);
+        users.forEach(user => {
+          this.userCache.set(user.id, user);
+          userMap.set(user.id, user);
+        });
+      }
 
       // Enhance each task with user data
       for (const task of tasks) {
@@ -179,6 +219,7 @@ export class TaskStore {
       }
 
       enhancedTasks.set(enhancedTasksList);
+      this.lastEnhancementHash = tasksHash;
     } catch (err) {
       console.error('Error enhancing tasks with user data:', err);
       // Fallback to basic conversion
@@ -200,6 +241,16 @@ export class TaskStore {
         loadingUsers.set(false);
       }
     }
+  }
+
+  private createTasksHash(tasks: Task[]): string {
+    return tasks.map(task => `${task.id}-${task.updatedAt?.getTime()}`).join('|');
+  }
+
+  private getEnhancedTasks(): UITask[] {
+    let currentTasks: UITask[] = [];
+    enhancedTasks.subscribe(tasks => currentTasks = tasks)();
+    return currentTasks;
   }
 
   private updateFilteredTasks(tasks: UITask[]): void {
@@ -266,9 +317,19 @@ export class TaskStore {
     isUserActionInProgress = inProgress;
   }
 
+  public clearUserCache(): void {
+    this.userCache.clear();
+    this.lastEnhancementHash = '';
+    if (this.enhancementTimeout) {
+      clearTimeout(this.enhancementTimeout);
+      this.enhancementTimeout = null;
+    }
+  }
+
   public destroy(): void {
     this.stopTaskStream();
     TaskStreamService.unsubscribeAll();
+    this.clearUserCache();
   }
 }
 

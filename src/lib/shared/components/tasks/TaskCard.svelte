@@ -173,7 +173,7 @@
      ondragend={onDragEnd}>
   
   <!-- More menu button - positioned absolutely in top right -->
-  <div class="absolute top-3 right-3 more-menu" bind:this={moreMenuRef}>
+  <div class="absolute top-3 right-1 more-menu" bind:this={moreMenuRef}>
     <button 
       onclick={toggleMoreMenu}
       class="p-1 text-gray-500 hover:text-gray-700 hover:bg-gray-200 rounded-full transition-colors duration-200"
@@ -258,7 +258,7 @@
     </div>
 
     <!-- Right side: All metadata labels -->
-    <div class="flex flex-col space-y-3 h-full py-4 w-[60%] flex-shrink-0 justify-center">
+    <div class="flex flex-col space-y-3 h-full py-4 w-[50%] flex-shrink-0 justify-center">
       <!-- Top row: Priority, Linked to, Progress -->
       <div class="flex items-center space-x-2">
         <div class="flex items-center px-3 py-1 bg-white text-gray-700 rounded-full text-xs font-medium">
