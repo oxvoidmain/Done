@@ -11,9 +11,15 @@ export const NAVIGATION_ICONS = {
   vendorLoop: 'material-symbols:autorenew',
   adHoc: 'material-symbols:schedule',
   constraintBuster: 'material-symbols:flash-on',
-  development: 'material-symbols:settings',
+  development: 'material-symbols:build',
   chevronDown: 'material-symbols:keyboard-arrow-down',
-  handshake: 'material-symbols:handshake-outline'
+  chevronUp: 'material-symbols:keyboard-arrow-up',
+  handshake: 'material-symbols:handshake-outline',
+  settings: 'material-symbols:settings',
+  prospects: 'material-symbols:person-search',
+  newClients: 'material-symbols:person-add',
+  clientSatisfaction: 'material-symbols:thumb-up',
+  marketingCampaigns: 'material-symbols:campaign'
 } as const;
 
 // Task and UI Icons

@@ -7,7 +7,7 @@
   
   let {
     title = 'Page Title',
-    activePage = 'dashboard',
+    activePage = $bindable('dashboard'),
     activeFilter = $bindable('all'),
     filters = [
       { id: 'all', label: 'All Tasks' },
@@ -27,6 +27,35 @@
     children: any;
     onFilterChange?: (event: CustomEvent) => void;
   } = $props();
+
+  // Automatically determine activePage based on current route
+  const currentPath = $derived($page.url.pathname);
+  $effect(() => {
+    const path = currentPath;
+    if (path === '/') {
+      activePage = 'dashboard';
+    } else if (path.startsWith('/tasks')) {
+      activePage = 'tasks';
+    } else if (path.startsWith('/goals')) {
+      activePage = 'goals';
+    } else if (path.startsWith('/projects')) {
+      activePage = 'projects';
+    } else if (path.startsWith('/decisions')) {
+      activePage = 'decisions';
+    } else if (path.startsWith('/sop-vault')) {
+      activePage = 'sop-vault';
+    } else if (path.startsWith('/vendor-loop')) {
+      activePage = 'vendor-loop';
+    } else if (path.startsWith('/ad-hoc')) {
+      activePage = 'ad-hoc';
+    } else if (path.startsWith('/constraint-buster')) {
+      activePage = 'constraint-buster';
+    } else if (path.startsWith('/settings')) {
+      activePage = 'settings';
+    } else if (path.startsWith('/development/')) {
+      activePage = 'development';
+    }
+  });
 
   // Check if current route is task-related
   const isTaskRoute = $derived($page.url.pathname.startsWith('/tasks') || $page.url.pathname.startsWith('/components/tasks'));
