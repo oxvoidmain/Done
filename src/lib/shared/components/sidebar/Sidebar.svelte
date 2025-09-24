@@ -20,7 +20,7 @@
   </div>
 
   <!-- Navigation Menu -->
-  <div class="space-y-2 flex-1 overflow-y-auto max-h-[calc(100vh-16rem)] px-6">
+  <div class="space-y-2 flex-1 overflow-y-auto max-h-[calc(100vh-16.5rem)] px-6">
     <a
       href="/"
       class="flex items-center px-3 py-2 text-gray-700 rounded-lg transition-colors {activePage ===
