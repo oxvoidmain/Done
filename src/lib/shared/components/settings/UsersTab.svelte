@@ -1,10 +1,20 @@
 <script lang="ts">
+  import { onMount } from 'svelte';
+  import EditUser from './EditUser.svelte';
+
   // Mock data
   let users = [
     { id: 1, name: 'Jenny Armstrong', selected: false },
     { id: 2, name: 'Mark Dudder', selected: false },
     { id: 3, name: 'Derek Johnson', selected: false }
   ];
+
+  // Dropdown state management
+  let openDropdown: string | null = null;
+  
+  // EditUser modal state
+  let showEditUser = false;
+  let selectedUser: { id: number; name: string } | null = null;
 
   // Select all functionality
   $: selectAllChecked = users.length > 0 && users.every(user => user.selected);
@@ -30,6 +40,54 @@
         : user
     );
   }
+
+  function toggleDropdown(dropdownId: string) {
+    openDropdown = openDropdown === dropdownId ? null : dropdownId;
+  }
+
+  function closeDropdown() {
+    openDropdown = null;
+  }
+
+  function handleEditUser(userId: number) {
+    const user = users.find(u => u.id === userId);
+    if (user) {
+      selectedUser = user;
+      showEditUser = true;
+    }
+    closeDropdown();
+  }
+
+  function handleRemoveUser(userId: number) {
+    // Remove user from the list
+    users = users.filter(user => user.id !== userId);
+    closeDropdown();
+  }
+  
+  function handleEditUserClose() {
+    showEditUser = false;
+    selectedUser = null;
+  }
+  
+  function handleEditUserSave(event: CustomEvent) {
+    console.log('User permissions saved:', event.detail);
+    // Here you would typically update the user's permissions in your data store
+    showEditUser = false;
+    selectedUser = null;
+  }
+
+  // Close dropdown when clicking outside
+  onMount(() => {
+    function handleClickOutside(event: MouseEvent) {
+      const target = event.target as HTMLElement;
+      if (!target.closest('.dropdown-container')) {
+        closeDropdown();
+      }
+    }
+
+    document.addEventListener('click', handleClickOutside);
+    return () => document.removeEventListener('click', handleClickOutside);
+  });
 </script>
 
 <div class="space-y-6">
@@ -68,12 +126,51 @@
           >
           <span class="font-medium text-gray-900">{user.name}</span>
         </div>
-        <button class="p-1 hover:bg-gray-100 rounded" aria-label="User options">
-          <svg class="w-4 h-4 text-gray-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 5v.01M12 12v.01M12 19v.01M12 6a1 1 0 110-2 1 1 0 010 2zm0 7a1 1 0 110-2 1 1 0 010 2zm0 7a1 1 0 110-2 1 1 0 010 2z"></path>
-          </svg>
-        </button>
+        <div class="relative dropdown-container">
+          <button 
+            on:click={() => toggleDropdown(`user-${user.id}`)}
+            class="p-1 hover:bg-gray-100 rounded" 
+            aria-label="User options"
+          >
+            <svg class="w-4 h-4 text-gray-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 5v.01M12 12v.01M12 19v.01M12 6a1 1 0 110-2 1 1 0 010 2zm0 7a1 1 0 110-2 1 1 0 010 2zm0 7a1 1 0 110-2 1 1 0 010 2z"></path>
+            </svg>
+          </button>
+          
+          {#if openDropdown === `user-${user.id}`}
+            <div class="absolute right-0 top-8 bg-white border border-gray-200 rounded-lg shadow-lg py-1 z-10 min-w-[180px]">
+              <button 
+                on:click={() => handleEditUser(user.id)}
+                class="w-full px-4 py-2 text-left text-sm text-gray-700 hover:bg-gray-50 flex items-center space-x-2"
+              >
+                <svg class="w-4 h-4 text-gray-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"></path>
+                </svg>
+                <span>Edit Permissions</span>
+              </button>
+              <button 
+                on:click={() => handleRemoveUser(user.id)}
+                class="w-full px-4 py-2 text-left text-sm text-red-600 hover:bg-red-50 flex items-center space-x-2"
+              >
+                <svg class="w-4 h-4 text-red-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"></path>
+                </svg>
+                <span>Remove User</span>
+              </button>
+            </div>
+          {/if}
+        </div>
       </div>
     {/each}
   </div>
+  
+  <!-- EditUser Modal -->
+  {#if selectedUser}
+    <EditUser 
+      bind:isOpen={showEditUser}
+      userName={selectedUser.name}
+      on:close={handleEditUserClose}
+      on:save={handleEditUserSave}
+    />
+  {/if}
 </div>
