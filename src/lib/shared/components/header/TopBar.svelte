@@ -1,6 +1,7 @@
 <script lang="ts">
   import { authStore } from '$lib/stores/authStore';
   import { createEventDispatcher } from 'svelte';
+  import FilterSelect from '../filters/FilterSelect.svelte';
   
   const dispatch = createEventDispatcher();
   
@@ -18,7 +19,6 @@
   ];
   
   let showUserMenu = false;
-  let showFilterDropdown = false;
   
   async function handleLogout() {
     try {
@@ -31,12 +31,10 @@
   
   function handleClickOutside() {
     showUserMenu = false;
-    showFilterDropdown = false;
   }
   
   function handleFilterChange(filterId: string) {
     activeFilter = filterId;
-    showFilterDropdown = false;
     dispatch('filterChange', { filterId });
   }
 </script>
@@ -63,45 +61,13 @@
         </button>
       {/if}
 
-      <!-- Filter Dropdown -->
-      <div class="relative">
-        <button 
-          class="bg-blue-600 text-white ml-1 px-4 py-2 rounded-lg hover:bg-blue-700 transition-colors flex items-center space-x-2"
-          on:click|stopPropagation={() => showFilterDropdown = !showFilterDropdown}
-        >
-          <span>{filters.find(f => f.id === activeFilter)?.label || 'All Tasks'}</span>
-          <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"></path>
-          </svg>
-        </button>
-        
-        <!-- Dropdown Menu -->
-        {#if showFilterDropdown}
-          <div 
-            class="absolute left-0 mt-2 w-48 bg-white rounded-md shadow-lg border border-gray-200 z-50" 
-            on:click|stopPropagation
-            on:keydown|stopPropagation
-            role="menu"
-            tabindex="-1"
-          >
-            <div class="py-1">
-              {#each filters as filter}
-                <button
-                  on:click={() => handleFilterChange(filter.id)}
-                  class="block w-full text-left px-4 py-2 text-sm text-gray-700 hover:bg-gray-100 transition-colors {activeFilter === filter.id ? 'bg-blue-50 text-blue-700' : ''}"
-                  role="menuitem"
-                >
-                  {filter.label}
-                  {#if filter.count !== undefined}
-                    <span class="ml-2 px-1.5 py-0.5 text-xs bg-gray-200 text-gray-600 rounded-full">
-                      {filter.count}
-                    </span>
-                  {/if}
-                </button>
-              {/each}
-            </div>
-          </div>
-        {/if}
+      <!-- Filter Select -->
+      <div class="ml-1">
+        <FilterSelect 
+          {activeFilter} 
+          {filters} 
+          on:filterChange={(e) => handleFilterChange(e.detail.filterId)}
+        />
       </div>
     {/if}
   </div>
