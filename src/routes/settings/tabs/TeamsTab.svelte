@@ -1,4 +1,6 @@
 <script lang="ts">
+  import { onMount } from 'svelte';
+
   // Mock data
   let teams = [
     {
@@ -25,6 +27,9 @@
     }
   ];
 
+  // Dropdown state management
+  let openDropdown: string | null = null;
+
   function toggleTeamExpansion(teamId: number) {
     const team = teams.find(t => t.id === teamId);
     if (team) {
@@ -32,6 +37,37 @@
       teams = [...teams]; // Trigger reactivity
     }
   }
+
+  function toggleDropdown(dropdownId: string) {
+    openDropdown = openDropdown === dropdownId ? null : dropdownId;
+  }
+
+  function closeDropdown() {
+    openDropdown = null;
+  }
+
+  function handleModifyPermissions(type: 'team' | 'user', id: number) {
+    console.log(`Modify permissions for ${type} ${id}`);
+    closeDropdown();
+  }
+
+  function handleRemoveUser(type: 'team' | 'user', id: number) {
+    console.log(`Remove ${type} ${id}`);
+    closeDropdown();
+  }
+
+  // Close dropdown when clicking outside
+  onMount(() => {
+    function handleClickOutside(event: MouseEvent) {
+      const target = event.target as HTMLElement;
+      if (!target.closest('.dropdown-container')) {
+        closeDropdown();
+      }
+    }
+
+    document.addEventListener('click', handleClickOutside);
+    return () => document.removeEventListener('click', handleClickOutside);
+  });
 </script>
 
 <div class="space-y-6">
@@ -70,11 +106,40 @@
                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"></path>
               </svg>
             </button>
-            <button class="p-1 hover:bg-gray-100 rounded" aria-label="Team options">
-              <svg class="w-4 h-4 text-gray-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 5v.01M12 12v.01M12 19v.01M12 6a1 1 0 110-2 1 1 0 010 2zm0 7a1 1 0 110-2 1 1 0 010 2zm0 7a1 1 0 110-2 1 1 0 010 2z"></path>
-              </svg>
-            </button>
+            <div class="relative dropdown-container">
+              <button 
+                on:click={() => toggleDropdown(`team-${team.id}`)}
+                class="p-1 hover:bg-gray-100 rounded" 
+                aria-label="Team options"
+              >
+                <svg class="w-4 h-4 text-gray-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 5v.01M12 12v.01M12 19v.01M12 6a1 1 0 110-2 1 1 0 010 2zm0 7a1 1 0 110-2 1 1 0 010 2zm0 7a1 1 0 110-2 1 1 0 010 2z"></path>
+                </svg>
+              </button>
+              
+              {#if openDropdown === `team-${team.id}`}
+                <div class="absolute right-0 top-8 bg-white border border-gray-200 rounded-lg shadow-lg py-1 z-10 min-w-[180px]">
+                  <button 
+                    on:click={() => handleModifyPermissions('team', team.id)}
+                    class="w-full px-4 py-2 text-left text-sm text-gray-700 hover:bg-gray-50 flex items-center space-x-2"
+                  >
+                    <svg class="w-4 h-4 text-gray-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                      <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"></path>
+                    </svg>
+                    <span>Modify Permissions</span>
+                  </button>
+                  <button 
+                    on:click={() => handleRemoveUser('team', team.id)}
+                    class="w-full px-4 py-2 text-left text-sm text-red-600 hover:bg-red-50 flex items-center space-x-2"
+                  >
+                    <svg class="w-4 h-4 text-red-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                      <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"></path>
+                    </svg>
+                    <span>Remove Team</span>
+                  </button>
+                </div>
+              {/if}
+            </div>
           </div>
         </div>
 
@@ -84,11 +149,40 @@
             {#each team.members as member}
               <div class="flex items-center justify-between px-4 py-3">
                 <span class="text-gray-700">{member.name}</span>
-                <button class="p-1 hover:bg-gray-100 rounded" aria-label="User options">
-                  <svg class="w-4 h-4 text-gray-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 5v.01M12 12v.01M12 19v.01M12 6a1 1 0 110-2 1 1 0 010 2zm0 7a1 1 0 110-2 1 1 0 010 2zm0 7a1 1 0 110-2 1 1 0 010 2z"></path>
-                  </svg>
-                </button>
+                <div class="relative dropdown-container">
+                  <button 
+                    on:click={() => toggleDropdown(`user-${member.id}`)}
+                    class="p-1 hover:bg-gray-100 rounded" 
+                    aria-label="User options"
+                  >
+                    <svg class="w-4 h-4 text-gray-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                      <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 5v.01M12 12v.01M12 19v.01M12 6a1 1 0 110-2 1 1 0 010 2zm0 7a1 1 0 110-2 1 1 0 010 2zm0 7a1 1 0 110-2 1 1 0 010 2z"></path>
+                    </svg>
+                  </button>
+                  
+                  {#if openDropdown === `user-${member.id}`}
+                    <div class="absolute right-0 top-8 bg-white border border-gray-200 rounded-lg shadow-lg py-1 z-10 min-w-[180px]">
+                      <button 
+                        on:click={() => handleModifyPermissions('user', member.id)}
+                        class="w-full px-4 py-2 text-left text-sm text-gray-700 hover:bg-gray-50 flex items-center space-x-2"
+                      >
+                        <svg class="w-4 h-4 text-gray-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"></path>
+                        </svg>
+                        <span>Modify Permissions</span>
+                      </button>
+                      <button 
+                        on:click={() => handleRemoveUser('user', member.id)}
+                        class="w-full px-4 py-2 text-left text-sm text-red-600 hover:bg-red-50 flex items-center space-x-2"
+                      >
+                        <svg class="w-4 h-4 text-red-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"></path>
+                        </svg>
+                        <span>Remove User</span>
+                      </button>
+                    </div>
+                  {/if}
+                </div>
               </div>
             {/each}
           </div>
