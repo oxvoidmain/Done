@@ -258,7 +258,7 @@
     </div>
 
     <!-- Right side: All metadata labels -->
-    <div class="flex flex-col space-y-3 h-full py-4 w-[55%] flex-shrink-0 justify-center">
+    <div class="flex flex-col space-y-3 h-full py-4 w-[60%] flex-shrink-0 justify-center">
       <!-- Top row: Priority, Linked to, Progress -->
       <div class="flex items-center space-x-2">
         <div class="flex items-center px-3 py-1 bg-white text-gray-700 rounded-full text-xs font-medium">
@@ -287,7 +287,7 @@
         </div>
         {#if isCompleted && task.dateCompleted}
           <div class="px-3 py-1 bg-green-200 text-green-700 rounded-full text-xs font-medium border border-green-200">
-            Completed {(() => {
+            Done {(() => {
               try {
                 return task.dateCompleted.toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' });
               } catch {
@@ -300,15 +300,6 @@
 
       <!-- Bottom row: Status, Attachments, Assigned to, Created by -->
       <div class="flex items-center space-x-2">
-        <!-- Priority -->
-        <span class="px-3 py-1 rounded-full text-xs font-medium text-white {
-          task.priority === 'high' ? 'bg-blue-800' : 
-          task.priority === 'medium' ? 'bg-blue-500' : 
-          'bg-blue-300'
-        }">
-          {(task.priority || 'Medium').charAt(0).toUpperCase() + (task.priority || 'Medium').slice(1).toLowerCase()}
-        </span>
-
         <!-- Status -->
         <button class="flex items-center px-3 py-1 rounded-full text-xs font-medium { task.completed ? 'bg-green-200 text-green-700' : (statusConfig[task.status]?.color || 'bg-gray-100 text-gray-700')}">
           {#if task.completed}
@@ -329,8 +320,17 @@
           {task.completed ? 'Completed' : statusConfig[task.status]?.label || 'Not Started'}
         </button>
 
+        <!-- Priority -->
+        <span class="px-3 py-1 rounded-full text-xs font-medium text-white {
+          task.priority === 'high' ? 'bg-blue-800' : 
+          task.priority === 'medium' ? 'bg-blue-500' : 
+          'bg-blue-300'
+        }">
+          {(task.priority || 'Medium').charAt(0).toUpperCase() + (task.priority || 'Medium').slice(1).toLowerCase()}
+        </span>
+
         <!-- Assigned to -->
-        <div class="flex items-center px-3 py-1 bg-[#2e5283] text-white rounded-full text-xs font-medium">
+        <div class="flex items-center px-3 py-1 bg-[#306aba] text-white rounded-full text-xs font-medium">
           <div class="flex -space-x-3 mr-2">
             {#each (assignedUsers || []).slice(0, 3) as user, index}
               <div class="w-5 h-5 bg-gray-300 rounded-full flex items-center justify-center text-xs font-medium text-gray-700">
@@ -357,15 +357,22 @@
         </div>
 
         <!-- Attachments -->
-        {#if task.attachments > 0}
+        <!-- {#if task.attachments > 0}
           <button class="flex items-center px-3 py-1 bg-[#306aba] text-white rounded-full text-xs font-medium">
             <svg class="w-3 h-3 mr-1" fill="none" stroke="currentColor" viewBox="0 0 24 24">
               <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15.172 7l-6.586 6.586a2 2 0 102.828 2.828l6.414-6.586a4 4 0 00-5.656-5.656l-6.415 6.585a6 6 0 108.486 8.486L20.5 13"></path>
             </svg>
             {task.attachments} Attachments
           </button>
-        {/if}
-
+        {/if} -->
+        <!-- {#if task.attachments > 0} -->
+        <button class="flex items-center px-3 py-1 bg-[#2e5283] text-white rounded-full text-xs font-medium">
+          <svg class="w-3 h-3 mr-1" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15.172 7l-6.586 6.586a2 2 0 102.828 2.828l6.414-6.586a4 4 0 00-5.656-5.656l-6.415 6.585a6 6 0 108.486 8.486L20.5 13"></path>
+          </svg>
+          Attachments 1
+        </button>
+        <!-- {/if} -->
         <!-- Created by -->
         <!-- <div class="flex items-center px-3 py-1 bg-[#2e5283] text-white rounded-full text-xs font-medium">
           {#if task.createdByUser?.avatar}
