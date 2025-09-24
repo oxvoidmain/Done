@@ -1,5 +1,6 @@
 <script lang="ts">
   import { onMount } from 'svelte';
+  import EditUser from './EditUser.svelte';
 
   // Mock data
   let teams = [
@@ -32,6 +33,10 @@
 
   // Dropdown state management
   let openDropdown: string | null = null;
+  
+  // EditUser modal state
+  let showEditUser = false;
+  let selectedUser: { id: number; name: string } | null = null;
 
   // Select all functionality
   $: selectAllChecked = teams.length > 0 && teams.every(team => team.selected);
@@ -75,13 +80,38 @@
   }
 
   function handleModifyPermissions(type: 'team' | 'user', id: number) {
-    console.log(`Modify permissions for ${type} ${id}`);
+    if (type === 'user') {
+      // Find the user in teams
+      for (const team of teams) {
+        const user = team.members.find(member => member.id === id);
+        if (user) {
+          selectedUser = user;
+          showEditUser = true;
+          break;
+        }
+      }
+    } else {
+      // For team permissions, you might want to create a separate EditTeam component
+      console.log(`Modify permissions for team ${id}`);
+    }
     closeDropdown();
   }
 
   function handleRemoveUser(type: 'team' | 'user', id: number) {
     console.log(`Remove ${type} ${id}`);
     closeDropdown();
+  }
+  
+  function handleEditUserClose() {
+    showEditUser = false;
+    selectedUser = null;
+  }
+  
+  function handleEditUserSave(event: CustomEvent) {
+    console.log('User permissions saved:', event.detail);
+    // Here you would typically update the user's permissions in your data store
+    showEditUser = false;
+    selectedUser = null;
   }
 
   // Close dropdown when clicking outside
@@ -98,7 +128,7 @@
   });
 </script>
 
-<div class="space-y-6">
+<div>
   <div class="flex items-center justify-start gap-4">
     <h3 class="text-lg font-semibold text-gray-900">Teams</h3>
     <button class="bg-blue-500 text-white rounded-full p-2 hover:bg-blue-600 transition-colors" aria-label="Add new team">
@@ -109,7 +139,7 @@
   </div>
 
   <!-- Select All Checkbox -->
-  <div class="flex items-center">
+  <div class="mt-4 flex items-center">
     <input 
       type="checkbox" 
       id="select-all" 
@@ -230,4 +260,14 @@
       </div>
     {/each}
   </div>
+  
+  <!-- EditUser Modal -->
+  {#if selectedUser}
+    <EditUser 
+      bind:isOpen={showEditUser}
+      userName={selectedUser.name}
+      on:close={handleEditUserClose}
+      on:save={handleEditUserSave}
+    />
+  {/if}
 </div>

@@ -28,4 +28,7 @@ export { default as LinkIndicator } from './shared/LinkIndicator.svelte';
 export { default as DragHandle } from './shared/DragHandle.svelte';
 
 // Loading components
-export { default as ConnectionStatus } from './loading/ConnectionStatus.svelte'; 
+export { default as ConnectionStatus } from './loading/ConnectionStatus.svelte';
+
+// Settings components
+export { default as EditUser } from './settings/EditUser.svelte'; 

@@ -1,10 +1,10 @@
 <script lang="ts">
   import DashboardLayout from '$lib/shared/layout/DashboardLayout.svelte';
-  import MyAccountTab from './tabs/MyAccountTab.svelte';
-  import BusinessTab from './tabs/BusinessTab.svelte';
-  import TeamsTab from './tabs/TeamsTab.svelte';
-  import UsersTab from './tabs/UsersTab.svelte';
-  import BillingTab from './tabs/BillingTab.svelte';
+  import MyAccountTab from '../../lib/shared/components/settings/MyAccountTab.svelte';
+  import BusinessTab from '../../lib/shared/components/settings/BusinessTab.svelte';
+  import TeamsTab from '../../lib/shared/components/settings/TeamsTab.svelte';
+  import UsersTab from '../../lib/shared/components/settings/UsersTab.svelte';
+  import BillingTab from '../../lib/shared/components/settings/BillingTab.svelte';
 
   // Tab configuration
   const tabs = [
