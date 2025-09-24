@@ -13,6 +13,9 @@ export const activeStreamId = writable<string | null>(null);
 export const enhancedTasks = writable<UITask[]>([]);
 export const loadingUsers = writable<boolean>(false);
 
+// Flag to track when we're performing user-initiated actions (create/update)
+let isUserActionInProgress = false;
+
 // Filtered tasks based on current filter
 export const filteredTasks = writable<UITask[]>([]);
 export const activeFilter = writable<string>('all');
@@ -131,7 +134,10 @@ export class TaskStore {
       return;
     }
 
-    loadingUsers.set(true);
+    // Only show loading indicator if we're not in the middle of a user action
+    if (!isUserActionInProgress) {
+      loadingUsers.set(true);
+    }
     
     try {
       const enhancedTasksList: UITask[] = [];
@@ -189,7 +195,10 @@ export class TaskStore {
       }));
       enhancedTasks.set(fallbackTasks);
     } finally {
-      loadingUsers.set(false);
+      // Only clear loading if we're not in the middle of a user action
+      if (!isUserActionInProgress) {
+        loadingUsers.set(false);
+      }
     }
   }
 
@@ -251,6 +260,10 @@ export class TaskStore {
 
   public getCurrentUserId(): string | null {
     return this.currentUserId;
+  }
+
+  public setUserActionInProgress(inProgress: boolean): void {
+    isUserActionInProgress = inProgress;
   }
 
   public destroy(): void {

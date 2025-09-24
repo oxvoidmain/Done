@@ -14,7 +14,7 @@ import {
   serverTimestamp,
   Timestamp
 } from 'firebase/firestore';
-import { tasks } from '$lib/stores/taskStore';
+import { tasks, taskStore } from '$lib/stores/taskStore';
 
 import { FIREBASE_COLLECTIONS } from '$lib/shared/constants/firebase';
 
@@ -328,6 +328,9 @@ export class TaskService {
         };
       }
 
+      // Set user action flag to prevent loading indicator
+      taskStore.setUserActionInProgress(true);
+
       // Get count of tasks created by this user to auto-generate orderId
       const userTasksQuery = query(
         collection(db, COLLECTION_NAME),
@@ -388,6 +391,9 @@ export class TaskService {
         success: false,
         error: error instanceof Error ? error.message : 'Failed to create task'
       };
+    } finally {
+      // Clear user action flag
+      taskStore.setUserActionInProgress(false);
     }
   }
 
@@ -404,6 +410,9 @@ export class TaskService {
           error: 'Task ID is required'
         };
       }
+
+      // Set user action flag to prevent loading indicator
+      taskStore.setUserActionInProgress(true);
 
       // First, get the existing task to ensure it exists and preserve userId
       existingTask = await this.getTask(id);
@@ -461,6 +470,9 @@ export class TaskService {
         success: false,
         error: error instanceof Error ? error.message : 'Failed to update task'
       };
+    } finally {
+      // Clear user action flag
+      taskStore.setUserActionInProgress(false);
     }
   }
 

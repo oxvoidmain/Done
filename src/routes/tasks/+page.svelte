@@ -421,8 +421,7 @@
         </div>
       {:else if loadingUsers}
         <div class="text-center py-4">
-          <div class="animate-spin rounded-full h-6 w-6 border-b-2 border-green-600 mx-auto"></div>
-          <p class="mt-2 text-sm text-gray-600">Loading user information...</p>
+          <div class="animate-spin rounded-full h-6 w-6 border-b-2 border-blue-600 mx-auto"></div>
         </div>
         {#each filteredTasks as task}
           <TaskCard 
