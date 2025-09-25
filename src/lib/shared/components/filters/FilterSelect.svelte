@@ -47,7 +47,7 @@
   <!-- Dropdown Menu -->
   {#if showDropdown}
     <div 
-      class="absolute left-0 top-full mt-1 p-1 w-full bg-white rounded-lg shadow-lg border border-gray-200 z-50"
+      class="absolute left-0 top-full p-1 w-full bg-white rounded-lg shadow-lg border border-gray-200 z-50"
       on:click|stopPropagation
       on:keydown|stopPropagation
       role="menu"
@@ -58,13 +58,13 @@
           {#if filter.id !== activeFilter}
             <button
               on:click={() => handleFilterChange(filter.id)}
-              class="flex items-center justify-between rounded-md px-4 py-3 my-0.5 text-left w-full bg-gray-100 text-gray-700 hover:bg-gray-200 transition-colors text-sm h-8"
+              class="flex items-center justify-between rounded-md mt-2 px-4 py-3 my-0.5 text-left w-full bg-gray-100 text-gray-700 hover:bg-gray-200 transition-colors text-sm h-8"
               role="menuitem"
             >
               <span class="font-medium">{filter.label}</span>
               
               <!-- Vertical ellipsis for inactive filters -->
-              <svg class="w-4 h-4" fill="currentColor" viewBox="0 0 24 24">
+              <svg class="w-6 h-6" fill="currentColor" viewBox="0 0 24 24">
                 <circle cx="12" cy="6" r="1.5"/>
                 <circle cx="12" cy="12" r="1.5"/>
                 <circle cx="12" cy="18" r="1.5"/>
@@ -73,7 +73,7 @@
           {/if}
         {/each}
          <button
-           class="flex items-center justify-center rounded-md px-4 py-3 my-0.5 text-left w-full bg-gray-100 text-gray-700 hover:bg-gray-200 transition-colors text-sm h-8"
+           class="flex items-center justify-center rounded-md mt-2 px-4 py-3 my-0.5 text-left w-full bg-gray-100 text-gray-700 hover:bg-gray-200 transition-colors text-sm h-8"
            role="menuitem"
          >           
            <!-- Plus icon for All Tasks -->
