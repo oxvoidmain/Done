@@ -62,10 +62,27 @@
   function toggleBusinessSection() {
     businessExpanded = !businessExpanded;
   }
+
+  function handleOverlayClick(event: MouseEvent) {
+    // Close modal when clicking on the overlay (gray background)
+    if (event.target === event.currentTarget) {
+      closeModal();
+    }
+  }
 </script>
 
 {#if isOpen}
-  <div class="fixed right-0 top-0 h-full w-96 shadow-2xl transform transition-transform duration-300 ease-in-out z-50 flex flex-col {isOpen ? 'translate-x-0' : 'translate-x-full'}">
+  <!-- Gray overlay background -->
+  <div 
+    class="fixed inset-0 bg-black bg-opacity-50 z-40 transition-opacity duration-300"
+    on:click={handleOverlayClick}
+    role="button"
+    tabindex="0"
+    on:keydown={(e) => e.key === 'Escape' && closeModal()}
+  ></div>
+  
+  <!-- Modal panel -->
+  <div class="fixed right-0 top-0 h-full w-96 bg-white shadow-2xl transform transition-transform duration-300 ease-in-out z-50 flex flex-col {isOpen ? 'translate-x-0' : 'translate-x-full'}">
     <div class="rounded-lg shadow-xl w-full max-w-md h-full">
       <!-- Header -->
       <div class="flex items-center justify-between p-6 border-b">
