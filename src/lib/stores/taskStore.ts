@@ -326,6 +326,13 @@ export class TaskStore {
     }
   }
 
+  public triggerEnhancement(): void {
+    // Get current tasks and trigger enhancement
+    let currentTasks: Task[] = [];
+    tasks.subscribe(tasks => currentTasks = tasks)();
+    this.enhanceTasksWithUserData(currentTasks);
+  }
+
   public destroy(): void {
     this.stopTaskStream();
     TaskStreamService.unsubscribeAll();

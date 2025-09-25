@@ -351,6 +351,9 @@ export class TaskService {
       // Optimistically add to store for immediate UI feedback
       tasks.update(currentTasks => [optimisticTask, ...currentTasks]);
 
+      // Trigger enhancement of tasks with user data
+      taskStore.triggerEnhancement();
+
       const taskData = {
         ...task,
         orderId,
@@ -374,6 +377,9 @@ export class TaskService {
         return [newTask, ...filtered];
       });
 
+      // Trigger enhancement after adding real task
+      taskStore.triggerEnhancement();
+
       return {
         success: true,
         data: newTask,
@@ -386,6 +392,9 @@ export class TaskService {
       tasks.update(currentTasks => 
         currentTasks.filter(t => !t.id.startsWith('temp-'))
       );
+
+      // Trigger enhancement after removing optimistic task
+      taskStore.triggerEnhancement();
       
       return {
         success: false,
@@ -437,6 +446,9 @@ export class TaskService {
         )
       );
 
+      // Trigger enhancement of tasks with user data
+      taskStore.triggerEnhancement();
+
       const updateData = {
         ...updates,
         updatedAt: serverTimestamp()
@@ -465,6 +477,9 @@ export class TaskService {
           task.id === id ? existingTask.data! : task
         )
       );
+
+      // Trigger enhancement after reverting
+      taskStore.triggerEnhancement();
       
       return {
         success: false,
@@ -636,6 +651,9 @@ export class TaskService {
         currentTasks.filter(task => task.id !== id)
       );
 
+      // Trigger enhancement of tasks with user data
+      taskStore.triggerEnhancement();
+
       await deleteDoc(doc(db, COLLECTION_NAME, id));
 
       return {
@@ -648,6 +666,9 @@ export class TaskService {
       // Revert optimistic deletion on error
       if (existingTask && existingTask.success && existingTask.data) {
         tasks.update(currentTasks => [existingTask.data!, ...currentTasks]);
+        
+        // Trigger enhancement after reverting
+        taskStore.triggerEnhancement();
       }
       
       return {
