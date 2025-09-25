@@ -24,7 +24,7 @@
 </script>
 
 <DashboardLayout title="Settings" activePage="settings">
-  <div class="bg-white max-h-screen">
+  <div class="max-h-screen">
     <!-- Tab Navigation -->
     <div class="px-6 border-b border-gray-200">
       <nav class="flex space-x-8">

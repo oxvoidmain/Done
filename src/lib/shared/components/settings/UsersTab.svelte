@@ -135,7 +135,7 @@
           </button>
           
           {#if openDropdown === `user-${user.id}`}
-            <div class="absolute right-0 top-8 bg-white border border-gray-200 rounded-lg shadow-lg py-1 z-10 min-w-[180px]">
+            <div class="absolute right-0 top-8 border border-gray-200 rounded-lg shadow-lg py-1 z-10 min-w-[180px]">
               <button 
                 on:click={() => handleEditUser(user.id)}
                 class="w-full px-4 py-2 text-left text-sm text-gray-700 hover:bg-gray-50 flex items-center space-x-2"
