@@ -258,7 +258,7 @@
     </div>
 
     <!-- Right side: All metadata labels -->
-    <div class="flex flex-col space-y-3 h-full py-4 w-[50%] flex-shrink-0 justify-center">
+    <div class="flex flex-col space-y-3 h-full py-4 w-[55%] flex-shrink-0 justify-center">
       <!-- Top row: Priority, Linked to, Progress -->
       <div class="flex items-center space-x-2">
         <div class="flex items-center px-3 py-1 bg-white text-gray-700 rounded-full text-xs font-medium">
@@ -333,7 +333,7 @@
         <div class="flex items-center px-3 py-1 bg-[#306aba] text-white rounded-full text-xs font-medium">
           <div class="flex -space-x-3 mr-2">
             {#each (assignedUsers || []).slice(0, 3) as user, index}
-              <div class="w-5 h-5 bg-gray-300 rounded-full flex items-center justify-center text-xs font-medium text-gray-700">
+              <div class="w-4 h-4 bg-gray-300 rounded-full flex items-center justify-center text-xs font-medium text-gray-700">
                 {(user?.name || 'U').charAt(0).toUpperCase()}
               </div>
             {/each}

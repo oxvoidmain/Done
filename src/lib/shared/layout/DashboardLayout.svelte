@@ -85,7 +85,7 @@
     />
 
     <!-- Main Content -->
-    <main class="flex-1 px-6 py-4 overflow-y-auto min-h-0 mb-[12%] sm:mb-[15%] 3xl:mb-[18%]">
+    <main class="flex-1 px-6 py-4 overflow-auto min-h-0 mb-[12%] sm:mb-[15%] 3xl:mb-[18%]">
       {@render children()}
     </main>
   </div>
