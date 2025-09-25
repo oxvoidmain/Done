@@ -163,7 +163,7 @@
               </button>
               
               {#if openDropdown === `team-${team.id}`}
-                <div class="absolute right-0 top-8 border border-gray-200 rounded-lg shadow-lg py-1 z-10 min-w-[180px]">
+                <div class="absolute right-0 top-8 border border-gray-200 rounded-lg shadow-lg py-1 z-10 min-w-[216px] bg-gray-200">
                   <button 
                     on:click={() => handleModifyPermissions('team', team.id)}
                     class="w-full px-4 py-2 text-left text-sm text-gray-700 hover:bg-gray-50 flex items-center space-x-2"
@@ -171,7 +171,7 @@
                     <svg class="w-4 h-4 text-gray-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                       <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"></path>
                     </svg>
-                    <span>Modify Permissions</span>
+                    <span class="whitespace-nowrap">Modify Permissions</span>
                   </button>
                   <button 
                     on:click={() => handleRemoveUser('team', team.id)}
@@ -180,7 +180,7 @@
                     <svg class="w-4 h-4 text-red-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                       <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"></path>
                     </svg>
-                    <span>Remove Team</span>
+                    <span class="whitespace-nowrap">Remove Team</span>
                   </button>
                 </div>
               {/if}
@@ -206,7 +206,7 @@
                   </button>
                   
                   {#if openDropdown === `user-${member.id}`}
-                    <div class="absolute right-0 top-8 border border-gray-200 rounded-lg shadow-lg py-1 z-10 min-w-[180px]">
+                    <div class="absolute right-0 top-8 border border-gray-200 rounded-lg shadow-lg py-1 z-10 min-w-[216px] bg-gray-200">
                       <button 
                         on:click={() => handleModifyPermissions('user', member.id)}
                         class="w-full px-4 py-2 text-left text-sm text-gray-700 hover:bg-gray-50 flex items-center space-x-2"
@@ -214,7 +214,7 @@
                         <svg class="w-4 h-4 text-gray-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                           <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"></path>
                         </svg>
-                        <span>Modify Permissions</span>
+                        <span class="whitespace-nowrap">Modify Permissions</span>
                       </button>
                       <button 
                         on:click={() => handleRemoveUser('user', member.id)}
@@ -223,7 +223,7 @@
                         <svg class="w-4 h-4 text-red-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                           <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"></path>
                         </svg>
-                        <span>Remove User</span>
+                        <span class="whitespace-nowrap">Remove User</span>
                       </button>
                     </div>
                   {/if}

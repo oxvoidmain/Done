@@ -261,13 +261,13 @@
     <div class="flex flex-col space-y-3 h-full py-4 w-[60%] flex-shrink-0 justify-center">
       <!-- Top row: Priority, Linked to, Progress -->
       <div class="flex items-center space-x-2">
-        <div class="flex items-center px-3 py-1 bg-white text-gray-700 rounded-full text-xs font-medium">
+        <div class="flex items-center px-3 py-1 bg-white text-gray-700 rounded-full text-xs font-medium whitespace-nowrap">
           <svg class="w-4 h-4 mr-1" fill="none" stroke="currentColor" viewBox="0 0 24 24">
             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13.828 10.172a4 4 0 00-5.656 0l-4 4a4 4 0 105.656 5.656l1.102-1.101m-.758-4.899a4 4 0 005.656 0l4-4a4 4 0 00-5.656-5.656l-1.1 1.1"></path>
           </svg>
           <span>Linked to</span>
         </div>
-        <div class="px-3 py-1 bg-white text-gray-700 rounded-full text-xs font-medium">
+        <div class="px-3 py-1 bg-white text-gray-700 rounded-full text-xs font-medium whitespace-nowrap">
           Start {(() => {
             try {
               return task.startDate && task.startDate.trim() ? new Date(task.startDate).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' }) : 'Not set';
@@ -276,7 +276,7 @@
             }
           })()}
         </div>
-        <div class="px-3 py-1 {isOverdue() ? 'bg-red-100 text-red-700' : 'bg-blue-100 text-blue-700'} rounded-full text-xs font-medium">
+        <div class="px-3 py-1 {isOverdue() ? 'bg-red-100 text-red-700' : 'bg-blue-100 text-blue-700'} rounded-full text-xs font-medium whitespace-nowrap">
           Due {(() => {
             try {
               return task.dueDate ? task.dueDate.toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' }) : 'Not set';
@@ -286,7 +286,7 @@
           })()}
         </div>
         {#if isCompleted && task.dateCompleted}
-          <div class="px-3 py-1 bg-green-200 text-green-700 rounded-full text-xs font-medium border border-green-200">
+          <div class="px-3 py-1 bg-green-200 text-green-700 rounded-full text-xs font-medium border border-green-200 whitespace-nowrap">
             Done {(() => {
               try {
                 return task.dateCompleted.toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' });
@@ -301,7 +301,7 @@
       <!-- Bottom row: Status, Attachments, Assigned to, Created by -->
       <div class="flex items-center space-x-2">
         <!-- Status -->
-        <button class="flex items-center px-3 py-1 rounded-full text-xs font-medium { task.completed ? 'bg-green-200 text-green-700' : (statusConfig[task.status]?.color || 'bg-gray-100 text-gray-700')}">
+        <button class="flex items-center px-3 py-1 rounded-full text-xs font-medium whitespace-nowrap { task.completed ? 'bg-green-200 text-green-700' : (statusConfig[task.status]?.color || 'bg-gray-100 text-gray-700')}">
           {#if task.completed}
             <div class="w-2 h-2 rounded-full bg-green-300 mr-2"></div>
           {:else if statusConfig[task.status]?.label === 'In Progress'}
@@ -321,7 +321,7 @@
         </button>
 
         <!-- Priority -->
-        <span class="px-3 py-1 rounded-full text-xs font-medium text-white {
+        <span class="px-3 py-1 rounded-full text-xs font-medium text-white whitespace-nowrap {
           task.priority === 'high' ? 'bg-blue-800' : 
           task.priority === 'medium' ? 'bg-blue-500' : 
           'bg-blue-300'
@@ -330,7 +330,7 @@
         </span>
 
         <!-- Assigned to -->
-        <div class="flex items-center px-3 py-1 bg-[#306aba] text-white rounded-full text-xs font-medium">
+        <div class="flex items-center px-3 py-1 bg-[#306aba] text-white rounded-full text-xs font-medium whitespace-nowrap">
           <div class="flex -space-x-3 mr-2">
             {#each (assignedUsers || []).slice(0, 3) as user, index}
               <div class="w-4 h-4 bg-gray-300 rounded-full flex items-center justify-center text-xs font-medium text-gray-700">
@@ -366,7 +366,7 @@
           </button>
         {/if} -->
         <!-- {#if task.attachments > 0} -->
-        <button class="flex items-center px-3 py-1 bg-[#2e5283] text-white rounded-full text-xs font-medium">
+        <button class="flex items-center px-3 py-1 bg-[#2e5283] text-white rounded-full text-xs font-medium whitespace-nowrap">
           <svg class="w-3 h-3 mr-1" fill="none" stroke="currentColor" viewBox="0 0 24 24">
             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15.172 7l-6.586 6.586a2 2 0 102.828 2.828l6.414-6.586a4 4 0 00-5.656-5.656l-6.415 6.585a6 6 0 108.486 8.486L20.5 13"></path>
           </svg>
