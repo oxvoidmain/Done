@@ -3,6 +3,7 @@ export * from './tasks';
 export * from './goals';
 export * from './users';
 export * from './dashboard';
+export * from './settings';
 
 // Utility functions for working with user data
 import { mockUsers } from './users';

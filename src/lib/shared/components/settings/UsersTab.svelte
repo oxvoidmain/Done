@@ -1,20 +1,17 @@
 <script lang="ts">
   import { onMount } from 'svelte';
   import EditUser from './EditUser.svelte';
+  import { settingsUsers, type SettingsUser } from '$lib/data/mock';
 
   // Mock data
-  let users = [
-    { id: 1, name: 'Jenny Armstrong', selected: false },
-    { id: 2, name: 'Mark Dudder', selected: false },
-    { id: 3, name: 'Derek Johnson', selected: false }
-  ];
+  let users: SettingsUser[] = [...settingsUsers];
 
   // Dropdown state management
   let openDropdown: string | null = null;
   
   // EditUser modal state
   let showEditUser = false;
-  let selectedUser: { id: number; name: string } | null = null;
+  let selectedUser: SettingsUser | null = null;
 
   // Select all functionality
   $: selectAllChecked = users.length > 0 && users.every(user => user.selected);

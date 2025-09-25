@@ -1,11 +1,6 @@
 <script lang="ts">
   import { Button } from '$lib/shared/components';
-
-  // Mock data
-  const currentUser = {
-    fullName: 'James Dawson',
-    email: 'jamesdawson@gmail.com'
-  };
+  import { currentUser } from '$lib/data/mock';
 </script>
 
 <div class="space-y-6">

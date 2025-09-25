@@ -1,42 +1,17 @@
 <script lang="ts">
   import { onMount } from 'svelte';
   import EditUser from './EditUser.svelte';
+  import { settingsTeams, type SettingsTeam, type TeamMember } from '$lib/data/mock';
 
   // Mock data
-  let teams = [
-    {
-      id: 1,
-      name: 'Owners Team',
-      expanded: false,
-      selected: false,
-      members: []
-    },
-    {
-      id: 2,
-      name: 'Sales Team',
-      expanded: false,
-      selected: false,
-      members: []
-    },
-    {
-      id: 3,
-      name: 'Marketing Team',
-      expanded: true,
-      selected: false,
-      members: [
-        { id: 1, name: 'Jenny Armstrong' },
-        { id: 2, name: 'Mark Dudder' },
-        { id: 3, name: 'Derek Johnson' }
-      ]
-    }
-  ];
+  let teams: SettingsTeam[] = [...settingsTeams];
 
   // Dropdown state management
   let openDropdown: string | null = null;
   
   // EditUser modal state
   let showEditUser = false;
-  let selectedUser: { id: number; name: string } | null = null;
+  let selectedUser: TeamMember | null = null;
 
   // Select all functionality
   $: selectAllChecked = teams.length > 0 && teams.every(team => team.selected);

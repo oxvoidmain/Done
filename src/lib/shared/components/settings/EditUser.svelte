@@ -3,7 +3,7 @@
   
   const dispatch = createEventDispatcher();
   
-  export let userName = 'Jenny Armstrong';
+  export let userName = '';
   export let isOpen = false;
   
   // Permission states
@@ -11,12 +11,12 @@
   let businessExpanded = false;
   
   let generalEnabled = false;
-  let readEnabled = true;
+  let readEnabled = false;
   let createEnabled = false;
   let editEnabled = false;
   let deleteEnabled = false;
   
-  let businessEnabled = true;
+  let businessEnabled = false;
   
   function closeModal() {
     dispatch('close');
@@ -41,7 +41,7 @@
   }
   
   function toggleGeneral() {
-    generalEnabled = !generalEnabled;
+    // generalEnabled = !generalEnabled;
     if (generalEnabled) {
       readEnabled = true;
       createEnabled = true;
