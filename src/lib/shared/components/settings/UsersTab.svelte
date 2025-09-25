@@ -87,8 +87,8 @@
   });
 </script>
 
-<div class="space-y-6">
-  <div class="flex items-center justify-start gap-4">
+<div>
+  <div class="flex items-center justify-start gap-4 mb-3">
     <h3 class="text-xl font-semibold text-gray-900">Users</h3>
     <button class="bg-blue-500 text-white rounded-full p-1.5 hover:bg-blue-600 transition-colors" aria-label="Add new user">
       <svg class="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -98,7 +98,7 @@
   </div>
 
   <!-- Select All Checkbox -->
-  <div class="flex items-center">
+  <div class="flex items-center border-gray-300 border-solid border-b-2 pb-2">
     <input 
       type="checkbox" 
       id="select-all-users" 
@@ -107,13 +107,13 @@
       indeterminate={selectAllIndeterminate}
       on:change={handleSelectAll}
     >
-    <label for="select-all-users" class="ml-2 text-base font-medium text-gray-700">Select All</label>
+    <label for="select-all-users" class="ml-2 text-base font-medium {selectAllChecked ? 'text-gray-700' : 'text-gray-400'}">Select All</label>
   </div>
 
   <!-- Users List -->
-  <div class="space-y-2">
+  <div class="space-y-0.5">
     {#each users as user}
-      <div class="flex items-center justify-between p-4 border border-gray-200 rounded-lg">
+      <div class="flex items-center justify-between pt-3">
         <div class="flex items-center space-x-3">
           <input 
             type="checkbox" 
@@ -121,7 +121,7 @@
             checked={user.selected}
             on:change={(e) => handleUserSelect(user.id, e)}
           >
-          <span class="font-medium text-gray-900">{user.name}</span>
+          <span class="font-medium {user.selected ? 'text-gray-700' : 'text-gray-500'}">{user.name}</span>
         </div>
         <div class="relative dropdown-container">
           <button 

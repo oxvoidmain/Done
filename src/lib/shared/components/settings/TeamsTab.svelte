@@ -114,7 +114,7 @@
   </div>
 
   <!-- Select All Checkbox -->
-  <div class="mt-4 flex items-center">
+  <div class="mt-4 flex items-center border-gray-300 border-solid border-b-2 pb-2">
     <input 
       type="checkbox" 
       id="select-all" 
@@ -123,15 +123,15 @@
       indeterminate={selectAllIndeterminate}
       on:change={handleSelectAll}
     >
-    <label for="select-all" class="ml-2 text-base font-medium text-gray-700">Select All</label>
+    <label for="select-all" class="ml-2 text-base font-medium {selectAllChecked ? 'text-gray-700' : 'text-gray-400'}">Select All</label>
   </div>
 
   <!-- Teams List -->
-  <div class="space-y-2">
+  <div class="space-y-0.5">
     {#each teams as team}
       <div class="p-1">
         <!-- Team Header -->
-        <div class="flex items-center justify-between p-4">
+        <div class="flex items-center justify-between px-4 pt-3">
           <div class="flex items-center space-x-3">
             <input 
               type="checkbox" 
@@ -139,7 +139,7 @@
               checked={team.selected}
               on:change={(e) => handleTeamSelect(team.id, e)}
             >
-            <span class="font-medium text-gray-900">{team.name}</span>
+            <span class="font-medium {team.selected ? 'text-gray-700' : 'text-gray-500'}">{team.name}</span>
           </div>
           <div class="flex items-center space-x-2">
             <button 
@@ -193,7 +193,7 @@
           <div class="pl-16">
             {#each team.members as member}
               <div class="flex items-center justify-between px-4 py-3">
-                <span class="text-gray-700">{member.name}</span>
+                <span class="text-gray-500 font-medium">{member.name}</span>
                 <div class="relative dropdown-container">
                   <button 
                     on:click={() => toggleDropdown(`user-${member.id}`)}
