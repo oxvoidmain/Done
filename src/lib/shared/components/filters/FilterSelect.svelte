@@ -58,7 +58,7 @@
           {#if filter.id !== activeFilter}
             <button
               on:click={() => handleFilterChange(filter.id)}
-              class="flex items-center justify-between rounded-md mt-2 px-4 py-3 my-0.5 text-left w-full bg-gray-100 text-gray-700 hover:bg-gray-200 transition-colors text-sm h-8"
+              class="flex items-center justify-between rounded-md mt-2 pl-4 pr-2 py-3 my-0.5 text-left w-full bg-gray-100 text-gray-700 hover:bg-gray-200 transition-colors text-sm h-8"
               role="menuitem"
             >
               <span class="font-medium">{filter.label}</span>

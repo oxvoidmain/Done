@@ -106,15 +106,19 @@
 <div>
   <div class="flex items-center justify-start gap-4">
     <h3 class="text-xl font-semibold text-gray-900">Teams</h3>
-    <button class="bg-blue-500 text-white rounded-full p-1.5 hover:bg-blue-600 transition-colors" aria-label="Add new team">
-      <svg class="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6v6m0 0v6m0-6h6m-6 0H6"></path>
+    <button
+      type="button"
+      class="inline-flex items-center justify-center w-5 h-5 rounded-full bg-blue-500 text-white hover:bg-blue-600 focus:outline-none focus:ring-2 focus:ring-blue-400 transition-colors"
+      aria-label="Add new team"
+    >
+      <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6v12M6 12h12"/>
       </svg>
     </button>
   </div>
 
   <!-- Select All Checkbox -->
-  <div class="mt-4 flex items-center border-gray-300 border-solid border-b-2 pb-2">
+  <div class="mt-4 flex items-center border-gray-200 border-solid border-b-2 pb-2">
     <input 
       type="checkbox" 
       id="select-all" 
@@ -129,9 +133,9 @@
   <!-- Teams List -->
   <div class="space-y-0.5">
     {#each teams as team}
-      <div class="p-1">
+      <div class="">
         <!-- Team Header -->
-        <div class="flex items-center justify-between px-4 pt-3">
+        <div class="flex items-center justify-between pr-4 pt-3">
           <div class="flex items-center space-x-3">
             <input 
               type="checkbox" 
@@ -147,7 +151,7 @@
               class="p-1 hover:bg-gray-100 rounded"
               aria-label="Toggle team expansion"
             >
-              <svg class="w-4 h-4 text-gray-500 transition-transform duration-200 {team.expanded ? 'rotate-180' : ''}" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <svg class="w-5 h-5 text-black transition-transform duration-200 {team.expanded ? 'rotate-180' : ''}" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"></path>
               </svg>
             </button>
@@ -157,7 +161,7 @@
                 class="p-1 hover:bg-gray-100 rounded" 
                 aria-label="Team options"
               >
-                <svg class="w-4 h-4 text-gray-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <svg class="w-5 h-5 text-black" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                   <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 5v.01M12 12v.01M12 19v.01M12 6a1 1 0 110-2 1 1 0 010 2zm0 7a1 1 0 110-2 1 1 0 010 2zm0 7a1 1 0 110-2 1 1 0 010 2z"></path>
                 </svg>
               </button>
@@ -200,7 +204,7 @@
                     class="p-1 hover:bg-gray-100 rounded" 
                     aria-label="User options"
                   >
-                    <svg class="w-4 h-4 text-gray-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <svg class="w-5 h-5 text-black" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                       <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 5v.01M12 12v.01M12 19v.01M12 6a1 1 0 110-2 1 1 0 010 2zm0 7a1 1 0 110-2 1 1 0 010 2zm0 7a1 1 0 110-2 1 1 0 010 2z"></path>
                     </svg>
                   </button>
