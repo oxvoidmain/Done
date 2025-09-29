@@ -198,26 +198,6 @@
     }
   }
 
-  async function toggleTaskCompletion(taskId: string) {
-    loading = true;
-    error = '';
-    
-    try {
-      const result = await TaskService.toggleTaskCompletion(taskId);
-      
-      if (result.success) {
-        message = 'Task completion toggled!';
-        // Real-time stream will update automatically
-      } else {
-        error = result.error || 'Failed to toggle task completion';
-      }
-    } catch (err) {
-      error = 'Error toggling task completion';
-      console.error(err);
-    } finally {
-      loading = false;
-    }
-  }
 
   function editTask(task: Task) {
     editingTaskId = task.id;
@@ -250,14 +230,15 @@
     isDrawerOpen = false;
   }
 
-  function handleTaskSelect(taskId: string) {
-    // if (selectedTasks.includes(taskId)) {
-    //   selectedTasks = selectedTasks.filter(id => id !== taskId);
-    // } else {
-    //   selectedTasks = [...selectedTasks, taskId];
-      // Automatically mark task as completed when selected
-      toggleTaskCompletion(taskId);
-    // }
+  async function handleTaskSelect(taskId: string) {
+    // Optimistically toggle task completion for instant UI feedback
+    const success = await taskStore.optimisticToggleTaskCompletion(taskId);
+    
+    if (success) {
+      message = 'Task completion toggled!';
+    } else {
+      error = 'Failed to toggle task completion';
+    }
   }
 
   function handleDragStart(e: DragEvent, taskId: string) {

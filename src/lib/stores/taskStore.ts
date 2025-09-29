@@ -333,6 +333,70 @@ export class TaskStore {
     this.enhanceTasksWithUserData(currentTasks);
   }
 
+  /**
+   * Optimistically toggle task completion status
+   * Updates UI immediately and handles rollback on failure
+   */
+  public async optimisticToggleTaskCompletion(taskId: string): Promise<boolean> {
+    let currentTasks: Task[] = [];
+    tasks.subscribe(tasks => currentTasks = tasks)();
+    
+    const taskIndex = currentTasks.findIndex(task => task.id === taskId);
+    if (taskIndex === -1) {
+      console.error('Task not found for optimistic update:', taskId);
+      return false;
+    }
+
+    const originalTask = currentTasks[taskIndex];
+    const newCompletedStatus = !originalTask.completed;
+    
+    // Create optimistic update
+    const optimisticTask: Task = {
+      ...originalTask,
+      completed: newCompletedStatus,
+      dateCompleted: newCompletedStatus ? new Date() : undefined
+    };
+
+    // Apply optimistic update immediately
+    const updatedTasks = [...currentTasks];
+    updatedTasks[taskIndex] = optimisticTask;
+    tasks.set(updatedTasks);
+    
+    // Trigger enhancement for UI updates
+    this.enhanceTasksWithUserData(updatedTasks);
+
+    try {
+      // Import TaskService dynamically to avoid circular dependencies
+      const { TaskService } = await import('$lib/services/task/taskService');
+      
+      // Make the actual API call
+      const result = await TaskService.toggleTaskCompletion(taskId);
+      
+      if (result.success) {
+        // API call succeeded, optimistic update was correct
+        return true;
+      } else {
+        // API call failed, rollback the optimistic update
+        const rollbackTasks = [...currentTasks];
+        rollbackTasks[taskIndex] = originalTask;
+        tasks.set(rollbackTasks);
+        this.enhanceTasksWithUserData(rollbackTasks);
+        
+        console.error('Failed to toggle task completion:', result.error);
+        return false;
+      }
+    } catch (error) {
+      // API call failed, rollback the optimistic update
+      const rollbackTasks = [...currentTasks];
+      rollbackTasks[taskIndex] = originalTask;
+      tasks.set(rollbackTasks);
+      this.enhanceTasksWithUserData(rollbackTasks);
+      
+      console.error('Error in optimistic task completion:', error);
+      return false;
+    }
+  }
+
   public destroy(): void {
     this.stopTaskStream();
     TaskStreamService.unsubscribeAll();
