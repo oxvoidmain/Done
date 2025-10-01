@@ -5,11 +5,26 @@
   import { goto } from '$app/navigation';
   import { page } from '$app/stores';
   import { authStore } from '$lib/stores/authStore';
+  import { authModalStore } from '$lib/stores/authModalStore';
+  import AuthModal from '$lib/shared/components/auth/AuthModal.svelte';
   import '../app.css';
   
   let authInitialized = $state(false);
   let { children } = $props();
   let authUnsubscribe: (() => void) | null = null;
+  
+  // Local state for modal
+  let isModalOpen = $state(false);
+  let modalMode = $state<'signin' | 'signup' | 'create-business'>('signin');
+  
+  // Sync with auth modal store
+  $effect(() => {
+    const unsubscribe = authModalStore.subscribe(state => {
+      isModalOpen = state.isOpen;
+      modalMode = state.mode;
+    });
+    return unsubscribe;
+  });
   
   onMount(() => {
     authUnsubscribe = authStore.init();
@@ -56,4 +71,11 @@
   <main class="h-screen flex flex-col overflow-hidden" style="transform-origin: top left;">
     {@render children()}
   </main>
+  
+  <!-- Auth Modal -->
+  <AuthModal 
+    bind:isOpen={isModalOpen}
+    initialMode={modalMode}
+    onClose={() => authModalStore.close()}
+  />
 {/if} 
