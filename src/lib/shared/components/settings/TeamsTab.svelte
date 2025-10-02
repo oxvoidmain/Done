@@ -245,6 +245,8 @@
     <EditUser 
       bind:isOpen={showEditUser}
       userName={selectedUser.name}
+      userId={selectedUser.id.toString()}
+      businessId={null}
       on:close={handleEditUserClose}
       on:save={handleEditUserSave}
     />

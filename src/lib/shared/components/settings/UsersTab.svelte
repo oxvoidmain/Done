@@ -281,6 +281,8 @@
     <EditUser 
       bind:isOpen={showEditUser}
       userName={selectedUser.displayName}
+      userId={selectedUser.id}
+      businessId={$currentBusinessId || null}
       on:close={handleEditUserClose}
       on:save={handleEditUserSave}
     />

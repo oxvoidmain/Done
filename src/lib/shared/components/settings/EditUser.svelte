@@ -1,62 +1,250 @@
 <script lang="ts">
-  import { createEventDispatcher } from 'svelte';
+  import { createEventDispatcher, onMount } from 'svelte';
+  import { BusinessService } from '$lib/services/business/businessService';
+  import { UserService } from '$lib/services/user/userService';
+  import type { BusinessUser, Visibility } from '$lib/shared/models/business';
   
   const dispatch = createEventDispatcher();
   
   export let userName = '';
+  export let userId = '';
+  export let businessId: string | null = null;
   export let isOpen = false;
+  
+  // User data from Firestore
+  let userData: BusinessUser | null = null;
+  let loading = false;
+  let error = '';
+  let availableTeams: { id: string; name: string }[] = [];
   
   // Permission states
   let generalExpanded = true;
-  let businessExpanded = false;
+  let businessExpanded = true;
   let visibilityExpanded = false;
   
+  // General permissions - will be populated from Firestore
   let generalEnabled = false;
-  let readEnabled = true;
+  let readEnabled = false;
   let createEnabled = false;
   let editEnabled = false;
   let deleteEnabled = false;
   
-  // Business permissions
+  // Business permissions - will be populated from Firestore
   let businessEnabled = false;
-  let usersEnabled = true;
+  let usersEnabled = false;
   let teamsEnabled = false;
   let businessSettingsEnabled = false;
   let permissionsEnabled = false;
   let billingsEnabled = false;
   
-  // Visibility permissions - only one can be selected at a time
-  let selectedVisibility = 'team'; // Default to 'team'
-  let selectedTeams: string[] = []; // Teams selected for multi-team visibility
-  let availableTeams: { id: string; name: string }[] = []; // Available teams to select from
+  // Visibility permissions - will be populated from Firestore
+  let selectedVisibility: Visibility = 'team';
+  let selectedTeams: string[] = [];
   let showTeamSelection = false;
+  
+  // Load user data from Firestore
+  async function loadUserData() {
+    if (!userId) return;
+    
+    console.log('Loading user data for user:', userId, businessId);
+
+    try {
+      loading = true;
+      error = '';
+      
+      // If no businessId, we're in mock mode - use default permissions
+      if (!businessId) {
+        // Set default permissions for mock mode
+        userData = {
+          id: userId,
+          displayName: userName,
+          email: '',
+          joinedAt: new Date(),
+          teamIds: [],
+          teamPermissions: {},
+          businessPermissions: {
+            users: false,
+            teams: false,
+            business: false,
+            permissions: false,
+            billing: false
+          },
+          visibility: 'team' as Visibility,
+          ownership: {
+            isPrimaryOwner: false,
+            canTransferOwnership: false
+          }
+        };
+        populatePermissionStates();
+        return;
+      }
+      
+      // Load user data from business
+      const userResult = await BusinessService.getBusinessUser(businessId, userId);
+      if (userResult.success && userResult.data) {
+        userData = userResult.data;
+        console.log('User data loaded:', userData);
+        populatePermissionStates();
+      } else {
+        error = 'Failed to load user data';
+      }
+      
+      // Load available teams
+      await loadAvailableTeams();
+    } catch (err) {
+      console.error('Error loading user data:', err);
+      error = 'Failed to load user data';
+    } finally {
+      loading = false;
+    }
+  }
+  
+  // Populate permission states from user data
+  function populatePermissionStates() {
+    if (!userData) return;
+    
+    // Set business permissions
+    const businessPerms = userData.businessPermissions;
+    usersEnabled = businessPerms.users;
+    teamsEnabled = businessPerms.teams;
+    businessSettingsEnabled = businessPerms.business;
+    permissionsEnabled = businessPerms.permissions;
+    billingsEnabled = businessPerms.billing;
+    
+    // Set business enabled if any business permission is true
+    // businessEnabled = Object.values(businessPerms).some(perm => perm);
+    businessEnabled = false;
+    
+    // Set visibility
+    selectedVisibility = userData.visibility;
+    selectedTeams = userData.teamIds || [];
+    console.log('selectedTeams', selectedTeams);
+    // For general permissions, we'll use a default structure based on business permissions
+    // In a real app, you might have separate general permissions stored
+    const generalPerms = userData.teamPermissions[userData.teamIds[0]];
+    console.log('generalPerms', generalPerms);
+    generalEnabled = false;
+    readEnabled = generalPerms.view; // Most users should have read access
+    createEnabled = generalPerms.create;
+    editEnabled = generalPerms.edit;
+    deleteEnabled = generalPerms.delete;
+  }
+  
+  // Load available teams for multi-team selection
+  async function loadAvailableTeams() {
+    if (!businessId) return;
+    
+    try {
+      const teamsResult = await BusinessService.getBusinessTeams(businessId);
+      if (teamsResult.success && teamsResult.data) {
+        availableTeams = teamsResult.data.map(team => ({
+          id: team.id,
+          name: team.name
+        }));
+      }
+    } catch (err) {
+      console.error('Error loading teams:', err);
+    }
+  }
+  
+  // Save changes to Firestore
+  async function saveChanges() {
+    if (!userData || !userId) return;
+    
+    try {
+      loading = true;
+      error = '';
+      
+      // Update business permissions
+      const businessPermissions = {
+        users: usersEnabled,
+        teams: teamsEnabled,
+        business: businessSettingsEnabled,
+        permissions: permissionsEnabled,
+        billing: billingsEnabled
+      };
+      
+      // Handle mock mode (no businessId)
+      if (!businessId) {
+        // In mock mode, just dispatch the save event without updating Firestore
+        dispatch('save', { 
+          userName, 
+          userId,
+          businessId: null,
+          permissions: {
+            general: {
+              enabled: generalEnabled,
+              read: readEnabled,
+              create: createEnabled,
+              edit: editEnabled,
+              delete: deleteEnabled
+            },
+            business: businessPermissions,
+            visibility: selectedVisibility,
+            visibleTeamIds: selectedVisibility === 'multi-team' ? selectedTeams : undefined
+          }
+        });
+        closeModal();
+        return;
+      }
+      
+      // Update visibility
+      const visibilityUpdate: Partial<BusinessUser> = {
+        businessPermissions,
+        visibility: selectedVisibility
+      };
+      
+      // Handle multi-team visibility
+      if (selectedVisibility === 'multi-team') {
+        if (selectedTeams.length === 0) {
+          error = 'Multi-team visibility requires at least one team selection';
+          return;
+        }
+        visibilityUpdate.visibleTeamIds = selectedTeams;
+      } else {
+        visibilityUpdate.visibleTeamIds = undefined;
+      }
+      
+      // Update user in Firestore
+      const updateResult = await BusinessService.updateBusinessUser(businessId, userId, visibilityUpdate);
+      
+      if (updateResult.success) {
+        dispatch('save', { 
+          userName, 
+          userId,
+          businessId,
+          permissions: {
+            general: {
+              enabled: generalEnabled,
+              read: readEnabled,
+              create: createEnabled,
+              edit: editEnabled,
+              delete: deleteEnabled
+            },
+            business: businessPermissions,
+            visibility: selectedVisibility,
+            visibleTeamIds: selectedVisibility === 'multi-team' ? selectedTeams : undefined
+          }
+        });
+        closeModal();
+      } else {
+        error = updateResult.error || 'Failed to save changes';
+      }
+    } catch (err) {
+      console.error('Error saving changes:', err);
+      error = 'Failed to save changes';
+    } finally {
+      loading = false;
+    }
+  }
   
   function closeModal() {
     dispatch('close');
   }
   
-  function saveChanges() {
-    const permissions = {
-      general: {
-        enabled: generalEnabled,
-        read: readEnabled,
-        create: createEnabled,
-        edit: editEnabled,
-        delete: deleteEnabled
-      },
-      business: {
-        users: usersEnabled,
-        teams: teamsEnabled,
-        business: businessSettingsEnabled,
-        permissions: permissionsEnabled,
-        billings: billingsEnabled
-      },
-      visibility: selectedVisibility,
-      visibleTeamIds: selectedVisibility === 'multi-team' ? selectedTeams : undefined
-    };
-    
-    dispatch('save', { userName, permissions });
-    closeModal();
+  // Load user data when component opens or userId changes
+  $: if (isOpen && userId) {
+    loadUserData();
   }
   
   function toggleGeneral() {
@@ -102,7 +290,7 @@
     visibilityExpanded = !visibilityExpanded;
   }
 
-  function setVisibility(visibility: string) {
+  function setVisibility(visibility: Visibility) {
     selectedVisibility = visibility;
     // Reset team selection when changing away from multi-team
     if (visibility !== 'multi-team') {
@@ -172,6 +360,28 @@
       <!-- Content -->
       <div class="px-6 py-2 space-y-2 overflow-y-auto h-[calc(100%-7.75rem)]">
         <div class="text-lg font-semibold text-gray-900">Permissions</div>
+        
+        <!-- Loading State -->
+        {#if loading}
+          <div class="flex items-center justify-center py-8">
+            <div class="animate-spin rounded-full h-8 w-8 border-b-2 border-blue-600"></div>
+            <span class="ml-2 text-gray-600">Loading user data...</span>
+          </div>
+        {/if}
+        
+        <!-- Error State -->
+        {#if error}
+          <div class="bg-red-50 border border-red-200 rounded-lg p-3">
+            <div class="flex items-center">
+              <svg class="w-5 h-5 text-red-500 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4m0 4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path>
+              </svg>
+              <span class="text-red-700 text-sm">{error}</span>
+            </div>
+          </div>
+        {/if}
+        <!-- Permission Sections - Only show when not loading and no error -->
+        {#if !loading && !error && userData}
         <!-- General Permissions -->
         <div class="bg-gray-50 rounded-lg px-4 py-2">
           <div class="flex items-center justify-between {generalExpanded ? 'mb-2' : ''}">
@@ -531,15 +741,22 @@
             </div>
           {/if}
         </div>
+        {/if}
       </div>
       
       <!-- Footer -->
       <div class="p-4">
         <button 
           on:click={saveChanges}
-          class="w-full bg-blue-600 hover:bg-blue-700 text-white font-medium py-3 px-4 rounded-lg transition-colors duration-200"
+          disabled={loading}
+          class="w-full bg-blue-600 hover:bg-blue-700 disabled:bg-gray-400 disabled:cursor-not-allowed text-white font-medium py-3 px-4 rounded-lg transition-colors duration-200 flex items-center justify-center"
         >
-          Save Changes
+          {#if loading}
+            <div class="animate-spin rounded-full h-4 w-4 border-b-2 border-white mr-2"></div>
+            Saving...
+          {:else}
+            Save Changes
+          {/if}
         </button>
       </div>
     </div>
