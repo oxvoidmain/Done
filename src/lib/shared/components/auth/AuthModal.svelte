@@ -316,7 +316,7 @@
           
         {:else if currentMode === 'signup'}
           <!-- Sign Up Form -->
-          <div>
+          <div class="h-full flex flex-col justify-between">
             <h2 class="text-2xl font-bold text-gray-900 mb-2">Create Account</h2>
             <p class="text-gray-600 mb-6">
               or <button onclick={() => switchMode('signin')} class="text-blue-600 underline hover:text-blue-700">login to my account</button>
@@ -391,7 +391,7 @@
           
         {:else if currentMode === 'create-business'}
           <!-- Create Business Form -->
-          <div>
+          <div class="h-full flex flex-col justify-between">
             <h2 class="text-2xl font-bold text-gray-900 mb-2">Create Business</h2>
             
             <form onsubmit={(e) => { e.preventDefault(); handleCreateBusiness(); }} class="space-y-4">
