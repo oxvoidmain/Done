@@ -129,3 +129,52 @@ export interface BusinessPermissionCheck {
   canManagePermissions: boolean;
   canManageBilling: boolean;
 }
+
+// Billing-related interfaces
+export type PlanType = 'Free' | 'Pro' | 'Enterprise';
+
+export interface PaymentMethod {
+  id: string;
+  type: 'card' | 'bank_account' | 'paypal';
+  last4?: string; // Last 4 digits of card/account
+  brand?: string; // Visa, Mastercard, etc.
+  expiryMonth?: number;
+  expiryYear?: number;
+  isDefault: boolean;
+  createdAt: Date;
+}
+
+export interface Invoice {
+  id: string;
+  amount: number;
+  currency: string;
+  status: 'draft' | 'open' | 'paid' | 'void' | 'uncollectible';
+  invoiceDate: Date;
+  dueDate: Date;
+  paidAt?: Date;
+  description: string;
+  lineItems: InvoiceLineItem[];
+  customerEmail: string;
+  downloadUrl?: string;
+}
+
+export interface InvoiceLineItem {
+  id: string;
+  description: string;
+  quantity: number;
+  unitPrice: number;
+  amount: number;
+}
+
+export interface BusinessBilling {
+  id: string;
+  businessId: string;
+  planType: PlanType;
+  paymentMethod?: PaymentMethod;
+  invoices: Invoice[];
+  subscriptionStatus: 'active' | 'inactive' | 'past_due' | 'canceled';
+  currentPeriodStart: Date;
+  currentPeriodEnd: Date;
+  createdAt: Date;
+  updatedAt: Date;
+}

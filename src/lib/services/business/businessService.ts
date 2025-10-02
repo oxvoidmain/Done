@@ -11,6 +11,7 @@ import type {
 } from '$lib/shared/models/business';
 import { collection, doc, getDoc, getDocs, setDoc, updateDoc, deleteDoc, query, where, orderBy, addDoc, serverTimestamp } from 'firebase/firestore';
 import { db } from '$lib/core/firebase/firebase';
+import { BillingService } from '$lib/services/billing';
 
 export class BusinessService {
   private static readonly BUSINESSES_COLLECTION = 'businesses';
@@ -29,6 +30,14 @@ export class BusinessService {
       };
       
       await setDoc(businessRef, business);
+      
+      // Create billing record for the new business
+      const billingResult = await BillingService.createBusinessBilling(business.id);
+      if (!billingResult.success) {
+        console.warn('Failed to create billing record for business:', business.id, billingResult.error);
+        // Don't fail the business creation if billing fails
+      }
+      
       return { success: true, data: business };
     } catch (error) {
       console.error('Error creating business:', error);

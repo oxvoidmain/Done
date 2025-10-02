@@ -39,14 +39,14 @@
   <!-- Action Buttons -->
   <div class="space-y-3">
     <button 
-      class="w-full border-2 border-solid rounded-lg text-red-600 border-red-300 hover:bg-red-700 hover:border-red-700 px-4 py-2 text-sm font-medium"
+      class="w-full border-2 border-solid rounded-lg text-red-600 border-red-300 hover:bg-red-700 hover:border-red-700 px-4 py-2 text-sm font-medium hover:text-white"
       on:click={handleLogout}
     >
       Logout
     </button>
-    <Button variant="outline" className="w-full border-2 border-solid rounded-lg text-red-600 border-red-300 hover:bg-red-700 hover:border-red-700">
+    <button class="w-full border-2 border-solid rounded-lg text-red-600 border-red-300 hover:bg-red-700 px-4 py-2 text-sm font-medium hover:border-red-700 hover:text-white">
       Delete Account
-    </Button>
+    </button>
     <!-- <Button variant="outline" className="w-full bg-red-300 text-white border-2 border-solid rounded-lg border-red-300 hover:bg-red-700 hover:border-red-700">
       Delete Account
     </Button> -->
