@@ -14,9 +14,9 @@ import { db } from '$lib/core/firebase/firebase';
 
 export class BusinessService {
   private static readonly BUSINESSES_COLLECTION = 'businesses';
-  private static readonly USERS_COLLECTION = 'users';
+  private static readonly USERS_COLLECTION = 'businessUsers';
   private static readonly TEAMS_COLLECTION = 'teams';
-  private static readonly TASKS_COLLECTION = 'tasks';
+  private static readonly TASKS_COLLECTION = 'businessTasks';
 
   // Business CRUD operations
   static async createBusiness(businessData: Omit<Business, 'id' | 'createdAt'>): Promise<BusinessApiResponse<Business>> {

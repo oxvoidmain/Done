@@ -396,7 +396,7 @@
             
             <form onsubmit={(e) => { e.preventDefault(); handleCreateBusiness(); }} class="space-y-4">
               {#if error}
-                <div class="bg-red-50 border border-red-200 text-red-600 px-4 py-3 rounded-md text-sm">
+                <div class="text-red-600 text-sm">
                   {error}
                 </div>
               {/if}
