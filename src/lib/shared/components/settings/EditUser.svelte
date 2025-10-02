@@ -25,12 +25,11 @@
   let permissionsEnabled = false;
   let billingsEnabled = false;
   
-  // Visibility permissions
-  let visibilityEnabled = false;
-  let teamOnlyEnabled = true;
-  let multiTeamEnabled = false;
-  let businessReadOnlyEnabled = false;
-  let businessFullAccessEnabled = false;
+  // Visibility permissions - only one can be selected at a time
+  let selectedVisibility = 'team'; // Default to 'team'
+  let selectedTeams: string[] = []; // Teams selected for multi-team visibility
+  let availableTeams: { id: string; name: string }[] = []; // Available teams to select from
+  let showTeamSelection = false;
   
   function closeModal() {
     dispatch('close');
@@ -52,12 +51,8 @@
         permissions: permissionsEnabled,
         billings: billingsEnabled
       },
-      visibility: {
-        teamOnly: teamOnlyEnabled,
-        multiTeam: multiTeamEnabled,
-        businessReadOnly: businessReadOnlyEnabled,
-        businessFullAccess: businessFullAccessEnabled
-      }
+      visibility: selectedVisibility,
+      visibleTeamIds: selectedVisibility === 'multi-team' ? selectedTeams : undefined
     };
     
     dispatch('save', { userName, permissions });
@@ -107,18 +102,33 @@
     visibilityExpanded = !visibilityExpanded;
   }
 
-  function toggleVisibility() {
-    if (visibilityEnabled) {
-      teamOnlyEnabled = true;
-      multiTeamEnabled = false;
-      businessReadOnlyEnabled = false;
-      businessFullAccessEnabled = false;
-    } else {
-      teamOnlyEnabled = false;
-      multiTeamEnabled = false;
-      businessReadOnlyEnabled = false;
-      businessFullAccessEnabled = false;
+  function setVisibility(visibility: string) {
+    selectedVisibility = visibility;
+    // Reset team selection when changing away from multi-team
+    if (visibility !== 'multi-team') {
+      selectedTeams = [];
+      showTeamSelection = false;
     }
+  }
+
+  function toggleTeamSelectionPanel() {
+    showTeamSelection = !showTeamSelection;
+  }
+
+  function toggleTeamSelection(teamId: string) {
+    if (selectedTeams.includes(teamId)) {
+      selectedTeams = selectedTeams.filter(id => id !== teamId);
+    } else {
+      selectedTeams = [...selectedTeams, teamId];
+    }
+  }
+
+  function selectAllTeams() {
+    selectedTeams = availableTeams.map(team => team.id);
+  }
+
+  function clearTeamSelection() {
+    selectedTeams = [];
   }
 
   function handleOverlayClick(event: MouseEvent) {
@@ -397,91 +407,127 @@
                   <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"></path>
                 </svg>
               </button>
-              <label class="relative inline-flex items-center cursor-pointer">
-                <input 
-                  type="checkbox" 
-                  bind:checked={visibilityEnabled}
-                  on:change={toggleVisibility}
-                  class="sr-only peer"
-                >
-                <div class="w-11 h-6 bg-gray-200 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-blue-600"></div>
-              </label>
             </div>
           </div>
           
           {#if visibilityExpanded}
-            <div class="space-y-1">
+            <div class="space-y-3">
               <!-- Team Only Permission -->
-              <div class="flex items-center justify-between">
-                <div>
+              <label class="flex items-center space-x-3 cursor-pointer">
+                <input 
+                  type="radio" 
+                  name="visibility"
+                  value="team"
+                  bind:group={selectedVisibility}
+                  class="w-4 h-4 text-blue-600 bg-gray-100 border-gray-300"
+                >
+                <div class="flex-1">
                   <div class="font-medium text-sm text-gray-900">Team Only</div>
-                  <div class="text-xs text-gray-500">Can only see their assigned</div>
+                  <div class="text-xs text-gray-500">Can only see their assigned teams</div>
                 </div>
-                <label class="relative inline-flex items-center cursor-pointer">
-                  <input 
-                    type="checkbox" 
-                    bind:checked={teamOnlyEnabled}
-                    class="sr-only peer"
-                  >
-                  <div class="w-11 h-6 bg-gray-200 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-blue-600"></div>
-                </label>
-              </div>
+              </label>
               
               <!-- Multi-Team Permission -->
-              <div class="flex items-center justify-between">
-                <div>
-                  <div class="font-medium text-sm text-gray-900">Multi-Team</div>
-                  <div class="text-xs text-gray-500">Can view selected teams</div>
-                </div>
-                <div class="flex items-center space-x-2">
-                  <button class="text-xs bg-gray-200 hover:bg-gray-300 text-gray-700 px-2 py-1 rounded transition-colors">
-                    Select
-                    <svg class="w-3 h-3 inline ml-1" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                      <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"></path>
-                    </svg>
-                  </button>
-                  <!-- <label class="relative inline-flex items-center cursor-pointer">
-                    <input 
-                      type="checkbox" 
-                      bind:checked={multiTeamEnabled}
-                      class="sr-only peer"
-                    >
-                    <div class="w-11 h-6 bg-gray-200 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-blue-600"></div>
-                  </label> -->
-                </div>
+              <div class="space-y-2">
+                <label class="flex items-center space-x-3 cursor-pointer">
+                  <input 
+                    type="radio" 
+                    name="visibility"
+                    value="multi-team"
+                    bind:group={selectedVisibility}
+                    class="w-4 h-4 text-blue-600 bg-gray-100 border-gray-300"
+                  >
+                  <div class="flex-1">
+                    <div class="font-medium text-sm text-gray-900">Multi-Team</div>
+                    <div class="text-xs text-gray-500">Can view selected teams across business</div>
+                  </div>
+                </label>
+                
+                {#if selectedVisibility === 'multi-team'}
+                  <div class="ml-7 space-y-2">
+                    <div class="flex items-center justify-between">
+                      <span class="text-sm text-gray-600">Selected teams: {selectedTeams.length}</span>
+                      <button 
+                        on:click={toggleTeamSelectionPanel}
+                        class="text-xs bg-blue-100 hover:bg-blue-200 text-blue-700 px-3 py-1 rounded transition-colors"
+                      >
+                        {showTeamSelection ? 'Hide' : 'Select Teams'}
+                      </button>
+                    </div>
+                    
+                    {#if showTeamSelection}
+                      <div class="bg-white border border-gray-200 rounded-lg p-3 space-y-2 max-h-32 overflow-y-auto">
+                        {#if availableTeams.length > 0}
+                          <div class="flex justify-between items-center mb-2">
+                            <span class="text-xs text-gray-500">Available Teams</span>
+                            <div class="space-x-1">
+                              <button 
+                                on:click={selectAllTeams}
+                                class="text-xs text-blue-600 hover:text-blue-800"
+                              >
+                                Select All
+                              </button>
+                              <span class="text-xs text-gray-300">|</span>
+                              <button 
+                                on:click={clearTeamSelection}
+                                class="text-xs text-gray-600 hover:text-gray-800"
+                              >
+                                Clear
+                              </button>
+                            </div>
+                          </div>
+                          
+                          {#each availableTeams as team}
+                            <label class="flex items-center space-x-2 cursor-pointer">
+                              <input 
+                                type="checkbox" 
+                                checked={selectedTeams.includes(team.id)}
+                                on:change={() => toggleTeamSelection(team.id)}
+                                class="w-3 h-3 text-blue-600 bg-gray-100 border-gray-300 rounded focus:ring-blue-500"
+                              >
+                              <span class="text-sm text-gray-700">{team.name}</span>
+                            </label>
+                          {/each}
+                        {:else}
+                          <div class="text-xs text-gray-500 text-center py-2">
+                            No teams available
+                          </div>
+                        {/if}
+                      </div>
+                    {/if}
+                  </div>
+                {/if}
               </div>
               
               <!-- Business (Read Only) Permission -->
-              <div class="flex items-center justify-between">
-                <div>
+              <label class="flex items-center space-x-3 cursor-pointer">
+                <input 
+                  type="radio" 
+                  name="visibility"
+                  value="business-read"
+                  bind:group={selectedVisibility}
+                  class="w-4 h-4 text-blue-600 bg-gray-100 border-gray-300"
+                >
+                <div class="flex-1">
                   <div class="font-medium text-sm text-gray-900">Business (Read Only)</div>
                   <div class="text-xs text-gray-500">Can view everything across business, but not edit</div>
                 </div>
-                <label class="relative inline-flex items-center cursor-pointer">
-                  <input 
-                    type="checkbox" 
-                    bind:checked={businessReadOnlyEnabled}
-                    class="sr-only peer"
-                  >
-                  <div class="w-11 h-6 bg-gray-200 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-blue-600"></div>
-                </label>
-              </div>
+              </label>
               
               <!-- Business (Full Access) Permission -->
-              <div class="flex items-center justify-between">
-                <div>
+              <label class="flex items-center space-x-3 cursor-pointer">
+                <input 
+                  type="radio" 
+                  name="visibility"
+                  value="business-full"
+                  bind:group={selectedVisibility}
+                  class="w-4 h-4 text-blue-600 bg-gray-100 border-gray-300"
+                >
+                <div class="flex-1">
                   <div class="font-medium text-sm text-gray-900">Business (Full Access)</div>
                   <div class="text-xs text-gray-500">Can view and act on everything across business</div>
                 </div>
-                <label class="relative inline-flex items-center cursor-pointer">
-                  <input 
-                    type="checkbox" 
-                    bind:checked={businessFullAccessEnabled}
-                    class="sr-only peer"
-                  >
-                  <div class="w-11 h-6 bg-gray-200 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-blue-600"></div>
-                </label>
-              </div>
+              </label>
             </div>
           {/if}
         </div>

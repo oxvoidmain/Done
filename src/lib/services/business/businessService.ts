@@ -366,4 +366,134 @@ export class BusinessService {
       }
     };
   }
+
+  /**
+   * Update user visibility with proper validation and logging
+   */
+  static async updateUserVisibility(
+    businessId: string,
+    userId: string,
+    visibility: Visibility,
+    visibleTeamIds?: string[]
+  ): Promise<BusinessApiResponse<BusinessUser>> {
+    try {
+      // Get current user to validate the change
+      const currentUserResult = await this.getBusinessUser(businessId, userId);
+      if (!currentUserResult.success || !currentUserResult.data) {
+        return { success: false, error: 'User not found' };
+      }
+
+      const currentUser = currentUserResult.data;
+      const updates: Partial<BusinessUser> = { visibility };
+
+      // Handle multi-team visibility
+      if (visibility === 'multi-team') {
+        if (!visibleTeamIds || visibleTeamIds.length === 0) {
+          return { success: false, error: 'Multi-team visibility requires team selection' };
+        }
+        updates.visibleTeamIds = visibleTeamIds;
+      } else {
+        // Clear visibleTeamIds for non-multi-team visibility
+        updates.visibleTeamIds = undefined;
+      }
+
+      // Update the user
+      const updateResult = await this.updateBusinessUser(businessId, userId, updates);
+      
+      if (updateResult.success) {
+        // Log visibility change for audit purposes
+        console.log(`User ${userId} visibility changed from ${currentUser.visibility} to ${visibility} in business ${businessId}`);
+        
+        // If changing to business-full, ensure all necessary permissions are granted
+        if (visibility === 'business-full') {
+          const businessPermissions: BusinessPermissions = {
+            users: true,
+            teams: true,
+            business: true,
+            permissions: true,
+            billing: true
+          };
+          
+          await this.updateBusinessUser(businessId, userId, { businessPermissions });
+        }
+      }
+
+      return updateResult;
+    } catch (error) {
+      console.error('Error updating user visibility:', error);
+      return { success: false, error: 'Failed to update user visibility' };
+    }
+  }
+
+  /**
+   * Get users filtered by visibility level
+   */
+  static async getUsersByVisibility(
+    businessId: string,
+    visibility: Visibility
+  ): Promise<BusinessApiResponse<BusinessUser[]>> {
+    try {
+      const usersResult = await this.getBusinessUsers(businessId);
+      if (!usersResult.success || !usersResult.data) {
+        return usersResult;
+      }
+
+      const filteredUsers = usersResult.data.filter(user => user.visibility === visibility);
+      return { success: true, data: filteredUsers };
+    } catch (error) {
+      console.error('Error getting users by visibility:', error);
+      return { success: false, error: 'Failed to get users by visibility' };
+    }
+  }
+
+  /**
+   * Get teams accessible to a user based on their visibility
+   */
+  static async getAccessibleTeams(
+    businessId: string,
+    userId: string
+  ): Promise<BusinessApiResponse<Team[]>> {
+    try {
+      const userResult = await this.getBusinessUser(businessId, userId);
+      if (!userResult.success || !userResult.data) {
+        return { success: false, error: 'User not found' };
+      }
+
+      const user = userResult.data;
+      const allTeamsResult = await this.getBusinessTeams(businessId);
+      if (!allTeamsResult.success || !allTeamsResult.data) {
+        return allTeamsResult;
+      }
+
+      let accessibleTeams: Team[] = [];
+
+      switch (user.visibility) {
+        case 'business-full':
+        case 'business-read':
+          // Can access all teams
+          accessibleTeams = allTeamsResult.data;
+          break;
+
+        case 'multi-team':
+          // Can access specified teams plus their own teams
+          const visibleTeamIds = new Set(user.visibleTeamIds || []);
+          user.teamIds.forEach(teamId => visibleTeamIds.add(teamId));
+          accessibleTeams = allTeamsResult.data.filter(team => visibleTeamIds.has(team.id));
+          break;
+
+        case 'team':
+          // Can only access their own teams
+          accessibleTeams = allTeamsResult.data.filter(team => user.teamIds.includes(team.id));
+          break;
+
+        default:
+          accessibleTeams = [];
+      }
+
+      return { success: true, data: accessibleTeams };
+    } catch (error) {
+      console.error('Error getting accessible teams:', error);
+      return { success: false, error: 'Failed to get accessible teams' };
+    }
+  }
 }

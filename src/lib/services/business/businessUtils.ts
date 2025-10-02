@@ -218,7 +218,7 @@ export class BusinessUtils {
   }
 
   /**
-   * Update user's visibility settings
+   * Update user's visibility settings with validation
    */
   static async updateUserVisibility(
     businessId: string,
@@ -226,6 +226,12 @@ export class BusinessUtils {
     visibility: Visibility,
     visibleTeamIds?: string[]
   ) {
+    // Validate visibility change
+    const validation = await this.validateVisibilityChange(businessId, userId, visibility, visibleTeamIds);
+    if (!validation.isValid) {
+      return { success: false, error: validation.error };
+    }
+
     const updates: Partial<BusinessUser> = { visibility };
     
     if (visibility === 'multi-team' && visibleTeamIds) {
@@ -235,6 +241,111 @@ export class BusinessUtils {
     }
 
     return await BusinessService.updateBusinessUser(businessId, userId, updates);
+  }
+
+  /**
+   * Validate visibility change request
+   */
+  static async validateVisibilityChange(
+    businessId: string,
+    userId: string,
+    newVisibility: Visibility,
+    visibleTeamIds?: string[]
+  ): Promise<{ isValid: boolean; error?: string }> {
+    try {
+      // Get current user data
+      const userResult = await BusinessService.getBusinessUser(businessId, userId);
+      if (!userResult.success || !userResult.data) {
+        return { isValid: false, error: 'User not found' };
+      }
+
+      const user = userResult.data;
+
+      // Validate multi-team visibility requirements
+      if (newVisibility === 'multi-team') {
+        if (!visibleTeamIds || visibleTeamIds.length === 0) {
+          return { isValid: false, error: 'Multi-team visibility requires at least one team selection' };
+        }
+
+        // Validate that all selected teams exist and user has access to them
+        const teamsResult = await BusinessService.getBusinessTeams(businessId);
+        if (!teamsResult.success || !teamsResult.data) {
+          return { isValid: false, error: 'Unable to validate team selections' };
+        }
+
+        const availableTeamIds = teamsResult.data.map(team => team.id);
+        const invalidTeamIds = visibleTeamIds.filter(teamId => !availableTeamIds.includes(teamId));
+        
+        if (invalidTeamIds.length > 0) {
+          return { isValid: false, error: `Invalid team IDs: ${invalidTeamIds.join(', ')}` };
+        }
+      }
+
+      // Validate business permissions for business-level visibility
+      if (newVisibility === 'business-full') {
+        const requiredPermissions = ['users', 'teams', 'business', 'permissions', 'billing'] as const;
+        const missingPermissions = requiredPermissions.filter(permission => !user.businessPermissions[permission]);
+        
+        if (missingPermissions.length > 0) {
+          return { 
+            isValid: false, 
+            error: `Business-full visibility requires permissions: ${missingPermissions.join(', ')}` 
+          };
+        }
+      }
+
+      // Validate that user isn't downgrading from business-full to team without proper permissions
+      if (user.visibility === 'business-full' && newVisibility === 'team') {
+        if (user.ownership.isPrimaryOwner) {
+          return { isValid: false, error: 'Primary owners cannot be downgraded to team-only visibility' };
+        }
+      }
+
+      return { isValid: true };
+    } catch (error) {
+      console.error('Error validating visibility change:', error);
+      return { isValid: false, error: 'Validation failed' };
+    }
+  }
+
+  /**
+   * Get available teams for multi-team visibility selection
+   */
+  static async getAvailableTeamsForVisibility(businessId: string, userId: string): Promise<{ id: string; name: string }[]> {
+    try {
+      const teamsResult = await BusinessService.getBusinessTeams(businessId);
+      if (!teamsResult.success || !teamsResult.data) {
+        return [];
+      }
+
+      // Filter teams based on user's current permissions
+      const userResult = await BusinessService.getBusinessUser(businessId, userId);
+      if (!userResult.success || !userResult.data) {
+        return [];
+      }
+
+      const user = userResult.data;
+      const availableTeams = teamsResult.data.filter(team => {
+        // If user has business permissions, they can see all teams
+        if (user.businessPermissions.teams || user.businessPermissions.users) {
+          return true;
+        }
+
+        // Otherwise, only teams they're already a member of or have visibility to
+        return user.teamIds.includes(team.id) || 
+               user.visibleTeamIds?.includes(team.id) ||
+               user.visibility === 'business-read' ||
+               user.visibility === 'business-full';
+      });
+
+      return availableTeams.map(team => ({
+        id: team.id,
+        name: team.name
+      }));
+    } catch (error) {
+      console.error('Error getting available teams for visibility:', error);
+      return [];
+    }
   }
 
   /**

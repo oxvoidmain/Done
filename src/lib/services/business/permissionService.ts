@@ -337,4 +337,191 @@ export class PermissionService {
       return false;
     }
   }
+
+  /**
+   * Check if user can modify another user's visibility
+   */
+  static async canModifyUserVisibility(
+    businessId: string, 
+    currentUserId: string, 
+    targetUserId: string
+  ): Promise<boolean> {
+    try {
+      // Users can't modify their own visibility (except through specific admin flows)
+      if (currentUserId === targetUserId) {
+        return false;
+      }
+
+      const currentUserResult = await BusinessService.getBusinessUser(businessId, currentUserId);
+      if (!currentUserResult.success || !currentUserResult.data) {
+        return false;
+      }
+
+      const currentUser = currentUserResult.data;
+
+      // Primary owners can modify anyone's visibility
+      if (currentUser.ownership.isPrimaryOwner) {
+        return true;
+      }
+
+      // Users with business permissions can modify visibility
+      if (currentUser.businessPermissions.users && currentUser.businessPermissions.permissions) {
+        return true;
+      }
+
+      return false;
+    } catch (error) {
+      console.error('Error checking visibility modification permission:', error);
+      return false;
+    }
+  }
+
+  /**
+   * Check if user can see specific teams based on their visibility level
+   */
+  static async canUserSeeTeam(
+    businessId: string,
+    userId: string,
+    teamId: string
+  ): Promise<boolean> {
+    try {
+      const userResult = await BusinessService.getBusinessUser(businessId, userId);
+      if (!userResult.success || !userResult.data) {
+        return false;
+      }
+
+      const user = userResult.data;
+
+      switch (user.visibility) {
+        case 'business-full':
+        case 'business-read':
+          // Can see all teams
+          return true;
+
+        case 'multi-team':
+          // Can see specified teams plus their own teams
+          const canSeeTeam = user.visibleTeamIds?.includes(teamId) || user.teamIds.includes(teamId);
+          return canSeeTeam;
+
+        case 'team':
+          // Can only see their own teams
+          return user.teamIds.includes(teamId);
+
+        default:
+          return false;
+      }
+    } catch (error) {
+      console.error('Error checking team visibility:', error);
+      return false;
+    }
+  }
+
+  /**
+   * Check if user can modify team memberships based on their visibility level
+   */
+  static async canModifyTeamMembership(
+    businessId: string,
+    userId: string,
+    teamId: string
+  ): Promise<boolean> {
+    try {
+      const userResult = await BusinessService.getBusinessUser(businessId, userId);
+      if (!userResult.success || !userResult.data) {
+        return false;
+      }
+
+      const user = userResult.data;
+
+      // Primary owners can modify any team
+      if (user.ownership.isPrimaryOwner) {
+        return true;
+      }
+
+      // Users with business permissions can modify teams
+      if (user.businessPermissions.teams) {
+        return true;
+      }
+
+      // Team members with manageUsers permission can modify their own teams
+      const teamPermissions = user.teamPermissions[teamId];
+      if (teamPermissions && teamPermissions.manageUsers) {
+        return true;
+      }
+
+      return false;
+    } catch (error) {
+      console.error('Error checking team membership modification permission:', error);
+      return false;
+    }
+  }
+
+  /**
+   * Get user's effective visibility scope
+   */
+  static async getUserVisibilityScope(businessId: string, userId: string): Promise<{
+    type: Visibility;
+    accessibleTeamIds: string[];
+    canManageUsers: boolean;
+    canManageTeams: boolean;
+    canManageBusiness: boolean;
+  }> {
+    try {
+      const userResult = await BusinessService.getBusinessUser(businessId, userId);
+      if (!userResult.success || !userResult.data) {
+        return {
+          type: 'team',
+          accessibleTeamIds: [],
+          canManageUsers: false,
+          canManageTeams: false,
+          canManageBusiness: false
+        };
+      }
+
+      const user = userResult.data;
+      let accessibleTeamIds: string[] = [];
+
+      switch (user.visibility) {
+        case 'business-full':
+        case 'business-read':
+          // Get all teams in the business
+          const allTeamsResult = await BusinessService.getBusinessTeams(businessId);
+          if (allTeamsResult.success && allTeamsResult.data) {
+            accessibleTeamIds = allTeamsResult.data.map(team => team.id);
+          }
+          break;
+
+        case 'multi-team':
+          // Combine visible teams with user's own teams
+          const visibleTeams = new Set(user.visibleTeamIds || []);
+          user.teamIds.forEach(teamId => visibleTeams.add(teamId));
+          accessibleTeamIds = Array.from(visibleTeams);
+          break;
+
+        case 'team':
+          // Only their own teams
+          accessibleTeamIds = user.teamIds;
+          break;
+
+        default:
+          accessibleTeamIds = [];
+      }
+
+      return {
+        type: user.visibility,
+        accessibleTeamIds,
+        canManageUsers: user.businessPermissions.users,
+        canManageTeams: user.businessPermissions.teams,
+        canManageBusiness: user.businessPermissions.business
+      };
+    } catch (error) {
+      console.error('Error getting user visibility scope:', error);
+      return {
+        type: 'team',
+        accessibleTeamIds: [],
+        canManageUsers: false,
+        canManageTeams: false,
+        canManageBusiness: false
+      };
+    }
+  }
 }
