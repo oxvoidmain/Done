@@ -1,4 +1,4 @@
-import { 
+import type { 
   Business, 
   BusinessUser, 
   Team, 
@@ -78,7 +78,7 @@ export class BusinessService {
   }
 
   // Business User operations
-  static async addUserToBusiness(businessId: string, userData: Omit<BusinessUser, 'id' | 'joinedAt'>): Promise<BusinessApiResponse<BusinessUser>> {
+  static async addUserToBusiness(businessId: string, userData: Omit<BusinessUser, 'joinedAt'>): Promise<BusinessApiResponse<BusinessUser>> {
     try {
       const userRef = doc(db, this.BUSINESSES_COLLECTION, businessId, this.USERS_COLLECTION, userData.id);
       const businessUser: BusinessUser = {

@@ -3,6 +3,7 @@
 <script lang="ts">
   import { goto } from '$app/navigation';
   import { authStore } from '$lib/stores/authStore';
+  import { BusinessService, BusinessUtils } from '$lib/services/business';
   
   // Props
   interface Props {
@@ -128,8 +129,72 @@
     }
     
     try {
-      await authStore.register(personalEmail, password, `${firstName} ${lastName}`, `${firstName} ${lastName}`);
-      currentMode = 'success';
+      // First, register the user
+      const firebaseUser = await authStore.register(
+        personalEmail, 
+        password, 
+        `${firstName} ${lastName}`, 
+        `${firstName} ${lastName}`
+      );
+      
+      if (!firebaseUser) {
+        throw new Error('Failed to create user account');
+      }
+      
+      // Create the business
+      const businessResult = await BusinessService.createBusiness({
+        name: businessName,
+        createdBy: firebaseUser.uid,
+        primaryOwnerId: firebaseUser.uid
+      });
+      
+      if (!businessResult.success || !businessResult.data) {
+        throw new Error(businessResult.error || 'Failed to create business');
+      }
+      
+      const business = businessResult.data;
+      
+      // Add the user to the business as the primary owner
+      const addUserResult = await BusinessUtils.addUserToBusinessWithDefaults(
+        business.id,
+        firebaseUser.uid,
+        `${firstName} ${lastName}`,
+        personalEmail,
+        [], // No teams initially
+        true // Is primary owner
+      );
+      
+      if (!addUserResult.success) {
+        throw new Error(addUserResult.error || 'Failed to add user to business');
+      }
+      
+      // Create a default "Owners" team and add the primary owner to it
+      const createTeamResult = await BusinessUtils.createTeamWithDefaults(
+        business.id,
+        'Owners',
+        firebaseUser.uid,
+        [firebaseUser.uid]
+      );
+      
+      if (createTeamResult.success && createTeamResult.data) {
+        // Update the user to be part of the Owners team
+        await BusinessUtils.addUserToTeam(
+          business.id,
+          createTeamResult.data.id,
+          firebaseUser.uid,
+          {
+            view: true,
+            create: true,
+            edit: true,
+            delete: true,
+            assign: true,
+            manageUsers: true
+          }
+        );
+      }
+      
+      handleClose();
+      goto('/settings');
     } catch (err: any) {
       error = err.message || 'Business creation failed';
     }
@@ -190,49 +255,53 @@
       {/if}
       
       <!-- Content -->
-      <div class="px-6 pb-6 h-inherit">
+      <div class="px-6 pb-6 h-[calc(100%-4rem)]">
         {#if currentMode === 'signin'}
           <!-- Sign In Form -->
-          <div>
-            <h2 class="text-2xl font-bold text-gray-900 mb-2">Sign In</h2>
-            <p class="text-gray-600 mb-6">
-              or <button onclick={() => switchMode('signup')} class="text-blue-600 underline hover:text-blue-700">create an account</button>
-            </p>
+          <div class="h-full flex flex-col justify-between">
+            <div>              
+              <h2 class="text-2xl font-bold text-gray-900 mb-2">Sign In</h2>
+              <p class="text-gray-600 mb-6">
+                or <button onclick={() => switchMode('signup')} class="text-blue-600 underline hover:text-blue-700">create an account</button>
+              </p>
+            </div>
             
-            <form onsubmit={(e) => { e.preventDefault(); handleSignIn(); }} class="space-y-4">
-              {#if error}
-                <div class="bg-red-50 border border-red-200 text-red-600 px-4 py-3 rounded-md text-sm">
-                  {error}
+            <form onsubmit={(e) => { e.preventDefault(); handleSignIn(); }} class="h-full flex flex-col justify-between">
+              <div class="space-y-4">
+                {#if error}
+                  <div class="bg-red-50 border border-red-200 text-red-600 px-4 py-3 rounded-md text-sm">
+                    {error}
+                  </div>
+                {/if}
+                
+                <div>
+                  <input
+                    type="email"
+                    bind:value={email}
+                    placeholder="Email"
+                    class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                    required
+                  />
                 </div>
-              {/if}
-              
-              <div>
-                <input
-                  type="email"
-                  bind:value={email}
-                  placeholder="Email"
-                  class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent"
-                  required
-                />
-              </div>
-              
-              <div>
-                <input
-                  type="password"
-                  bind:value={password}
-                  placeholder="Password"
-                  class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent"
-                  required
-                />
-              </div>
-              
-              <div class="text-left">
-                <button
-                  type="button"
-                  class="text-blue-600 text-sm underline hover:text-blue-700"
-                >
-                  Forgot Password?
-                </button>
+                
+                <div>
+                  <input
+                    type="password"
+                    bind:value={password}
+                    placeholder="Password"
+                    class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                    required
+                  />
+                </div>
+                
+                <div class="text-left">
+                  <button
+                    type="button"
+                    class="text-blue-600 text-sm underline hover:text-blue-700"
+                  >
+                    Forgot Password?
+                  </button>
+                </div>
               </div>
               
               <button
@@ -242,7 +311,7 @@
               >
                 {loading ? 'Signing in...' : 'Login'}
               </button>
-            </form>
+             </form>
           </div>
           
         {:else if currentMode === 'signup'}
