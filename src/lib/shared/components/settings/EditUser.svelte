@@ -160,7 +160,7 @@
       </div>
       
       <!-- Content -->
-      <div class="px-6 py-2 space-y-2 overflow-y-auto h-[calc(100vh-18rem)]"  >
+      <div class="px-6 py-2 space-y-2 overflow-y-auto h-[calc(100%-7.75rem)]">
         <div class="text-lg font-semibold text-gray-900">Permissions</div>
         <!-- General Permissions -->
         <div class="bg-gray-50 rounded-lg px-4 py-2">
