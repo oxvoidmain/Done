@@ -161,6 +161,43 @@ export class BusinessService {
     }
   }
 
+  static async getBusinessesByUser(userId: string): Promise<BusinessApiResponse<Business[]>> {
+    try {
+      console.log('Getting businesses for user:', userId);
+      
+      // Get all businesses
+      const businessesRef = collection(db, this.BUSINESSES_COLLECTION);
+      const businessesSnap = await getDocs(businessesRef);
+      
+      console.log('Total businesses found:', businessesSnap.docs.length);
+      
+      const userBusinesses: Business[] = [];
+      
+      // Check each business to see if the user is a member
+      for (const businessDoc of businessesSnap.docs) {
+        const business = { id: businessDoc.id, ...businessDoc.data() } as Business;
+        console.log('Checking business:', business.id, business.name);
+        
+        // Check if user exists in this business
+        const userRef = doc(db, this.BUSINESSES_COLLECTION, business.id, this.USERS_COLLECTION, userId);
+        const userSnap = await getDoc(userRef);
+        
+        if (userSnap.exists()) {
+          console.log('User found in business:', business.id);
+          userBusinesses.push(business);
+        } else {
+          console.log('User not found in business:', business.id);
+        }
+      }
+      
+      console.log('User businesses:', userBusinesses);
+      return { success: true, data: userBusinesses };
+    } catch (error) {
+      console.error('Error getting businesses by user:', error);
+      return { success: false, error: 'Failed to get user businesses' };
+    }
+  }
+
   // Team operations
   static async createTeam(businessId: string, teamData: Omit<Team, 'id' | 'businessId' | 'createdAt'>): Promise<BusinessApiResponse<Team>> {
     try {

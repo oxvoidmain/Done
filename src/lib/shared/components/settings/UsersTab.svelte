@@ -1,17 +1,32 @@
 <script lang="ts">
   import { onMount } from 'svelte';
   import EditUser from './EditUser.svelte';
-  import { settingsUsers, type SettingsUser } from '$lib/data/mock';
+  import { businessStore, currentBusinessId, businessUsersForUI, initializeBusinessContext } from '$lib/stores/businessStore';
+  import { currentUserId } from '$lib/stores/userStore';
+  import type { BusinessUser } from '$lib/shared/models/business';
 
-  // Mock data
-  let users: SettingsUser[] = [...settingsUsers];
+  // Business users from Firestore
+  let users: Array<{
+    id: string;
+    name: string;
+    email: string;
+    selected: boolean;
+    visibility: string;
+    businessPermissions: any;
+    ownership: any;
+    joinedAt: Date;
+  }> = [];
 
   // Dropdown state management
   let openDropdown: string | null = null;
   
   // EditUser modal state
   let showEditUser = false;
-  let selectedUser: SettingsUser | null = null;
+  let selectedUser: BusinessUser | null = null;
+  
+  // Loading and error states
+  let loading = false;
+  let error = '';
 
   // Select all functionality
   $: selectAllChecked = users.length > 0 && users.every(user => user.selected);
@@ -27,7 +42,7 @@
     }));
   }
 
-  function handleUserSelect(userId: number, event: Event) {
+  function handleUserSelect(userId: string, event: Event) {
     const target = event.target as HTMLInputElement;
     const isChecked = target.checked;
     
@@ -46,19 +61,37 @@
     openDropdown = null;
   }
 
-  function handleEditUser(userId: number) {
+  function handleEditUser(userId: string) {
     const user = users.find(u => u.id === userId);
     if (user) {
-      selectedUser = user;
-      showEditUser = true;
+      // Find the full BusinessUser object from the store
+      const businessUser = $businessStore.businessUsers.find(u => u.id === userId);
+      if (businessUser) {
+        selectedUser = businessUser;
+        showEditUser = true;
+      }
     }
     closeDropdown();
   }
 
-  function handleRemoveUser(userId: number) {
-    // Remove user from the list
-    users = users.filter(user => user.id !== userId);
-    closeDropdown();
+  async function handleRemoveUser(userId: string) {
+    const businessId = $currentBusinessId;
+    if (!businessId) {
+      error = 'No business context available';
+      return;
+    }
+
+    try {
+      loading = true;
+      error = '';
+      await businessStore.removeUserFromBusiness(businessId, userId);
+      closeDropdown();
+    } catch (err) {
+      error = 'Failed to remove user';
+      console.error('Error removing user:', err);
+    } finally {
+      loading = false;
+    }
   }
   
   function handleEditUserClose() {
@@ -71,6 +104,34 @@
     // Here you would typically update the user's permissions in your data store
     showEditUser = false;
     selectedUser = null;
+  }
+
+  // Initialize business context when user changes
+  $: if ($currentUserId) {
+    initializeBusinessContext($currentUserId);
+  }
+
+  // Load business users when component mounts or business changes
+  $: if ($currentBusinessId) {
+    loadBusinessUsers();
+  }
+
+  // Sync users with business store
+  $: users = $businessUsersForUI;
+
+  // Sync loading and error states
+  $: loading = $businessStore.loading;
+  $: error = $businessStore.error || error;
+  console.log('currentBusinessId', $currentBusinessId);
+  console.log('currentUserId', $currentUserId);
+  console.log('businessStore state', $businessStore);
+  
+  async function loadBusinessUsers() {
+    const businessId = $currentBusinessId;
+    console.log('businessId', businessId);
+    if (businessId) {
+      await businessStore.loadBusinessUsers(businessId);
+    }
   }
 
   // Close dropdown when clicking outside
@@ -109,20 +170,42 @@
     </button>
   </div>
 
+  <!-- Error Message -->
+  {#if error}
+    <div class="mt-4 p-3 bg-red-100 border border-red-400 text-red-700 rounded">
+      {error}
+    </div>
+  {/if}
+
+  <!-- Loading State -->
+  {#if loading}
+    <div class="mt-4 p-3 bg-blue-100 border border-blue-400 text-blue-700 rounded">
+      Loading users...
+    </div>
+  {/if}
+
   <!-- Select All Checkbox -->
-  <div class="mt-4 flex items-center border-gray-200 border-solid border-b-2 pb-2">
-    <input 
-      type="checkbox" 
-      id="select-all" 
-      class="rounded border-gray-300 text-blue-600 focus:ring-blue-500"
-      checked={selectAllChecked}
-      indeterminate={selectAllIndeterminate}
-      on:change={handleSelectAll}
-    >
-    <label for="select-all" class="ml-2 text-base font-medium {selectAllChecked ? 'text-gray-700' : 'text-gray-400'}">Select All</label>
-  </div>
+  {#if !loading && users.length > 0}
+    <div class="mt-4 flex items-center border-gray-200 border-solid border-b-2 pb-2">
+      <input 
+        type="checkbox" 
+        id="select-all" 
+        class="rounded border-gray-300 text-blue-600 focus:ring-blue-500"
+        checked={selectAllChecked}
+        indeterminate={selectAllIndeterminate}
+        on:change={handleSelectAll}
+      >
+      <label for="select-all" class="ml-2 text-base font-medium {selectAllChecked ? 'text-gray-700' : 'text-gray-400'}">Select All</label>
+    </div>
+  {/if}
 
   <!-- Users List -->
+  {#if !loading && users.length === 0}
+    <div class="mt-4 p-4 text-center text-gray-500">
+      No users found in this business.
+    </div>
+  {/if}
+  
   <div class="space-y-0.5">
     {#each users as user}
       <div class="">
@@ -182,7 +265,7 @@
   {#if selectedUser}
     <EditUser 
       bind:isOpen={showEditUser}
-      userName={selectedUser.name}
+      userName={selectedUser.displayName}
       on:close={handleEditUserClose}
       on:save={handleEditUserSave}
     />
