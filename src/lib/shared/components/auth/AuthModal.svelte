@@ -255,7 +255,25 @@
       {/if}
       
       <!-- Content -->
-      <div class="px-6 pb-6 h-[calc(100%-4rem)]">
+      <div class="px-6 pb-6 h-[calc(100%-4rem)] relative">
+        <!-- Loading Overlay -->
+        {#if loading}
+          <div class="absolute inset-0 bg-white bg-opacity-90 flex items-center justify-center z-10 rounded-lg">
+            <div class="text-center">
+              <div class="animate-spin rounded-full h-12 w-12 border-b-2 border-blue-600 mx-auto mb-4"></div>
+              <p class="text-gray-600 font-medium">
+                {#if currentMode === 'signin'}
+                  Signing in...
+                {:else if currentMode === 'signup'}
+                  Creating account...
+                {:else if currentMode === 'create-business'}
+                  Creating business...
+                {/if}
+              </p>
+            </div>
+          </div>
+        {/if}
+        
         {#if currentMode === 'signin'}
           <!-- Sign In Form -->
           <div class="h-full flex flex-col justify-between">

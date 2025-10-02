@@ -54,7 +54,16 @@
 </script>
 
 <div class="min-h-screen flex items-start pt-16 justify-center bg-gray-50">
-  <div class="max-w-md w-full space-y-8">
+  <div class="max-w-md w-full space-y-8 relative">
+    <!-- Loading Overlay -->
+    {#if loading}
+      <div class="absolute inset-0 bg-white bg-opacity-90 flex items-center justify-center z-10 rounded-lg">
+        <div class="text-center">
+          <div class="animate-spin rounded-full h-12 w-12 border-b-2 border-blue-600 mx-auto mb-4"></div>
+          <p class="text-gray-600 font-medium">Creating account...</p>
+        </div>
+      </div>
+    {/if}
     <div>
       <h2 class="mt-6 text-center text-3xl font-extrabold text-gray-900">
         Create your account
