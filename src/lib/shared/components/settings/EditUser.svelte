@@ -11,6 +11,7 @@
   export let businessId: string | null = null;
   export let isOpen = false;
   export let sourceTab: 'users' | 'teams' = 'users';
+  export let teamId: string | null = null;
   
   // User data from Firestore
   let userData: BusinessUser | null = null;
@@ -119,10 +120,10 @@
     selectedVisibility = userData.visibility;
     selectedTeams = userData.visibleTeamIds || userData.teamIds || [];
     
-    // For general permissions, we'll use a default structure based on business permissions
-    // In a real app, you might have separate general permissions stored
-    const firstTeamId = userData.teamIds && userData.teamIds.length > 0 ? userData.teamIds[0] : null;
-    const generalPerms = firstTeamId ? userData.teamPermissions[firstTeamId] : null;
+    // For general permissions, use the specific team ID if provided (from TeamsTab), 
+    // otherwise use the first team ID (from UsersTab or default behavior)
+    const targetTeamId = teamId || (userData.teamIds && userData.teamIds.length > 0 ? userData.teamIds[0] : null);
+    const generalPerms = targetTeamId ? userData.teamPermissions[targetTeamId] : null;
     
     if (generalPerms) {
       generalEnabled = false;
@@ -219,12 +220,13 @@
       }
       
       // Update team permissions if we have team data
-      const firstTeamId = userData.teamIds && userData.teamIds.length > 0 ? userData.teamIds[0] : null;
-      if (firstTeamId && userData.teamPermissions[firstTeamId]) {
+      // Use the specific team ID if provided (from TeamsTab), otherwise use the first team ID
+      const targetTeamId = teamId || (userData.teamIds && userData.teamIds.length > 0 ? userData.teamIds[0] : null);
+      if (targetTeamId && userData.teamPermissions[targetTeamId]) {
         const updatedTeamPermissions = {
           ...userData.teamPermissions,
-          [firstTeamId]: {
-            ...userData.teamPermissions[firstTeamId],
+          [targetTeamId]: {
+            ...userData.teamPermissions[targetTeamId],
             view: readEnabled,
             create: createEnabled,
             edit: editEnabled,

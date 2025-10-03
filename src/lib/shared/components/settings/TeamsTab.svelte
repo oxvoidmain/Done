@@ -30,6 +30,7 @@
   // EditUser modal state
   let showEditUser = false;
   let selectedUser: { id: string; name: string } | null = null;
+  let selectedTeamId: string | null = null;
   
   // Loading and error states
   let loading = true;
@@ -78,11 +79,17 @@
 
   function handleModifyPermissions(type: 'team' | 'user', id: string) {
     if (type === 'user') {
-      // Find the user in teams
+      // Find the user in teams and store the team context
       for (const team of teams) {
         const user = team.members.find(member => member.id === id);
         if (user) {
           selectedUser = user;
+          // Find the actual team ID from the team name
+          const actualTeam = actualTeams.find(actualTeam => 
+            actualTeam.name === team.name || 
+            `${actualTeam.name} Team` === team.name
+          );
+          selectedTeamId = actualTeam ? actualTeam.id : null;
           showEditUser = true;
           break;
         }
@@ -131,6 +138,7 @@
   function handleEditUserClose() {
     showEditUser = false;
     selectedUser = null;
+    selectedTeamId = null;
   }
   
   function handleEditUserSave(event: CustomEvent) {
@@ -138,6 +146,7 @@
     // Here you would typically update the user's permissions in your data store
     showEditUser = false;
     selectedUser = null;
+    selectedTeamId = null;
   }
 
   // Initialize business context when user changes
@@ -431,6 +440,7 @@
       userId={selectedUser.id}
       businessId={$currentBusinessId || null}
       sourceTab="teams"
+      teamId={selectedTeamId}
       on:close={handleEditUserClose}
       on:save={handleEditUserSave}
     />
