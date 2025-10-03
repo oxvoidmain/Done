@@ -10,6 +10,7 @@
   export let userId = '';
   export let businessId: string | null = null;
   export let isOpen = false;
+  export let sourceTab: 'users' | 'teams' = 'users';
   
   // User data from Firestore
   let userData: BusinessUser | null = null;
@@ -20,7 +21,7 @@
   // Permission states
   let generalExpanded = true;
   let businessExpanded = true;
-  let visibilityExpanded = false;
+  let visibilityExpanded = sourceTab === 'users' ? true : false;
   
   // General permissions - will be populated from Firestore
   let generalEnabled = false;
@@ -416,7 +417,9 @@
         {/if}
         <!-- Permission Sections - Only show when not loading and no error -->
         {#if !loading && !error && userData}
-        <!-- General Permissions -->
+        
+        <!-- General Permissions - Only show when sourceTab is 'teams' -->
+        {#if sourceTab === 'teams'}
         <div class="bg-gray-50 rounded-lg px-4 py-2">
           <div class="flex items-center justify-between {generalExpanded ? 'mb-2' : ''}">
             <h4 class="font-medium text-gray-900">General</h4>
@@ -515,8 +518,10 @@
             </div>
           {/if}
         </div>
+        {/if}
         
-        <!-- Business Permissions -->
+        <!-- Business Permissions - Only show when sourceTab is 'teams' -->
+        {#if sourceTab === 'teams'}
         <div class="bg-gray-50 rounded-lg px-4 py-2">
           <div class="flex items-center justify-between {businessExpanded ? 'mb-2' : ''}">
             <h4 class="font-medium text-gray-900">Business</h4>
@@ -631,6 +636,7 @@
             </div>
           {/if}
         </div>
+        {/if}
         
         <!-- Visibility Permissions -->
         <div class="bg-gray-50 rounded-lg px-4 py-2">

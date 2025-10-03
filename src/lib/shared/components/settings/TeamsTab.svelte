@@ -430,6 +430,7 @@
       userName={selectedUser.name}
       userId={selectedUser.id}
       businessId={$currentBusinessId || null}
+      sourceTab="teams"
       on:close={handleEditUserClose}
       on:save={handleEditUserSave}
     />
