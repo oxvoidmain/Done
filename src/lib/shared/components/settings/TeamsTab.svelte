@@ -1,17 +1,39 @@
 <script lang="ts">
   import { onMount } from 'svelte';
   import EditUser from './EditUser.svelte';
-  import { settingsTeams, type SettingsTeam, type TeamMember } from '$lib/data/mock';
+  import { businessStore, currentBusinessId, initializeBusinessContext } from '$lib/stores/businessStore';
+  import { currentUserId } from '$lib/stores/userStore';
+  import { BusinessService } from '$lib/services/business';
+  import type { Team } from '$lib/shared/models/business';
 
-  // Mock data
-  let teams: SettingsTeam[] = [...settingsTeams];
+  // Business teams from Firestore
+  let teams: Array<{
+    id: string;
+    name: string;
+    expanded: boolean;
+    selected: boolean;
+    members: Array<{
+      id: string;
+      name: string;
+    }>;
+  }> = [];
+
+  // Actual teams data from database
+  let actualTeams: Array<{
+    id: string;
+    name: string;
+  }> = [];
 
   // Dropdown state management
   let openDropdown: string | null = null;
   
   // EditUser modal state
   let showEditUser = false;
-  let selectedUser: TeamMember | null = null;
+  let selectedUser: { id: string; name: string } | null = null;
+  
+  // Loading and error states
+  let loading = true;
+  let error = '';
 
   // Select all functionality
   $: selectAllChecked = teams.length > 0 && teams.every(team => team.selected);
@@ -27,7 +49,7 @@
     }));
   }
 
-  function handleTeamSelect(teamId: number, event: Event) {
+  function handleTeamSelect(teamId: string, event: Event) {
     const target = event.target as HTMLInputElement;
     const isChecked = target.checked;
     
@@ -38,7 +60,7 @@
     );
   }
 
-  function toggleTeamExpansion(teamId: number) {
+  function toggleTeamExpansion(teamId: string) {
     const team = teams.find(t => t.id === teamId);
     if (team) {
       team.expanded = !team.expanded;
@@ -54,7 +76,7 @@
     openDropdown = null;
   }
 
-  function handleModifyPermissions(type: 'team' | 'user', id: number) {
+  function handleModifyPermissions(type: 'team' | 'user', id: string) {
     if (type === 'user') {
       // Find the user in teams
       for (const team of teams) {
@@ -72,9 +94,38 @@
     closeDropdown();
   }
 
-  function handleRemoveUser(type: 'team' | 'user', id: number) {
-    console.log(`Remove ${type} ${id}`);
-    closeDropdown();
+  async function handleRemoveUser(type: 'team' | 'user', id: string) {
+    const businessId = $currentBusinessId;
+    if (!businessId) {
+      error = 'No business context available';
+      return;
+    }
+
+    try {
+      loading = true;
+      error = '';
+      
+      if (type === 'team') {
+        // Since teams are virtual (grouped users), we can't actually delete them
+        // Just remove from local state for now
+        teams = teams.filter(team => team.id !== id);
+      } else {
+        // Remove user from all teams
+        await businessStore.removeUserFromBusiness(businessId, id);
+        // Remove user from all teams in local state
+        teams = teams.map(team => ({
+          ...team,
+          members: team.members.filter(member => member.id !== id)
+        }));
+      }
+      
+      closeDropdown();
+    } catch (err) {
+      error = `Failed to remove ${type}`;
+      console.error(`Error removing ${type}:`, err);
+    } finally {
+      loading = false;
+    }
   }
   
   function handleEditUserClose() {
@@ -89,7 +140,108 @@
     selectedUser = null;
   }
 
-  // Close dropdown when clicking outside
+  // Initialize business context when user changes
+  $: if ($currentUserId) {
+    initializeBusinessContext($currentUserId);
+  }
+
+  // Load teams when component mounts or business changes
+  $: if ($currentBusinessId) {
+    loadTeams();
+  }
+
+  // Create teams from business users using actual team data
+  $: {
+    const businessUsers = $businessStore.businessUsers;
+    if (businessUsers && businessUsers.length > 0 && actualTeams.length > 0) {
+      // Group users by actual teams
+      const teamsMap = new Map<string, Array<{ id: string; name: string }>>();
+      
+      businessUsers.forEach(user => {
+        if (user.teamIds.length > 0) {
+          // Find the actual team name for each team ID
+          user.teamIds.forEach(teamId => {
+            const actualTeam = actualTeams.find(team => team.id === teamId);
+            const teamName = actualTeam ? actualTeam.name : `Unknown Team (${teamId})`;
+            
+            if (!teamsMap.has(teamName)) {
+              teamsMap.set(teamName, []);
+            }
+            teamsMap.get(teamName)!.push({
+              id: user.id,
+              name: user.displayName
+            });
+          });
+        } else {
+          // Handle users without teams
+          const teamName = 'Unassigned';
+          if (!teamsMap.has(teamName)) {
+            teamsMap.set(teamName, []);
+          }
+          teamsMap.get(teamName)!.push({
+            id: user.id,
+            name: user.displayName
+          });
+        }
+      });
+      
+      teams = Array.from(teamsMap.entries()).map(([teamName, members]) => ({
+        id: teamName.toLowerCase().replace(/\s+/g, '-'),
+        name: teamName,
+        expanded: false,
+        selected: false,
+        members
+      }));
+      loading = false;
+    }
+  }
+
+  // Sync loading and error states
+  $: {
+    const storeLoading = $businessStore.loading;
+    if (!storeLoading && teams.length === 0 && $currentBusinessId) {
+      loading = false;
+    }
+  }
+  $: error = $businessStore.error || error;
+  
+  async function loadTeams() {
+    const businessId = $currentBusinessId;
+    if (businessId) {
+      try {
+        loading = true;
+        error = '';
+        
+        // Load both business users and actual teams
+        await Promise.all([
+          businessStore.loadBusinessUsers(businessId),
+          loadActualTeams(businessId)
+        ]);
+      } catch (err) {
+        error = 'Failed to load teams data';
+        console.error('Error loading teams:', err);
+      } finally {
+        loading = false;
+      }
+    }
+  }
+
+  async function loadActualTeams(businessId: string) {
+    try {
+      const result = await BusinessService.getBusinessTeams(businessId);
+      if (result.success && result.data) {
+        actualTeams = result.data.map(team => ({
+          id: team.id,
+          name: `${team.name} Team`
+        }));
+      }
+    } catch (err) {
+      console.error('Error loading actual teams:', err);
+      actualTeams = [];
+    }
+  }
+
+  // Close dropdown when clicking outside and ensure initial load
   onMount(() => {
     function handleClickOutside(event: MouseEvent) {
       const target = event.target as HTMLElement;
@@ -99,6 +251,12 @@
     }
 
     document.addEventListener('click', handleClickOutside);
+    
+    // Ensure we start loading immediately if we have a business ID
+    if ($currentBusinessId) {
+      loadTeams();
+    }
+    
     return () => document.removeEventListener('click', handleClickOutside);
   });
 </script>
@@ -117,21 +275,45 @@
     </button>
   </div>
 
+  <!-- Error Message -->
+  {#if error}
+    <div class="mt-4 p-3 bg-red-100 border border-red-400 text-red-700 rounded">
+      {error}
+    </div>
+  {/if}
+
+  <!-- Loading State -->
+  {#if loading}
+    <div class="flex justify-center items-center mt-8">
+      <div class="animate-spin rounded-full h-8 w-8 border-b-2 border-blue-500"></div>
+    </div>
+  {/if}
+
   <!-- Select All Checkbox -->
-  <div class="mt-4 flex items-center border-gray-200 border-solid border-b-2 pb-2">
-    <input 
-      type="checkbox" 
-      id="select-all" 
-      class="rounded border-gray-300 text-blue-600 focus:ring-blue-500"
-      checked={selectAllChecked}
-      indeterminate={selectAllIndeterminate}
-      on:change={handleSelectAll}
-    >
-    <label for="select-all" class="ml-2 text-base font-medium {selectAllChecked ? 'text-gray-700' : 'text-gray-400'}">Select All</label>
-  </div>
+  {#if !loading && teams.length > 0}
+    <div class="mt-4 flex items-center border-gray-200 border-solid border-b-2 pb-2">
+      <input 
+        type="checkbox" 
+        id="select-all" 
+        class="rounded border-gray-300 text-blue-600 focus:ring-blue-500"
+        checked={selectAllChecked}
+        indeterminate={selectAllIndeterminate}
+        on:change={handleSelectAll}
+      >
+      <label for="select-all" class="ml-2 text-base font-medium {selectAllChecked ? 'text-gray-700' : 'text-gray-400'}">Select All</label>
+    </div>
+  {/if}
+
+  <!-- No Teams Message -->
+  {#if !loading && teams.length === 0}
+    <div class="mt-4 p-4 text-center text-gray-500">
+      No teams found in this business.
+    </div>
+  {/if}
 
   <!-- Teams List -->
-  <div class="space-y-0.5">
+  {#if !loading && teams.length > 0}
+    <div class="space-y-0.5">
     {#each teams as team}
       <div class="">
         <!-- Team Header -->
@@ -238,15 +420,16 @@
         {/if}
       </div>
     {/each}
-  </div>
+    </div>
+  {/if}
   
   <!-- EditUser Modal -->
   {#if selectedUser}
     <EditUser 
       bind:isOpen={showEditUser}
       userName={selectedUser.name}
-      userId={selectedUser.id.toString()}
-      businessId={null}
+      userId={selectedUser.id}
+      businessId={$currentBusinessId || null}
       on:close={handleEditUserClose}
       on:save={handleEditUserSave}
     />

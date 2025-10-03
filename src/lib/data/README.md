@@ -1,102 +1,115 @@
 # Data Layer
 
-This directory contains all data-related files including mock data, services, and data models. The data layer provides a clean separation between the UI components and the data sources, making it easier to maintain and test the application.
+This directory contains all data-related files including real data services and data models. The data layer provides a clean separation between the UI components and the data sources, making it easier to maintain and test the application.
+
+## ⚠️ Important Notice
+
+**Mock data has been deprecated and replaced with real data services.** See `mock/DEPRECATED.md` for migration details.
 
 ## Structure
 
 ```
 src/lib/data/
-├── mock/           # Mock data for development and testing
-│   ├── tasks.ts    # Mock task data with user relationships
-│   ├── goals.ts    # Mock goal data with user relationships
-│   ├── users.ts    # Mock user data with roles and departments
-│   ├── dashboard.ts # Mock dashboard data with user relationships
-│   ├── index.ts    # Central export file with utility functions
-│   └── README.md   # Mock data documentation
+├── mock/           # ⚠️ DEPRECATED - Mock data (see DEPRECATED.md)
 └── README.md       # This file
 ```
 
+## Real Data Services
+
+The application now uses real data services located in `src/lib/services/`:
+
+- **TaskService** (`src/lib/services/task/taskService.ts`) - Handles all task operations
+- **GoalService** (`src/lib/services/goals/task/goalService.ts`) - Handles all goal operations  
+- **UserService** (`src/lib/services/user/userService.ts`) - Handles all user operations
+- **BusinessService** (`src/lib/services/business/businessService.ts`) - Handles business operations
+- **BillingService** (`src/lib/services/billing/billingService.ts`) - Handles billing operations
+- **DataService** (`src/lib/services/dataService.ts`) - Utility functions for data manipulation
+
 ## Purpose
 
-The data layer serves as a bridge between the application's UI components and the backend services. It provides:
+The data layer serves as a bridge between the application's UI components and the backend services (Firebase Firestore). It provides:
 
-1. **Mock Data**: Realistic test data for development and component testing
+1. **Real Data Services**: Production-ready services that interact with Firebase Firestore
 2. **Data Models**: TypeScript interfaces that define the structure of data objects
 3. **Utility Functions**: Helper functions for data manipulation and user lookups
 4. **Consistency**: Ensures all parts of the application use the same data structures
+5. **Type Safety**: Full TypeScript support with proper error handling
 
-## Mock Data
+## Service Usage
 
-The `mock/` directory contains all the dummy data that was previously embedded in Svelte components. This separation provides several benefits:
-
-### Benefits
-
-1. **Centralized Management**: All mock data is in one place, making it easier to maintain and update
-2. **Reusability**: Mock data can be imported and used across multiple components
-3. **Type Safety**: Each mock data file exports TypeScript interfaces for type safety
-4. **Easy Testing**: Mock data can be easily modified for different test scenarios
-5. **Clean Components**: Svelte components are now cleaner and focused on presentation logic
-
-### Usage
-
-Import mock data in your components:
+Import real data services in your components:
 
 ```typescript
-// Import specific mock data
-import { mockTasks } from '$lib/data/mock/tasks';
-import { mockGoals } from '$lib/data/mock/goals';
+// Import services
+import { TaskService } from '$lib/services/task/taskService';
+import { GoalService } from '$lib/services/goals/task/goalService';
+import { UserService } from '$lib/services/user/userService';
 
 // Or import from the central index
-import { mockTasks, mockGoals, mockUsers } from '$lib/data/mock';
+import { TaskService, GoalService, UserService } from '$lib/services';
+
+// Use utility functions
+import { getRecentTasks, getUpcomingGoals } from '$lib/services/dataService';
 ```
 
-### Available Mock Data
+## Available Services
 
-#### Tasks (`mock/tasks.ts`)
-- `mockTasks`: Array of sample tasks for the tasks page
-- `mockTaskForComponents`: Single task for component demonstrations
-- `mockTasksForComponents`: Array of tasks for component demonstrations
+#### TaskService
+- `getAllTasks()` - Get all tasks
+- `getTasks(userId)` - Get tasks for a specific user
+- `getTask(id)` - Get a single task by ID
+- `createTask(task)` - Create a new task
+- `updateTask(id, updates)` - Update an existing task
+- `deleteTask(id)` - Delete a task
+- `toggleTaskCompletion(id)` - Toggle task completion status
 
-#### Goals (`mock/goals.ts`)
-- `mockGoals`: Array of sample goals for the goals page
+#### GoalService
+- `getGoals(userId)` - Get goals for a specific user
+- `getGoal(id)` - Get a single goal by ID
+- `createGoal(goal)` - Create a new goal
+- `updateGoal(id, updates)` - Update an existing goal
+- `deleteGoal(id)` - Delete a goal
+- `updateGoalProgress(id, progress)` - Update goal progress
 
-#### Users (`mock/users.ts`)
-- `mockUsers`: Array of sample users for user-related components
+#### UserService
+- `getAllUsers()` - Get all users
+- `getUser(id)` - Get a single user by ID
+- `getUserByEmail(email)` - Get user by email
+- `createUser(user)` - Create a new user
+- `updateUser(id, updates)` - Update an existing user
+- `deleteUser(id)` - Delete a user
 
-#### Dashboard (`mock/dashboard.ts`)
-- `mockRecentTasks`: Simplified task data for dashboard
-- `mockUpcomingGoals`: Simplified goal data for dashboard
+## Data Models
 
-## Data Types
+All services use TypeScript interfaces defined in `src/lib/shared/models/`:
 
-Each mock data file exports TypeScript interfaces that define the structure of the data:
+- `Task`: Complete task object with all properties
+- `Goal`: Complete goal object with all properties
+- `User`: User object with authentication and profile data
+- `Business`: Business/workspace object
+- `BusinessUser`: User within a business context
 
-- `MockTask`: Complete task object with all properties
-- `MockGoal`: Complete goal object with all properties
-- `MockUser`: User object with name and optional avatar
-- `MockDashboardTask`: Simplified task for dashboard display
-- `MockDashboardGoal`: Simplified goal for dashboard display
+## Integration with Firebase
 
-## Integration with Services
+All services integrate with Firebase Firestore:
 
-The mock data is used by various service classes in the application:
+- **Real-time data** - Changes are reflected immediately
+- **Offline support** - Works offline with Firebase's built-in caching
+- **Security rules** - Proper access control through Firestore security rules
+- **Optimistic updates** - UI updates immediately for better UX
+- **Error handling** - Comprehensive error handling and user feedback
 
-- **TaskService**: Uses mock data for development and testing
-- **UserService**: Provides user lookup functionality
-- **GoalService**: Manages goal-related data operations
+## Migration Completed
 
-## Data Relationships
+The following components have been successfully migrated from mock data to real data services:
 
-The mock data includes proper relationships between entities:
-
-- **Tasks** are created by users and assigned to multiple users
-- **Goals** are associated with users and contain references to tasks
-- **Users** have roles and departments for proper access control
-- **Dashboard data** provides aggregated views of tasks and goals
-
-## Migration from Embedded Data
-
-The following components have been updated to use centralized mock data:
+- ✅ **MyAccountTab.svelte** - Uses real user data from `authStore`
+- ✅ **TeamsTab.svelte** - Uses real business team data from `BusinessService`
+- ✅ **Task-related components** - Use real data from `TaskService`
+- ✅ **Goal-related components** - Use real data from `GoalService`
+- ✅ **Dashboard components** - Use real aggregated data from services
+- ✅ **Business components** - Use real data from `BusinessService`
+- ✅ **Billing components** - Use real data from `BillingService`
 
 - `src/routes/tasks/+page.svelte` - Task management page
 - `src/routes/goals/+page.svelte` - Goal tracking page

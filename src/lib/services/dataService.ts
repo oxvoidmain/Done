@@ -1,5 +1,6 @@
 import { TaskService, UserService } from './index';
-import type { Task, User, ApiResponse } from '$lib/shared/models';
+import { GoalService } from './goals/task/goalService';
+import type { Task, User, ApiResponse, Goal } from '$lib/shared/models';
 
 // Utility functions for working with user data - now using real services
 /**
@@ -110,9 +111,40 @@ export async function getRecentTasks(limit: number = 5): Promise<Task[]> {
 }
 
 /**
- * Get upcoming goals for dashboard (placeholder - implement when GoalService is ready)
+ * Get upcoming goals for dashboard
  */
-export async function getUpcomingGoals(limit: number = 5): Promise<any[]> {
-  // This is a placeholder - implement when GoalService is ready
-  return [];
+export async function getUpcomingGoals(limit: number = 5, userId?: string): Promise<Goal[]> {
+  try {
+    // If no userId provided, we'll get all goals (this might need to be adjusted based on your auth system)
+    if (!userId) {
+      // For now, return empty array if no userId - you might want to get current user from auth store
+      return [];
+    }
+    
+    const result = await GoalService.getGoals(userId);
+    if (result.success && result.data) {
+      // Filter for upcoming goals (not completed, due date in future or no due date)
+      const now = new Date();
+      return result.data
+        .filter(goal => {
+          if (goal.progress === 100) return false; // Completed goals
+          if (!goal.targetDate) return true;
+          return new Date(goal.targetDate) >= now;
+        })
+        .sort((a, b) => {
+          // Sort by target date (soonest first), then by progress
+          if (a.targetDate && b.targetDate) {
+            return new Date(a.targetDate).getTime() - new Date(b.targetDate).getTime();
+          }
+          if (a.targetDate) return -1;
+          if (b.targetDate) return 1;
+          return b.progress - a.progress; // Higher progress first for goals without target dates
+        })
+        .slice(0, limit);
+    }
+    return [];
+  } catch (error) {
+    console.warn('Failed to fetch upcoming goals:', error);
+    return [];
+  }
 } 

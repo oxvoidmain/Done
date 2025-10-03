@@ -3,11 +3,12 @@
   import DashboardLayout from '$lib/shared/layout/DashboardLayout.svelte';
   import { Button, StatusBadge, PriorityBadge, UserAvatar } from '$lib/shared/components';
   import { getRecentTasks, getUpcomingGoals } from '$lib/services';
-  import type { Task } from '$lib/shared/models';
+  import { authStore } from '$lib/stores/authStore';
+  import type { Task, Goal } from '$lib/shared/models';
 
   // Use real data services instead of mock data
   let recentTasks: Task[] = [];
-  let upcomingGoals: any[] = [];
+  let upcomingGoals: Goal[] = [];
   let loading = true;
   let error = '';
 
@@ -20,10 +21,14 @@
     error = '';
     
     try {
+      // Get current user ID from auth store
+      const currentUser = $authStore.user;
+      const userId = currentUser?.id;
+      
       // Load data in parallel
       const [tasksResult, goalsResult] = await Promise.all([
         getRecentTasks(5),
-        getUpcomingGoals(5)
+        getUpcomingGoals(5, userId)
       ]);
       
       recentTasks = tasksResult;
@@ -36,7 +41,6 @@
     }
   }
 </script>
-<!-- 
 <DashboardLayout title="Dashboard" activePage="dashboard">
   <div class="space-y-6">
     {#if error}
@@ -205,12 +209,5 @@
         </div>
       </div>
     {/if}
-  </div>
-</DashboardLayout>  -->
-
-<DashboardLayout title="Dashboard" activePage="dashboard">
-  <div class="text-center py-12">
-    <h2 class="text-3xl font-bold text-gray-900 mb-4">Coming Soon</h2>
-    <p class="text-gray-600 text-lg">Dashboard page is under development.</p>
   </div>
 </DashboardLayout> 

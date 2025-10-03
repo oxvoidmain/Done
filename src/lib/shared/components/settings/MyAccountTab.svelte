@@ -1,7 +1,9 @@
 <script lang="ts">
   import { Button } from '$lib/shared/components';
-  import { currentUser } from '$lib/data/mock';
   import { authStore } from '$lib/stores/authStore';
+  
+  // Get current user from auth store
+  $: currentUser = $authStore.user;
   
   async function handleLogout() {
     try {
@@ -27,11 +29,11 @@
     <div class="flex gap-7 text-xs font-bold">
       <div>
         <div class="font-medium text-gray-500 py-1">Full Name: </div>
-        <div class="font-semibold text-gray-700">{currentUser.fullName}</div>
+        <div class="font-semibold text-gray-700">{currentUser?.displayName || currentUser?.name || 'N/A'}</div>
       </div>
       <div>
         <div class="font-medium text-gray-500 py-1">Email: </div>
-        <div class="text-gray-700 font-semibold">{currentUser.email}</div>
+        <div class="text-gray-700 font-semibold">{currentUser?.email || 'N/A'}</div>
       </div>
     </div>
   </div>
