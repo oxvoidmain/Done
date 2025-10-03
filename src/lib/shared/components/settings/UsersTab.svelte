@@ -129,13 +129,9 @@
     loading = storeLoading;
   }
   $: error = $businessStore.error || error;
-  console.log('currentBusinessId', $currentBusinessId);
-  console.log('currentUserId', $currentUserId);
-  console.log('businessStore state', $businessStore);
   
   async function loadBusinessUsers() {
     const businessId = $currentBusinessId;
-    console.log('businessId', businessId);
     if (businessId) {
       await businessStore.loadBusinessUsers(businessId);
     }

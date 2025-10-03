@@ -112,22 +112,31 @@
     billingsEnabled = businessPerms.billing;
     
     // Set business enabled if any business permission is true
-    // businessEnabled = Object.values(businessPerms).some(perm => perm);
-    businessEnabled = false;
+    businessEnabled = Object.values(businessPerms).some(perm => perm);
     
     // Set visibility
     selectedVisibility = userData.visibility;
-    selectedTeams = userData.teamIds || [];
-    console.log('selectedTeams', selectedTeams);
+    selectedTeams = userData.visibleTeamIds || userData.teamIds || [];
+    
     // For general permissions, we'll use a default structure based on business permissions
     // In a real app, you might have separate general permissions stored
-    const generalPerms = userData.teamPermissions[userData.teamIds[0]];
-    console.log('generalPerms', generalPerms);
-    generalEnabled = false;
-    readEnabled = generalPerms.view; // Most users should have read access
-    createEnabled = generalPerms.create;
-    editEnabled = generalPerms.edit;
-    deleteEnabled = generalPerms.delete;
+    const firstTeamId = userData.teamIds && userData.teamIds.length > 0 ? userData.teamIds[0] : null;
+    const generalPerms = firstTeamId ? userData.teamPermissions[firstTeamId] : null;
+    
+    if (generalPerms) {
+      generalEnabled = false;
+      readEnabled = generalPerms.view || false;
+      createEnabled = generalPerms.create || false;
+      editEnabled = generalPerms.edit || false;
+      deleteEnabled = generalPerms.delete || false;
+    } else {
+      // Default permissions if no team permissions found
+      generalEnabled = false;
+      readEnabled = true; // Most users should have read access
+      createEnabled = false;
+      editEnabled = false;
+      deleteEnabled = false;
+    }
   }
   
   // Load available teams for multi-team selection
@@ -188,48 +197,70 @@
         return;
       }
       
-      // Update visibility
-      const visibilityUpdate: Partial<BusinessUser> = {
-        businessPermissions,
-        visibility: selectedVisibility
+      // Prepare comprehensive update with all permissions
+      const comprehensiveUpdate: Partial<BusinessUser> = {
+        businessPermissions
       };
+      
+      // Update visibility
+      comprehensiveUpdate.visibility = selectedVisibility;
       
       // Handle multi-team visibility
       if (selectedVisibility === 'multi-team') {
-        if (selectedTeams.length === 0) {
-          error = 'Multi-team visibility requires at least one team selection';
+        if (!selectedTeams || selectedTeams.length === 0) {
+          error = 'Multi-team visibility requires team selection';
           return;
         }
-        visibilityUpdate.visibleTeamIds = selectedTeams;
+        comprehensiveUpdate.visibleTeamIds = selectedTeams;
       } else {
-        visibilityUpdate.visibleTeamIds = undefined;
+        // Clear visibleTeamIds for non-multi-team visibility
+        comprehensiveUpdate.visibleTeamIds = undefined;
       }
       
-      // Update user in Firestore
-      const updateResult = await BusinessService.updateBusinessUser(businessId, userId, visibilityUpdate);
-      
-      if (updateResult.success) {
-        dispatch('save', { 
-          userName, 
-          userId,
-          businessId,
-          permissions: {
-            general: {
-              enabled: generalEnabled,
-              read: readEnabled,
-              create: createEnabled,
-              edit: editEnabled,
-              delete: deleteEnabled
-            },
-            business: businessPermissions,
-            visibility: selectedVisibility,
-            visibleTeamIds: selectedVisibility === 'multi-team' ? selectedTeams : undefined
+      // Update team permissions if we have team data
+      const firstTeamId = userData.teamIds && userData.teamIds.length > 0 ? userData.teamIds[0] : null;
+      if (firstTeamId && userData.teamPermissions[firstTeamId]) {
+        const updatedTeamPermissions = {
+          ...userData.teamPermissions,
+          [firstTeamId]: {
+            ...userData.teamPermissions[firstTeamId],
+            view: readEnabled,
+            create: createEnabled,
+            edit: editEnabled,
+            delete: deleteEnabled
           }
-        });
-        closeModal();
-      } else {
-        error = updateResult.error || 'Failed to save changes';
+        };
+        comprehensiveUpdate.teamPermissions = updatedTeamPermissions;
       }
+      
+      console.log('Updating all permissions in one operation:', comprehensiveUpdate);
+      const updateResult = await BusinessService.updateBusinessUser(businessId, userId, comprehensiveUpdate);
+      console.log('Comprehensive update result:', updateResult);
+      
+      if (!updateResult.success) {
+        error = updateResult.error || 'Failed to update permissions';
+        return;
+      }
+      
+      // Both updates succeeded
+      dispatch('save', { 
+        userName, 
+        userId,
+        businessId,
+        permissions: {
+          general: {
+            enabled: generalEnabled,
+            read: readEnabled,
+            create: createEnabled,
+            edit: editEnabled,
+            delete: deleteEnabled
+          },
+          business: businessPermissions,
+          visibility: selectedVisibility,
+          visibleTeamIds: selectedVisibility === 'multi-team' ? selectedTeams : undefined
+        }
+      });
+      closeModal();
     } catch (err) {
       console.error('Error saving changes:', err);
       error = 'Failed to save changes';
@@ -277,6 +308,9 @@
       billingsEnabled = false;
     }
   }
+  
+  // Update businessEnabled when individual permissions change
+  $: businessEnabled = usersEnabled || teamsEnabled || businessSettingsEnabled || permissionsEnabled || billingsEnabled;
   
   function toggleGeneralSection() {
     generalExpanded = !generalExpanded;

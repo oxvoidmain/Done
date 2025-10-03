@@ -9,7 +9,7 @@ import type {
   Visibility,
   Ownership
 } from '$lib/shared/models/business';
-import { collection, doc, getDoc, getDocs, setDoc, updateDoc, deleteDoc, query, where, orderBy, addDoc, serverTimestamp } from 'firebase/firestore';
+import { collection, doc, getDoc, getDocs, setDoc, updateDoc, deleteDoc, query, where, orderBy, addDoc, serverTimestamp, deleteField } from 'firebase/firestore';
 import { db } from '$lib/core/firebase/firebase';
 import { BillingService } from '$lib/services/billing';
 
@@ -122,10 +122,21 @@ export class BusinessService {
 
   static async updateBusinessUser(businessId: string, userId: string, updates: Partial<BusinessUser>): Promise<BusinessApiResponse<BusinessUser>> {
     try {
+      console.log('Updating business user:', { businessId, userId, updates });
       const userRef = doc(db, this.BUSINESSES_COLLECTION, businessId, this.USERS_COLLECTION, userId);
-      await updateDoc(userRef, updates);
+      console.log('User reference:', userRef);
+      
+      // Handle clearing visibleTeamIds when it's undefined
+      const firestoreUpdates: any = { ...updates };
+      if (updates.visibleTeamIds === undefined && 'visibleTeamIds' in updates) {
+        firestoreUpdates.visibleTeamIds = deleteField();
+      }
+      
+      await updateDoc(userRef, firestoreUpdates);
+      console.log('Update successful, fetching updated user...');
       
       const updatedUser = await this.getBusinessUser(businessId, userId);
+      console.log('Updated user data:', updatedUser, businessId, userId);
       return updatedUser;
     } catch (error) {
       console.error('Error updating business user:', error);
@@ -162,35 +173,27 @@ export class BusinessService {
   }
 
   static async getBusinessesByUser(userId: string): Promise<BusinessApiResponse<Business[]>> {
-    try {
-      console.log('Getting businesses for user:', userId);
-      
+    try {  
       // Get all businesses
       const businessesRef = collection(db, this.BUSINESSES_COLLECTION);
-      const businessesSnap = await getDocs(businessesRef);
-      
-      console.log('Total businesses found:', businessesSnap.docs.length);
-      
+      const businessesSnap = await getDocs(businessesRef);      
       const userBusinesses: Business[] = [];
       
       // Check each business to see if the user is a member
       for (const businessDoc of businessesSnap.docs) {
         const business = { id: businessDoc.id, ...businessDoc.data() } as Business;
-        console.log('Checking business:', business.id, business.name);
         
         // Check if user exists in this business
         const userRef = doc(db, this.BUSINESSES_COLLECTION, business.id, this.USERS_COLLECTION, userId);
         const userSnap = await getDoc(userRef);
         
         if (userSnap.exists()) {
-          console.log('User found in business:', business.id);
           userBusinesses.push(business);
         } else {
           console.log('User not found in business:', business.id);
         }
       }
       
-      console.log('User businesses:', userBusinesses);
       return { success: true, data: userBusinesses };
     } catch (error) {
       console.error('Error getting businesses by user:', error);
@@ -413,15 +416,17 @@ export class BusinessService {
     visibility: Visibility,
     visibleTeamIds?: string[]
   ): Promise<BusinessApiResponse<BusinessUser>> {
-    try {
+    try {      
       // Get current user to validate the change
       const currentUserResult = await this.getBusinessUser(businessId, userId);
       if (!currentUserResult.success || !currentUserResult.data) {
+        console.log('User not found:', { businessId, userId });
         return { success: false, error: 'User not found' };
       }
 
       const currentUser = currentUserResult.data;
-      const updates: Partial<BusinessUser> = { visibility };
+      
+      const updates: any = { visibility };
 
       // Handle multi-team visibility
       if (visibility === 'multi-team') {
@@ -430,10 +435,11 @@ export class BusinessService {
         }
         updates.visibleTeamIds = visibleTeamIds;
       } else {
-        // Clear visibleTeamIds for non-multi-team visibility
-        updates.visibleTeamIds = undefined;
+        // Clear visibleTeamIds for non-multi-team visibility using deleteField
+        updates.visibleTeamIds = deleteField();
+        console.log('Clearing visibleTeamIds using deleteField');
       }
-
+      
       // Update the user
       const updateResult = await this.updateBusinessUser(businessId, userId, updates);
       
