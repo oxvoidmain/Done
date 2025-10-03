@@ -118,12 +118,26 @@
         userId,
         displayName,
         email,
-        selectedTeams,
+        [], // Start with no teams, we'll add them separately
         false // Not primary owner
       );
       
       if (!addUserResult.success) {
         throw new Error(addUserResult.error || 'Failed to add user to business');
+      }
+      
+      // Add user to each selected team (this updates both team members and user permissions)
+      for (const teamId of selectedTeams) {
+        const addToTeamResult = await BusinessUtils.addUserToTeam(
+          businessId,
+          teamId,
+          userId
+        );
+        
+        if (!addToTeamResult.success) {
+          console.warn(`Failed to add user to team ${teamId}:`, addToTeamResult.error);
+          // Continue with other teams even if one fails
+        }
       }
       
       // Update visibility if needed
