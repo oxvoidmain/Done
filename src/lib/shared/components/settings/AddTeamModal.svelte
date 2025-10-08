@@ -10,6 +10,15 @@
   export let isOpen = false;
   export let businessId: string | null = null;
   
+  // Edit mode props
+  export let isEditMode = false;
+  export let editTeamId: string | null = null;
+  export let editTeamName: string = '';
+  export let editTeamDescription: string = '';
+  export let editTeamMembers: string[] = [];
+  export let editTeamPermissions: any = {};
+  export let editTeamVisibility: Visibility = 'team';
+  
   // Form data
   let teamName = '';
   let teamDescription = '';
@@ -44,9 +53,42 @@
   let billingsEnabled = false;
   
   
+  // Initialize form data when component opens or edit props change
+  $: if (isOpen) {
+    initializeFormData();
+  }
+  
   // Load available users when component opens
   $: if (isOpen && businessId) {
     loadAvailableUsers();
+  }
+  
+  function initializeFormData() {
+    if (isEditMode) {
+      // Edit mode - populate with existing data
+      teamName = editTeamName;
+      teamDescription = editTeamDescription;
+      selectedUsers = [...editTeamMembers];
+      selectedVisibility = editTeamVisibility;
+      
+      // Initialize permissions based on editTeamPermissions
+      if (editTeamPermissions) {
+        readEnabled = editTeamPermissions.view || false;
+        createEnabled = editTeamPermissions.create || false;
+        editEnabled = editTeamPermissions.edit || false;
+        deleteEnabled = editTeamPermissions.delete || false;
+        usersEnabled = editTeamPermissions.manageUsers || false;
+        
+        // Set general enabled if any general permission is enabled
+        generalEnabled = readEnabled || createEnabled || editEnabled || deleteEnabled;
+        
+        // Set business enabled if any business permission is enabled
+        businessEnabled = usersEnabled || teamsEnabled || businessSettingsEnabled || permissionsEnabled || billingsEnabled;
+      }
+    } else {
+      // Add mode - reset to defaults
+      resetForm();
+    }
   }
   
   async function loadAvailableUsers() {
@@ -154,16 +196,86 @@
     success = '';
     
     try {
-      // Create the team
+      if (isEditMode && editTeamId) {
+        // Update existing team
+        const updateTeamResult = await BusinessService.updateTeam(businessId, editTeamId, {
+          name: teamName,
+          permissions: {
+            view: readEnabled,
+            create: createEnabled,
+            edit: editEnabled,
+            delete: deleteEnabled,
+            assign: false, // This might need to be handled separately
+            manageUsers: usersEnabled
+          }
+        });
+        
+        if (!updateTeamResult.success) {
+          throw new Error(updateTeamResult.error || 'Failed to update team');
+        }
+        
+        // Update team members
+        // First, remove all current members
+        const currentMembers = editTeamMembers;
+        for (const userId of currentMembers) {
+          if (!selectedUsers.includes(userId)) {
+            const removeResult = await BusinessUtils.removeUserFromTeam(
+              businessId,
+              editTeamId,
+              userId
+            );
+            
+            if (!removeResult.success) {
+              console.warn(`Failed to remove user ${userId} from team:`, removeResult.error);
+            }
+          }
+        }
+        
+        // Then, add new members
+        for (const userId of selectedUsers) {
+          if (!currentMembers.includes(userId)) {
+            const addResult = await BusinessUtils.addUserToTeam(
+              businessId,
+              editTeamId,
+              userId
+            );
+            
+            if (!addResult.success) {
+              console.warn(`Failed to add user ${userId} to team:`, addResult.error);
+            }
+          }
+        }
+        
+        success = 'Team updated successfully!';
+        
+        // Dispatch success event
+        dispatch('save', {
+          teamId: editTeamId,
+          teamName,
+          teamDescription,
+          selectedUsers,
+          permissions: {
+            view: readEnabled,
+            create: createEnabled,
+            edit: editEnabled,
+            delete: deleteEnabled,
+            assign: false,
+            manageUsers: usersEnabled
+          },
+          visibility: selectedVisibility
+        });
+        
+      } else {
+        // Create new team
       const createTeamResult = await BusinessService.createTeam(businessId, {
         name: teamName,
         permissions: {
-          view: true,
-          create: false,
-          edit: false,
-          delete: false,
+            view: readEnabled,
+            create: createEnabled,
+            edit: editEnabled,
+            delete: deleteEnabled,
           assign: false,
-          manageUsers: false
+            manageUsers: usersEnabled
         },
         members: [],
         createdBy: 'current-user' // This should be the actual current user ID
@@ -198,6 +310,7 @@
         teamDescription,
         selectedUsers
       });
+      }
       
       // Close modal after a short delay
       setTimeout(() => {
@@ -205,8 +318,8 @@
       }, 1500);
       
     } catch (err: any) {
-      error = err.message || 'Failed to create team';
-      console.error('Error creating team:', err);
+      error = err.message || (isEditMode ? 'Failed to update team' : 'Failed to create team');
+      console.error(`Error ${isEditMode ? 'updating' : 'creating'} team:`, err);
     } finally {
       loading = false;
     }
@@ -250,7 +363,7 @@
           </svg>
         </button>
         <div class="flex-1 text-center">
-          <h2 class="text-lg font-semibold text-gray-900">Add Team</h2>
+          <h2 class="text-lg font-semibold text-gray-900">{isEditMode ? 'Edit Team' : 'Add Team'}</h2>
         </div>
       </div>
       
@@ -608,6 +721,21 @@
                         </div>
                       </label>
                       
+                      <!-- Multi-Team Permission -->
+                      <label class="flex items-center space-x-3 cursor-pointer">
+                        <input 
+                          type="radio" 
+                          name="visibility"
+                          value="multi-team"
+                          bind:group={selectedVisibility}
+                          class="w-4 h-4 text-blue-600 bg-gray-100 border-gray-300"
+                        >
+                        <div class="flex-1">
+                          <div class="font-medium text-sm text-gray-900">Multi-Team</div>
+                          <div class="text-xs text-gray-500">Can see multiple assigned teams</div>
+                        </div>
+                      </label>
+                      
                       <!-- Business (Read Only) Permission -->
                       <label class="flex items-center space-x-3 cursor-pointer">
                         <input 
@@ -669,7 +797,7 @@
                 <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
               </svg>
             {/if}
-            {loading ? 'Creating...' : 'Create Team'}
+            {loading ? (isEditMode ? 'Updating...' : 'Creating...') : (isEditMode ? 'Update Team' : 'Create Team')}
           </button>
         </div>
       </div>

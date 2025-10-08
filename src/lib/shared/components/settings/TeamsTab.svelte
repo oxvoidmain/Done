@@ -5,7 +5,7 @@
   import { businessStore, currentBusinessId, initializeBusinessContext } from '$lib/stores/businessStore';
   import { currentUserId } from '$lib/stores/userStore';
   import { BusinessService } from '$lib/services/business';
-  import type { Team } from '$lib/shared/models/business';
+  import type { Team, Visibility } from '$lib/shared/models/business';
 
   // Business teams from Firestore
   let teams: Array<{
@@ -33,8 +33,17 @@
   let selectedUser: { id: string; name: string } | null = null;
   let selectedTeamId: string | null = null;
   
-  // AddTeam modal state
-  let showAddTeam = false;
+  // Team modal state (unified for add and edit)
+  let showTeamModal = false;
+  let isEditMode = false;
+  let selectedTeamForEdit: {
+    id: string;
+    name: string;
+    description: string;
+    members: string[];
+    permissions: any;
+    visibility: string;
+  } | null = null;
   
   // Loading and error states
   let loading = true;
@@ -99,8 +108,28 @@
         }
       }
     } else {
-      // For team permissions, you might want to create a separate EditTeam component
-      console.log(`Modify permissions for team ${id}`);
+      // For team editing, find the team and prepare data for EditTeamModal
+      const team = teams.find(t => t.id === id);
+      if (team) {
+        // Find the actual team ID from the team name
+        const actualTeam = actualTeams.find(actualTeam => 
+          actualTeam.name === team.name || 
+          `${actualTeam.name} Team` === team.name
+        );
+        
+        if (actualTeam) {
+          selectedTeamForEdit = {
+            id: actualTeam.id,
+            name: team.name.replace(' Team', ''), // Remove " Team" suffix for editing
+            description: '', // This would need to be loaded from the actual team data
+            members: team.members.map(member => member.id),
+            permissions: {}, // This would need to be loaded from the actual team data
+            visibility: 'team' as Visibility // Default visibility
+          };
+          isEditMode = true;
+          showTeamModal = true;
+        }
+      }
     }
     closeDropdown();
   }
@@ -154,20 +183,26 @@
   }
   
   function handleAddTeam() {
-    showAddTeam = true;
+    isEditMode = false;
+    selectedTeamForEdit = null;
+    showTeamModal = true;
   }
   
-  function handleAddTeamClose() {
-    showAddTeam = false;
+  function handleTeamModalClose() {
+    showTeamModal = false;
+    isEditMode = false;
+    selectedTeamForEdit = null;
   }
   
-  function handleAddTeamSave(event: CustomEvent) {
-    console.log('Team created:', event.detail);
-    // Reload teams to show the new team
+  function handleTeamModalSave(event: CustomEvent) {
+    console.log(isEditMode ? 'Team updated:' : 'Team created:', event.detail);
+    // Reload teams to show the new/updated team
     if ($currentBusinessId) {
       loadTeams();
     }
-    showAddTeam = false;
+    showTeamModal = false;
+    isEditMode = false;
+    selectedTeamForEdit = null;
   }
 
   // Initialize business context when user changes
@@ -388,7 +423,7 @@
                     <svg class="w-4 h-4 text-gray-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                       <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"></path>
                     </svg>
-                    <span class="whitespace-nowrap">Modify Permissions</span>
+                    <span class="whitespace-nowrap">Edit Team</span>
                   </button>
                   <button 
                     on:click={() => handleRemoveUser('team', team.id)}
@@ -468,11 +503,18 @@
     />
   {/if}
   
-  <!-- AddTeam Modal -->
+  <!-- Team Modal (unified for add and edit) -->
   <AddTeamModal 
-    bind:isOpen={showAddTeam}
+    bind:isOpen={showTeamModal}
     businessId={$currentBusinessId || null}
-    on:close={handleAddTeamClose}
-    on:save={handleAddTeamSave}
+    isEditMode={isEditMode}
+    editTeamId={selectedTeamForEdit?.id || null}
+    editTeamName={selectedTeamForEdit?.name || ''}
+    editTeamDescription={selectedTeamForEdit?.description || ''}
+    editTeamMembers={selectedTeamForEdit?.members || []}
+    editTeamPermissions={selectedTeamForEdit?.permissions || {}}
+    editTeamVisibility={selectedTeamForEdit?.visibility as Visibility || 'team'}
+    on:close={handleTeamModalClose}
+    on:save={handleTeamModalSave}
   />
 </div>
