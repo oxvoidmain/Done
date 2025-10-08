@@ -1,6 +1,7 @@
 <script lang="ts">
   import { onMount } from 'svelte';
   import EditUser from './EditUser.svelte';
+  import AddTeamModal from './AddTeamModal.svelte';
   import { businessStore, currentBusinessId, initializeBusinessContext } from '$lib/stores/businessStore';
   import { currentUserId } from '$lib/stores/userStore';
   import { BusinessService } from '$lib/services/business';
@@ -31,6 +32,9 @@
   let showEditUser = false;
   let selectedUser: { id: string; name: string } | null = null;
   let selectedTeamId: string | null = null;
+  
+  // AddTeam modal state
+  let showAddTeam = false;
   
   // Loading and error states
   let loading = true;
@@ -147,6 +151,23 @@
     showEditUser = false;
     selectedUser = null;
     selectedTeamId = null;
+  }
+  
+  function handleAddTeam() {
+    showAddTeam = true;
+  }
+  
+  function handleAddTeamClose() {
+    showAddTeam = false;
+  }
+  
+  function handleAddTeamSave(event: CustomEvent) {
+    console.log('Team created:', event.detail);
+    // Reload teams to show the new team
+    if ($currentBusinessId) {
+      loadTeams();
+    }
+    showAddTeam = false;
   }
 
   // Initialize business context when user changes
@@ -275,6 +296,7 @@
     <h3 class="text-xl font-semibold text-gray-900">Teams</h3>
     <button
       type="button"
+      on:click={handleAddTeam}
       class="inline-flex items-center justify-center w-5 h-5 rounded-full bg-blue-500 text-white hover:bg-blue-600 focus:outline-none focus:ring-2 focus:ring-blue-400 transition-colors"
       aria-label="Add new team"
     >
@@ -445,4 +467,12 @@
       on:save={handleEditUserSave}
     />
   {/if}
+  
+  <!-- AddTeam Modal -->
+  <AddTeamModal 
+    bind:isOpen={showAddTeam}
+    businessId={$currentBusinessId || null}
+    on:close={handleAddTeamClose}
+    on:save={handleAddTeamSave}
+  />
 </div>
