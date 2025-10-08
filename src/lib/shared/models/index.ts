@@ -74,4 +74,5 @@ export interface ApiResponse<T> {
 }
 
 // Export business models
-export * from './business'; 
+export * from './business';
+export * from './view'; 
