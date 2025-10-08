@@ -260,62 +260,6 @@
               disabled={loading}
             />
           </div>
-          
-          <!-- Visibility -->
-          <div>
-            <fieldset>
-              <legend class="block text-sm font-medium text-gray-700 mb-2">
-                Visibility Level
-              </legend>
-              <div class="space-y-2">
-                <label class="flex items-center">
-                  <input
-                    type="radio"
-                    bind:group={selectedVisibility}
-                    value="team"
-                    class="text-blue-600 focus:ring-blue-500"
-                    disabled={loading}
-                  />
-                  <span class="ml-2 text-sm text-gray-700">Team Only</span>
-                </label>
-                <label class="flex items-center">
-                  <input
-                    type="radio"
-                    bind:group={selectedVisibility}
-                    value="business"
-                    class="text-blue-600 focus:ring-blue-500"
-                    disabled={loading}
-                  />
-                  <span class="ml-2 text-sm text-gray-700">Business Wide</span>
-                </label>
-              </div>
-            </fieldset>
-          </div>
-          
-          <!-- Team Selection -->
-          {#if availableTeams.length > 0}
-            <div>
-              <fieldset>
-                <legend class="block text-sm font-medium text-gray-700 mb-2">
-                  Assign to Teams
-                </legend>
-                <div class="space-y-2 max-h-32 overflow-y-auto border border-gray-200 rounded-md p-2">
-                  {#each availableTeams as team}
-                    <label class="flex items-center">
-                      <input
-                        type="checkbox"
-                        checked={selectedTeams.includes(team.id)}
-                        on:change={() => handleTeamToggle(team.id)}
-                        class="text-blue-600 focus:ring-blue-500"
-                        disabled={loading}
-                      />
-                      <span class="ml-2 text-sm text-gray-700">{team.name}</span>
-                    </label>
-                  {/each}
-                </div>
-              </fieldset>
-            </div>
-          {/if}
         </form>
       </div>
       
