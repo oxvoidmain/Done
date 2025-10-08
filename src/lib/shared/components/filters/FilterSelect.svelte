@@ -1,5 +1,6 @@
 <script lang="ts">
   import { createEventDispatcher } from 'svelte';
+  import CreateViewModal from './CreateViewModal.svelte';
   
   const dispatch = createEventDispatcher();
   
@@ -13,6 +14,7 @@
   
   let showDropdown = false;
   let showActionsMenu: string | null = null;
+  let showCreateViewModal = false;
   
   function handleFilterChange(filterId: string) {
     activeFilter = filterId;
@@ -44,6 +46,22 @@
     event.stopPropagation();
     dispatch('deleteView', { filterId });
     showActionsMenu = null;
+  }
+  
+  function handleAddView() {
+    console.log('Add View clicked, opening modal...');
+    showCreateViewModal = true;
+    showDropdown = false;
+    console.log('showCreateViewModal:', showCreateViewModal);
+  }
+  
+  function handleCreateViewSave(event: CustomEvent) {
+    dispatch('createView', event.detail);
+    showCreateViewModal = false;
+  }
+  
+  function handleCreateViewClose() {
+    showCreateViewModal = false;
   }
 </script>
 
@@ -134,6 +152,7 @@
           {/if}
         {/each}
          <button
+           on:click={handleAddView}
            class="flex items-center justify-center rounded-md mt-2 px-4 py-3 my-0.5 text-left w-full bg-gray-100 text-gray-700 hover:bg-gray-200 transition-colors text-sm h-8"
            role="menuitem"
          >           
@@ -146,3 +165,10 @@
     </div>
   {/if}
 </div>
+
+<!-- Create View Modal (outside relative container) -->
+<CreateViewModal
+  bind:isOpen={showCreateViewModal}
+  on:save={handleCreateViewSave}
+  on:close={handleCreateViewClose}
+/>
