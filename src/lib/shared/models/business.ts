@@ -8,15 +8,6 @@ export interface Business {
   primaryOwnerId: string; // userId of immutable Primary Owner
 }
 
-export interface TeamPermissions {
-  view: boolean;
-  create: boolean;
-  edit: boolean;
-  delete: boolean;
-  assign: boolean;
-  manageUsers: boolean;
-}
-
 export interface BusinessPermissions {
   users: boolean;
   teams: boolean;
@@ -37,22 +28,9 @@ export interface BusinessUser {
   displayName: string;
   email: string;
   joinedAt: Date;
-  teamIds: string[]; // array of team IDs the user belongs to
-  teamPermissions: Record<string, TeamPermissions>; // teamId → permissions
   businessPermissions: BusinessPermissions;
   visibility: Visibility;
-  visibleTeamIds?: string[]; // required if visibility = "multi-team"
   ownership: Ownership;
-}
-
-export interface Team {
-  id: string;
-  name: string;
-  permissions: TeamPermissions; // Default permissions for team members
-  members: string[]; // array of userIds
-  businessId: string;
-  createdAt: Date;
-  createdBy: string;
 }
 
 export interface BusinessTask {
@@ -61,8 +39,7 @@ export interface BusinessTask {
   description?: string;
   createdBy: string; // userId
   assignedTo: string[]; // array of userIds
-  teamId?: string; // optional team association
-  visibility: "private" | "team" | "business";
+  visibility: "private" | "business";
   createdAt: Date;
   updatedAt: Date;
   dueDate?: Date;
@@ -80,14 +57,6 @@ export interface UIBusinessUser extends BusinessUser {
   department?: string;
 }
 
-export interface UITeam extends Team {
-  memberCount: number;
-  createdByUser: {
-    name: string;
-    avatar?: string;
-  };
-}
-
 export interface UIBusinessTask extends BusinessTask {
   createdByUser: {
     name: string;
@@ -98,10 +67,6 @@ export interface UIBusinessTask extends BusinessTask {
     name: string;
     avatar?: string;
   }[];
-  team?: {
-    id: string;
-    name: string;
-  };
 }
 
 // API Response types
@@ -113,18 +78,8 @@ export interface BusinessApiResponse<T> {
 }
 
 // Permission checking utilities
-export interface PermissionCheck {
-  canView: boolean;
-  canCreate: boolean;
-  canEdit: boolean;
-  canDelete: boolean;
-  canAssign: boolean;
-  canManageUsers: boolean;
-}
-
 export interface BusinessPermissionCheck {
   canManageUsers: boolean;
-  canManageTeams: boolean;
   canManageBusiness: boolean;
   canManagePermissions: boolean;
   canManageBilling: boolean;

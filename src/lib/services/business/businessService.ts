@@ -1,10 +1,8 @@
 import type { 
   Business, 
   BusinessUser, 
-  Team, 
   BusinessTask, 
   BusinessApiResponse,
-  TeamPermissions,
   BusinessPermissions,
   Visibility,
   Ownership
@@ -16,7 +14,6 @@ import { BillingService } from '$lib/services/billing';
 export class BusinessService {
   private static readonly BUSINESSES_COLLECTION = 'businesses';
   private static readonly USERS_COLLECTION = 'businessUsers';
-  private static readonly TEAMS_COLLECTION = 'teams';
   private static readonly TASKS_COLLECTION = 'businessTasks';
 
   // Business CRUD operations
@@ -126,13 +123,7 @@ export class BusinessService {
       const userRef = doc(db, this.BUSINESSES_COLLECTION, businessId, this.USERS_COLLECTION, userId);
       console.log('User reference:', userRef);
       
-      // Handle clearing visibleTeamIds when it's undefined
-      const firestoreUpdates: any = { ...updates };
-      if (updates.visibleTeamIds === undefined && 'visibleTeamIds' in updates) {
-        firestoreUpdates.visibleTeamIds = deleteField();
-      }
-      
-      await updateDoc(userRef, firestoreUpdates);
+      await updateDoc(userRef, updates);
       console.log('Update successful, fetching updated user...');
       
       const updatedUser = await this.getBusinessUser(businessId, userId);
@@ -201,83 +192,6 @@ export class BusinessService {
     }
   }
 
-  // Team operations
-  static async createTeam(businessId: string, teamData: Omit<Team, 'id' | 'businessId' | 'createdAt'>): Promise<BusinessApiResponse<Team>> {
-    try {
-      const teamRef = doc(collection(db, this.BUSINESSES_COLLECTION, businessId, this.TEAMS_COLLECTION));
-      const team: Team = {
-        id: teamRef.id,
-        businessId,
-        ...teamData,
-        createdAt: new Date()
-      };
-      
-      await setDoc(teamRef, team);
-      return { success: true, data: team };
-    } catch (error) {
-      console.error('Error creating team:', error);
-      return { success: false, error: 'Failed to create team' };
-    }
-  }
-
-  static async getTeam(businessId: string, teamId: string): Promise<BusinessApiResponse<Team>> {
-    try {
-      const teamRef = doc(db, this.BUSINESSES_COLLECTION, businessId, this.TEAMS_COLLECTION, teamId);
-      const teamSnap = await getDoc(teamRef);
-      
-      if (teamSnap.exists()) {
-        const team = { id: teamSnap.id, ...teamSnap.data() } as Team;
-        return { success: true, data: team };
-      } else {
-        return { success: false, error: 'Team not found' };
-      }
-    } catch (error) {
-      console.error('Error getting team:', error);
-      return { success: false, error: 'Failed to get team' };
-    }
-  }
-
-  static async updateTeam(businessId: string, teamId: string, updates: Partial<Team>): Promise<BusinessApiResponse<Team>> {
-    try {
-      const teamRef = doc(db, this.BUSINESSES_COLLECTION, businessId, this.TEAMS_COLLECTION, teamId);
-      await updateDoc(teamRef, updates);
-      
-      const updatedTeam = await this.getTeam(businessId, teamId);
-      return updatedTeam;
-    } catch (error) {
-      console.error('Error updating team:', error);
-      return { success: false, error: 'Failed to update team' };
-    }
-  }
-
-  static async deleteTeam(businessId: string, teamId: string): Promise<BusinessApiResponse<void>> {
-    try {
-      const teamRef = doc(db, this.BUSINESSES_COLLECTION, businessId, this.TEAMS_COLLECTION, teamId);
-      await deleteDoc(teamRef);
-      return { success: true };
-    } catch (error) {
-      console.error('Error deleting team:', error);
-      return { success: false, error: 'Failed to delete team' };
-    }
-  }
-
-  static async getBusinessTeams(businessId: string): Promise<BusinessApiResponse<Team[]>> {
-    try {
-      const teamsRef = collection(db, this.BUSINESSES_COLLECTION, businessId, this.TEAMS_COLLECTION);
-      const teamsSnap = await getDocs(teamsRef);
-      
-      const teams: Team[] = [];
-      teamsSnap.forEach(doc => {
-        teams.push({ id: doc.id, ...doc.data() } as Team);
-      });
-      
-      return { success: true, data: teams };
-    } catch (error) {
-      console.error('Error getting business teams:', error);
-      return { success: false, error: 'Failed to get business teams' };
-    }
-  }
-
   // Business Task operations
   static async createBusinessTask(businessId: string, taskData: Omit<BusinessTask, 'id' | 'businessId' | 'createdAt' | 'updatedAt'>): Promise<BusinessApiResponse<BusinessTask>> {
     try {
@@ -339,14 +253,10 @@ export class BusinessService {
     }
   }
 
-  static async getBusinessTasks(businessId: string, teamId?: string): Promise<BusinessApiResponse<BusinessTask[]>> {
+  static async getBusinessTasks(businessId: string): Promise<BusinessApiResponse<BusinessTask[]>> {
     try {
       const tasksRef = collection(db, this.BUSINESSES_COLLECTION, businessId, this.TASKS_COLLECTION);
-      let q = query(tasksRef, orderBy('createdAt', 'desc'));
-      
-      if (teamId) {
-        q = query(tasksRef, where('teamId', '==', teamId), orderBy('createdAt', 'desc'));
-      }
+      const q = query(tasksRef, orderBy('createdAt', 'desc'));
       
       const tasksSnap = await getDocs(q);
       
@@ -363,17 +273,6 @@ export class BusinessService {
   }
 
   // Permission utilities
-  static createDefaultTeamPermissions(): TeamPermissions {
-    return {
-      view: true,
-      create: false,
-      edit: false,
-      delete: false,
-      assign: false,
-      manageUsers: false
-    };
-  }
-
   static createDefaultBusinessPermissions(): BusinessPermissions {
     return {
       users: false,
@@ -413,8 +312,7 @@ export class BusinessService {
   static async updateUserVisibility(
     businessId: string,
     userId: string,
-    visibility: Visibility,
-    visibleTeamIds?: string[]
+    visibility: Visibility
   ): Promise<BusinessApiResponse<BusinessUser>> {
     try {      
       // Get current user to validate the change
@@ -427,18 +325,6 @@ export class BusinessService {
       const currentUser = currentUserResult.data;
       
       const updates: any = { visibility };
-
-      // Handle multi-team visibility
-      if (visibility === 'multi-team') {
-        if (!visibleTeamIds || visibleTeamIds.length === 0) {
-          return { success: false, error: 'Multi-team visibility requires team selection' };
-        }
-        updates.visibleTeamIds = visibleTeamIds;
-      } else {
-        // Clear visibleTeamIds for non-multi-team visibility using deleteField
-        updates.visibleTeamIds = deleteField();
-        console.log('Clearing visibleTeamIds using deleteField');
-      }
       
       // Update the user
       const updateResult = await this.updateBusinessUser(businessId, userId, updates);
@@ -451,7 +337,7 @@ export class BusinessService {
         if (visibility === 'business-full') {
           const businessPermissions: BusinessPermissions = {
             users: true,
-            teams: true,
+            teams: false,
             business: true,
             permissions: true,
             billing: true
@@ -486,57 +372,6 @@ export class BusinessService {
     } catch (error) {
       console.error('Error getting users by visibility:', error);
       return { success: false, error: 'Failed to get users by visibility' };
-    }
-  }
-
-  /**
-   * Get teams accessible to a user based on their visibility
-   */
-  static async getAccessibleTeams(
-    businessId: string,
-    userId: string
-  ): Promise<BusinessApiResponse<Team[]>> {
-    try {
-      const userResult = await this.getBusinessUser(businessId, userId);
-      if (!userResult.success || !userResult.data) {
-        return { success: false, error: 'User not found' };
-      }
-
-      const user = userResult.data;
-      const allTeamsResult = await this.getBusinessTeams(businessId);
-      if (!allTeamsResult.success || !allTeamsResult.data) {
-        return allTeamsResult;
-      }
-
-      let accessibleTeams: Team[] = [];
-
-      switch (user.visibility) {
-        case 'business-full':
-        case 'business-read':
-          // Can access all teams
-          accessibleTeams = allTeamsResult.data;
-          break;
-
-        case 'multi-team':
-          // Can access specified teams plus their own teams
-          const visibleTeamIds = new Set(user.visibleTeamIds || []);
-          user.teamIds.forEach(teamId => visibleTeamIds.add(teamId));
-          accessibleTeams = allTeamsResult.data.filter(team => visibleTeamIds.has(team.id));
-          break;
-
-        case 'team':
-          // Can only access their own teams
-          accessibleTeams = allTeamsResult.data.filter(team => user.teamIds.includes(team.id));
-          break;
-
-        default:
-          accessibleTeams = [];
-      }
-
-      return { success: true, data: accessibleTeams };
-    } catch (error) {
-      console.error('Error getting accessible teams:', error);
-      return { success: false, error: 'Failed to get accessible teams' };
     }
   }
 }

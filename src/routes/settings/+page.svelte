@@ -2,7 +2,6 @@
   import DashboardLayout from '$lib/shared/layout/DashboardLayout.svelte';
   import MyAccountTab from '../../lib/shared/components/settings/MyAccountTab.svelte';
   import BusinessTab from '../../lib/shared/components/settings/BusinessTab.svelte';
-  import TeamsTab from '../../lib/shared/components/settings/TeamsTab.svelte';
   import UsersTab from '../../lib/shared/components/settings/UsersTab.svelte';
   import BillingTab from '../../lib/shared/components/settings/BillingTab.svelte';
 
@@ -10,7 +9,6 @@
   const tabs = [
     { id: 'my-account', label: 'My Account', component: MyAccountTab },
     { id: 'business', label: 'Business', component: BusinessTab },
-    { id: 'teams', label: 'Teams', component: TeamsTab },
     { id: 'users', label: 'Users', component: UsersTab },
     { id: 'billing', label: 'Billing', component: BillingTab }
   ];

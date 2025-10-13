@@ -11,13 +11,11 @@
   export let businessId: string | null = null;
   export let isOpen = false;
   export let sourceTab: 'users' | 'teams' = 'users';
-  export let teamId: string | null = null;
   
   // User data from Firestore
   let userData: BusinessUser | null = null;
   let loading = false;
   let error = '';
-  let availableTeams: { id: string; name: string }[] = [];
   
   // Permission states
   let generalExpanded = true;
@@ -34,15 +32,12 @@
   // Business permissions - will be populated from Firestore
   let businessEnabled = false;
   let usersEnabled = false;
-  let teamsEnabled = false;
   let businessSettingsEnabled = false;
   let permissionsEnabled = false;
   let billingsEnabled = false;
   
   // Visibility permissions - will be populated from Firestore
   let selectedVisibility: Visibility = 'team';
-  let selectedTeams: string[] = [];
-  let showTeamSelection = false;
   
   // Load user data from Firestore
   async function loadUserData() {
@@ -62,8 +57,6 @@
           displayName: userName,
           email: '',
           joinedAt: new Date(),
-          teamIds: [],
-          teamPermissions: {},
           businessPermissions: {
             users: false,
             teams: false,
@@ -90,9 +83,6 @@
       } else {
         error = 'Failed to load user data';
       }
-      
-      // Load available teams
-      await loadAvailableTeams();
     } catch (err) {
       console.error('Error loading user data:', err);
       error = 'Failed to load user data';
@@ -108,7 +98,6 @@
     // Set business permissions
     const businessPerms = userData.businessPermissions;
     usersEnabled = businessPerms.users;
-    teamsEnabled = businessPerms.teams;
     businessSettingsEnabled = businessPerms.business;
     permissionsEnabled = businessPerms.permissions;
     billingsEnabled = businessPerms.billing;
@@ -118,44 +107,13 @@
     
     // Set visibility
     selectedVisibility = userData.visibility;
-    selectedTeams = userData.visibleTeamIds || userData.teamIds || [];
     
-    // For general permissions, use the specific team ID if provided (from TeamsTab), 
-    // otherwise use the first team ID (from UsersTab or default behavior)
-    const targetTeamId = teamId || (userData.teamIds && userData.teamIds.length > 0 ? userData.teamIds[0] : null);
-    const generalPerms = targetTeamId ? userData.teamPermissions[targetTeamId] : null;
-    
-    if (generalPerms) {
-      generalEnabled = false;
-      readEnabled = generalPerms.view || false;
-      createEnabled = generalPerms.create || false;
-      editEnabled = generalPerms.edit || false;
-      deleteEnabled = generalPerms.delete || false;
-    } else {
-      // Default permissions if no team permissions found
-      generalEnabled = false;
-      readEnabled = true; // Most users should have read access
-      createEnabled = false;
-      editEnabled = false;
-      deleteEnabled = false;
-    }
-  }
-  
-  // Load available teams for multi-team selection
-  async function loadAvailableTeams() {
-    if (!businessId) return;
-    
-    try {
-      const teamsResult = await BusinessService.getBusinessTeams(businessId);
-      if (teamsResult.success && teamsResult.data) {
-        availableTeams = teamsResult.data.map(team => ({
-          id: team.id,
-          name: team.name
-        }));
-      }
-    } catch (err) {
-      console.error('Error loading teams:', err);
-    }
+    // Set default general permissions (read-only for most users)
+    generalEnabled = false;
+    readEnabled = true;
+    createEnabled = false;
+    editEnabled = false;
+    deleteEnabled = false;
   }
   
   // Save changes to Firestore
@@ -169,7 +127,7 @@
       // Update business permissions
       const businessPermissions = {
         users: usersEnabled,
-        teams: teamsEnabled,
+        teams: false,
         business: businessSettingsEnabled,
         permissions: permissionsEnabled,
         billing: billingsEnabled
@@ -191,8 +149,7 @@
               delete: deleteEnabled
             },
             business: businessPermissions,
-            visibility: selectedVisibility,
-            visibleTeamIds: selectedVisibility === 'multi-team' ? selectedTeams : undefined
+            visibility: selectedVisibility
           }
         });
         closeModal();
@@ -206,35 +163,6 @@
       
       // Update visibility
       comprehensiveUpdate.visibility = selectedVisibility;
-      
-      // Handle multi-team visibility
-      if (selectedVisibility === 'multi-team') {
-        if (!selectedTeams || selectedTeams.length === 0) {
-          error = 'Multi-team visibility requires team selection';
-          return;
-        }
-        comprehensiveUpdate.visibleTeamIds = selectedTeams;
-      } else {
-        // Clear visibleTeamIds for non-multi-team visibility
-        comprehensiveUpdate.visibleTeamIds = undefined;
-      }
-      
-      // Update team permissions if we have team data
-      // Use the specific team ID if provided (from TeamsTab), otherwise use the first team ID
-      const targetTeamId = teamId || (userData.teamIds && userData.teamIds.length > 0 ? userData.teamIds[0] : null);
-      if (targetTeamId && userData.teamPermissions[targetTeamId]) {
-        const updatedTeamPermissions = {
-          ...userData.teamPermissions,
-          [targetTeamId]: {
-            ...userData.teamPermissions[targetTeamId],
-            view: readEnabled,
-            create: createEnabled,
-            edit: editEnabled,
-            delete: deleteEnabled
-          }
-        };
-        comprehensiveUpdate.teamPermissions = updatedTeamPermissions;
-      }
       
       console.log('Updating all permissions in one operation:', comprehensiveUpdate);
       const updateResult = await BusinessService.updateBusinessUser(businessId, userId, comprehensiveUpdate);
@@ -259,8 +187,7 @@
             delete: deleteEnabled
           },
           business: businessPermissions,
-          visibility: selectedVisibility,
-          visibleTeamIds: selectedVisibility === 'multi-team' ? selectedTeams : undefined
+          visibility: selectedVisibility
         }
       });
       closeModal();
@@ -299,13 +226,11 @@
   function toggleBusiness() {
     if (businessEnabled) {
       usersEnabled = true;
-      teamsEnabled = true;
       businessSettingsEnabled = true;
       permissionsEnabled = true;
       billingsEnabled = true;
     } else {
       usersEnabled = false;
-      teamsEnabled = false;
       businessSettingsEnabled = false;
       permissionsEnabled = false;
       billingsEnabled = false;
@@ -313,7 +238,7 @@
   }
   
   // Update businessEnabled when individual permissions change
-  $: businessEnabled = usersEnabled || teamsEnabled || businessSettingsEnabled || permissionsEnabled || billingsEnabled;
+  $: businessEnabled = usersEnabled || businessSettingsEnabled || permissionsEnabled || billingsEnabled;
   
   function toggleGeneralSection() {
     generalExpanded = !generalExpanded;
@@ -329,31 +254,6 @@
 
   function setVisibility(visibility: Visibility) {
     selectedVisibility = visibility;
-    // Reset team selection when changing away from multi-team
-    if (visibility !== 'multi-team') {
-      selectedTeams = [];
-      showTeamSelection = false;
-    }
-  }
-
-  function toggleTeamSelectionPanel() {
-    showTeamSelection = !showTeamSelection;
-  }
-
-  function toggleTeamSelection(teamId: string) {
-    if (selectedTeams.includes(teamId)) {
-      selectedTeams = selectedTeams.filter(id => id !== teamId);
-    } else {
-      selectedTeams = [...selectedTeams, teamId];
-    }
-  }
-
-  function selectAllTeams() {
-    selectedTeams = availableTeams.map(team => team.id);
-  }
-
-  function clearTeamSelection() {
-    selectedTeams = [];
   }
 
   function handleOverlayClick(event: MouseEvent) {
@@ -572,21 +472,6 @@
                 </label>
               </div>
               
-              <!-- Teams Permission -->
-              <div class="flex items-center justify-between">
-                <div>
-                  <div class="font-medium text-sm text-gray-900">Teams</div>
-                  <div class="text-xs text-gray-500">Create and Remove Teams from the business</div>
-                </div>
-                <label class="relative inline-flex items-center cursor-pointer">
-                  <input 
-                    type="checkbox" 
-                    bind:checked={teamsEnabled}
-                    class="sr-only peer"
-                  >
-                  <div class="w-11 h-6 bg-gray-200 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-blue-600"></div>
-                </label>
-              </div>
               
               <!-- Business Permission -->
               <div class="flex items-center justify-between">
@@ -679,77 +564,6 @@
                 </div>
               </label>
               
-              <!-- Multi-Team Permission -->
-              <div class="space-y-2">
-                <label class="flex items-center space-x-3 cursor-pointer">
-                  <input 
-                    type="radio" 
-                    name="visibility"
-                    value="multi-team"
-                    bind:group={selectedVisibility}
-                    class="w-4 h-4 text-blue-600 bg-gray-100 border-gray-300"
-                  >
-                  <div class="flex-1">
-                    <div class="font-medium text-sm text-gray-900">Multi-Team</div>
-                    <div class="text-xs text-gray-500">Can view selected teams across business</div>
-                  </div>
-                </label>
-                
-                {#if selectedVisibility === 'multi-team'}
-                  <div class="ml-7 space-y-2">
-                    <div class="flex items-center justify-between">
-                      <span class="text-sm text-gray-600">Selected teams: {selectedTeams.length}</span>
-                      <button 
-                        on:click={toggleTeamSelectionPanel}
-                        class="text-xs bg-blue-100 hover:bg-blue-200 text-blue-700 px-3 py-1 rounded transition-colors"
-                      >
-                        {showTeamSelection ? 'Hide' : 'Select Teams'}
-                      </button>
-                    </div>
-                    
-                    {#if showTeamSelection}
-                      <div class="bg-white border border-gray-200 rounded-lg p-3 space-y-2 max-h-32 overflow-y-auto">
-                        {#if availableTeams.length > 0}
-                          <div class="flex justify-between items-center mb-2">
-                            <span class="text-xs text-gray-500">Available Teams</span>
-                            <div class="space-x-1">
-                              <button 
-                                on:click={selectAllTeams}
-                                class="text-xs text-blue-600 hover:text-blue-800"
-                              >
-                                Select All
-                              </button>
-                              <span class="text-xs text-gray-300">|</span>
-                              <button 
-                                on:click={clearTeamSelection}
-                                class="text-xs text-gray-600 hover:text-gray-800"
-                              >
-                                Clear
-                              </button>
-                            </div>
-                          </div>
-                          
-                          {#each availableTeams as team}
-                            <label class="flex items-center space-x-2 cursor-pointer">
-                              <input 
-                                type="checkbox" 
-                                checked={selectedTeams.includes(team.id)}
-                                on:change={() => toggleTeamSelection(team.id)}
-                                class="w-3 h-3 text-blue-600 bg-gray-100 border-gray-300 rounded focus:ring-blue-500"
-                              >
-                              <span class="text-sm text-gray-700">{team.name}</span>
-                            </label>
-                          {/each}
-                        {:else}
-                          <div class="text-xs text-gray-500 text-center py-2">
-                            No teams available
-                          </div>
-                        {/if}
-                      </div>
-                    {/if}
-                  </div>
-                {/if}
-              </div>
               
               <!-- Business (Read Only) Permission -->
               <label class="flex items-center space-x-3 cursor-pointer">
