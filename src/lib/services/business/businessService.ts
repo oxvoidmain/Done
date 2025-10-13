@@ -374,4 +374,84 @@ export class BusinessService {
       return { success: false, error: 'Failed to get users by visibility' };
     }
   }
+
+  /**
+   * Get permissions based on template
+   */
+  static getPermissionsFromTemplate(template: string): BusinessPermissions {
+    switch (template) {
+      case 'owner':
+        return {
+          users: true,
+          teams: true,
+          business: true,
+          permissions: true,
+          billing: true
+        };
+      case 'admin':
+        return {
+          users: true,
+          teams: true,
+          business: true,
+          permissions: false,
+          billing: false
+        };
+      case 'member':
+        return {
+          users: false,
+          teams: false,
+          business: false,
+          permissions: false,
+          billing: false
+        };
+      default:
+        return this.createDefaultBusinessPermissions();
+    }
+  }
+
+  /**
+   * Update user's project assignments
+   */
+  static async updateUserProjects(
+    businessId: string,
+    userId: string,
+    projectAssignments: any[]
+  ): Promise<BusinessApiResponse<BusinessUser>> {
+    try {
+      const updates: any = { projectAssignments };
+      return await this.updateBusinessUser(businessId, userId, updates);
+    } catch (error) {
+      console.error('Error updating user projects:', error);
+      return { success: false, error: 'Failed to update user projects' };
+    }
+  }
+
+  /**
+   * Update user's decision log permissions
+   */
+  static async updateUserDecisionLogPermissions(
+    businessId: string,
+    userId: string,
+    decisionLogPermissions: any
+  ): Promise<BusinessApiResponse<BusinessUser>> {
+    try {
+      const updates: any = { decisionLogPermissions };
+      return await this.updateBusinessUser(businessId, userId, updates);
+    } catch (error) {
+      console.error('Error updating user decision log permissions:', error);
+      return { success: false, error: 'Failed to update user decision log permissions' };
+    }
+  }
+
+  /**
+   * Create default decision log permissions
+   */
+  static createDefaultDecisionLogPermissions() {
+    return {
+      canView: false,
+      canCreate: false,
+      canEdit: false,
+      canDelete: false
+    };
+  }
 }

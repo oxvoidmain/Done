@@ -4,7 +4,10 @@ import type {
   UIBusinessUser, 
   UIBusinessTask,
   BusinessPermissions,
-  Visibility
+  Visibility,
+  PermissionTemplate,
+  ProjectAssignment,
+  DecisionLogPermissions
 } from '$lib/shared/models/business';
 import { BusinessService } from './businessService';
 import { PermissionService } from './permissionService';
@@ -92,7 +95,76 @@ export class BusinessUtils {
       email,
       businessPermissions,
       visibility,
-      ownership
+      ownership,
+      permissionTemplate: isPrimaryOwner ? 'owner' : 'member',
+      projectAssignments: [],
+      decisionLogPermissions: BusinessService.createDefaultDecisionLogPermissions()
+    });
+  }
+
+  /**
+   * Add user to business with custom configuration
+   */
+  static async addUserToBusinessWithConfig(
+    businessId: string,
+    userId: string,
+    displayName: string,
+    email: string,
+    config: {
+      permissionTemplate?: PermissionTemplate;
+      visibility?: Visibility;
+      businessPermissions?: BusinessPermissions;
+      projectAssignments?: ProjectAssignment[];
+      decisionLogPermissions?: DecisionLogPermissions;
+      isPrimaryOwner?: boolean;
+    }
+  ) {
+    const isPrimaryOwner = config.isPrimaryOwner || false;
+    
+    // If template is provided, use it to set permissions
+    let businessPermissions: BusinessPermissions;
+    let permissionTemplate: PermissionTemplate;
+    
+    if (config.permissionTemplate) {
+      permissionTemplate = config.permissionTemplate;
+      businessPermissions = BusinessService.getPermissionsFromTemplate(config.permissionTemplate);
+      
+      // If custom permissions are also provided, merge them
+      if (config.businessPermissions) {
+        businessPermissions = {
+          ...businessPermissions,
+          ...config.businessPermissions
+        };
+        permissionTemplate = 'custom';
+      }
+    } else if (config.businessPermissions) {
+      businessPermissions = config.businessPermissions;
+      permissionTemplate = 'custom';
+    } else {
+      businessPermissions = BusinessService.createDefaultBusinessPermissions();
+      permissionTemplate = 'member';
+    }
+
+    const ownership = {
+      isPrimaryOwner,
+      canTransferOwnership: isPrimaryOwner
+    };
+
+    const visibility: Visibility = config.visibility || 'team';
+    const projectAssignments = config.projectAssignments || [];
+    const decisionLogPermissions = config.decisionLogPermissions || 
+      BusinessService.createDefaultDecisionLogPermissions();
+
+    return await BusinessService.addUserToBusiness(businessId, {
+      id: userId,
+      displayName,
+      email,
+      businessPermissions,
+      visibility,
+      ownership,
+      permissionTemplate,
+      projectAssignments,
+      decisionLogPermissions
     });
   }
 

@@ -3,7 +3,7 @@
   import { BusinessService } from '$lib/services/business/businessService';
   import { BusinessUtils } from '$lib/services/business/businessUtils';
   import { UserService } from '$lib/services/user/userService';
-  import type { Visibility } from '$lib/shared/models/business';
+  import type { Visibility, PermissionTemplate } from '$lib/shared/models/business';
   
   const dispatch = createEventDispatcher();
   
@@ -13,7 +13,7 @@
   // Form data
   let email = '';
   let displayName = '';
-  let selectedPermission = '';
+  let selectedPermission: PermissionTemplate | '' = '';
   let selectedVisibility: Visibility = 'team';
   
   // Business permissions
@@ -126,24 +126,48 @@
         userId = newUserResult.data.id;
       }
       
-      // Add user to business with default permissions
-      const addUserResult = await BusinessUtils.addUserToBusinessWithDefaults(
+      // Prepare business permissions based on toggle states
+      const businessPermissions = businessPermissionsEnabled ? {
+        users: userPermission,
+        teams: teamsPermission,
+        business: businessPermission,
+        permissions: permissionsPermission,
+        billing: billingsPermission
+      } : undefined;
+
+      // Prepare project assignments
+      const projectAssignments = availableProjects.map(project => ({
+        id: project.id,
+        name: project.name,
+        enabled: project.enabled
+      }));
+
+      // Prepare decision log permissions (placeholder for now)
+      const decisionLogPermissions = {
+        canView: false,
+        canCreate: false,
+        canEdit: false,
+        canDelete: false
+      };
+
+      // Add user to business with full configuration
+      const addUserResult = await BusinessUtils.addUserToBusinessWithConfig(
         businessId,
         userId,
         displayName,
         email,
-        false // Not primary owner
+        {
+          permissionTemplate: (selectedPermission as PermissionTemplate) || undefined,
+          visibility: selectedVisibility,
+          businessPermissions: businessPermissions,
+          projectAssignments: projectAssignments,
+          decisionLogPermissions: decisionLogPermissions,
+          isPrimaryOwner: false
+        }
       );
       
       if (!addUserResult.success) {
         throw new Error(addUserResult.error || 'Failed to add user to business');
-      }
-      
-      // Update visibility if needed
-      if (selectedVisibility !== 'team') {
-        await BusinessService.updateBusinessUser(businessId, userId, {
-          visibility: selectedVisibility
-        });
       }
       
       success = 'User added successfully!';

@@ -23,6 +23,21 @@ export interface Ownership {
 
 export type Visibility = "team" | "multi-team" | "business-read" | "business-full";
 
+export type PermissionTemplate = "owner" | "admin" | "member" | "custom";
+
+export interface ProjectAssignment {
+  id: string;
+  name: string;
+  enabled: boolean;
+}
+
+export interface DecisionLogPermissions {
+  canView: boolean;
+  canCreate: boolean;
+  canEdit: boolean;
+  canDelete: boolean;
+}
+
 export interface BusinessUser {
   id: string;
   displayName: string;
@@ -31,6 +46,9 @@ export interface BusinessUser {
   businessPermissions: BusinessPermissions;
   visibility: Visibility;
   ownership: Ownership;
+  permissionTemplate?: PermissionTemplate;
+  projectAssignments?: ProjectAssignment[];
+  decisionLogPermissions?: DecisionLogPermissions;
 }
 
 export interface BusinessTask {
