@@ -30,6 +30,7 @@
   let loading = false;
   let error = '';
   let success = '';
+  let templateExpanded = false;
   
   function handleOverlayClick() {
     closeModal();
@@ -53,6 +54,7 @@
     businessPermission = false;
     permissionsPermission = false;
     billingsPermission = false;
+    templateExpanded = false;
     error = '';
     success = '';
   }
@@ -237,28 +239,81 @@
               />
             </div>
             
-            <!-- Permission Dropdown -->
-            <div>
-              <label for="permission" class="block text-sm font-medium text-gray-700 mb-2">
-                Select Permission (Optional)
-              </label>
-              <div class="relative">
-                <select
-                  id="permission"
-                  bind:value={selectedPermission}
-                  class="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent appearance-none bg-white"
-                  disabled={loading}
-                >
-                  <option value="">Select Permission (Optional)</option>
-                  <option value="admin">Administrator</option>
-                  <option value="manager">Manager</option>
-                  <option value="user">User</option>
-                </select>
-                <div class="absolute inset-y-0 right-0 flex items-center pr-3 pointer-events-none">
-                  <svg class="w-4 h-4 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <!-- Template Selection -->
+            <div class="pt-6">
+              <div class="bg-white border border-gray-200 rounded-lg shadow-sm">
+                <!-- Header -->
+                <div class="flex items-center justify-between px-4 py-3 border-b border-gray-100 cursor-pointer hover:bg-gray-50"
+                     role="button"
+                     tabindex="0"
+                     on:click={() => templateExpanded = !templateExpanded}
+                     on:keydown={(e) => e.key === 'Enter' && (templateExpanded = !templateExpanded)}>
+                  <span class="text-sm font-medium text-gray-500">Select Template (Optional)</span>
+                  <svg class="w-4 h-4 text-gray-400 transform transition-transform duration-200 {templateExpanded ? 'rotate-180' : ''}" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"></path>
                   </svg>
                 </div>
+                
+                {#if templateExpanded}
+                  <!-- Template List -->
+                  <div class="max-h-48 overflow-y-auto">
+                    <!-- Owner Template -->
+                    <div class="flex items-center justify-between px-4 py-3 hover:bg-gray-50 cursor-pointer {selectedPermission === 'owner' ? 'bg-blue-50' : ''}" 
+                         role="button"
+                         tabindex="0"
+                         on:click={() => selectedPermission = 'owner'}
+                         on:keydown={(e) => e.key === 'Enter' && (selectedPermission = 'owner')}>
+                      <span class="text-sm font-semibold text-gray-700">Owner Template</span>
+                      <button class="p-1 hover:bg-gray-200 rounded-full" type="button" aria-label="Owner template options">
+                        <svg class="w-4 h-4 text-gray-400" fill="currentColor" viewBox="0 0 24 24">
+                          <path d="M12 8c1.1 0 2-.9 2-2s-.9-2-2-2-2 .9-2 2 .9 2 2 2zm0 2c-1.1 0-2 .9-2 2s.9 2 2 2 2-.9 2-2-.9-2-2-2zm0 6c-1.1 0-2 .9-2 2s.9 2 2 2 2-.9 2-2-.9-2-2-2z"/>
+                        </svg>
+                      </button>
+                    </div>
+                    
+                    <!-- Admin Template -->
+                    <div class="flex items-center justify-between px-4 py-3 hover:bg-gray-50 cursor-pointer {selectedPermission === 'admin' ? 'bg-blue-50' : ''}" 
+                         role="button"
+                         tabindex="0"
+                         on:click={() => selectedPermission = 'admin'}
+                         on:keydown={(e) => e.key === 'Enter' && (selectedPermission = 'admin')}>
+                      <span class="text-sm font-semibold text-gray-700">Admin Template</span>
+                      <button class="p-1 hover:bg-gray-200 rounded-full" type="button" aria-label="Admin template options">
+                        <svg class="w-4 h-4 text-gray-400" fill="currentColor" viewBox="0 0 24 24">
+                          <path d="M12 8c1.1 0 2-.9 2-2s-.9-2-2-2-2 .9-2 2 .9 2 2 2zm0 2c-1.1 0-2 .9-2 2s.9 2 2 2 2-.9 2-2-.9-2-2-2zm0 6c-1.1 0-2 .9-2 2s.9 2 2 2 2-.9 2-2-.9-2-2-2z"/>
+                        </svg>
+                      </button>
+                    </div>
+                    
+                    <!-- Member Template -->
+                    <div class="flex items-center justify-between px-4 py-3 hover:bg-gray-50 cursor-pointer {selectedPermission === 'member' ? 'bg-blue-50' : ''}" 
+                         role="button"
+                         tabindex="0"
+                         on:click={() => selectedPermission = 'member'}
+                         on:keydown={(e) => e.key === 'Enter' && (selectedPermission = 'member')}>
+                      <span class="text-sm font-semibold text-gray-700">Member Template</span>
+                      <button class="p-1 hover:bg-gray-200 rounded-full" type="button" aria-label="Member template options">
+                        <svg class="w-4 h-4 text-gray-400" fill="currentColor" viewBox="0 0 24 24">
+                          <path d="M12 8c1.1 0 2-.9 2-2s-.9-2-2-2-2 .9-2 2 .9 2 2 2zm0 2c-1.1 0-2 .9-2 2s.9 2 2 2 2-.9 2-2-.9-2-2-2zm0 6c-1.1 0-2 .9-2 2s.9 2 2 2 2-.9 2-2-.9-2-2-2z"/>
+                        </svg>
+                      </button>
+                    </div>
+                  </div>
+                  
+                  <!-- Add New Button -->
+                  <div class="border-t border-gray-100 p-4">
+                    <button 
+                      type="button"
+                      class="w-full flex items-center justify-center px-4 py-3 bg-gray-100 hover:bg-gray-200 text-gray-600 rounded-lg transition-colors duration-200"
+                      disabled={loading}
+                    >
+                      <svg class="w-5 h-5 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"></path>
+                      </svg>
+                      <span class="text-sm font-medium">Add New</span>
+                    </button>
+                  </div>
+                {/if}
               </div>
             </div>
           </div>
