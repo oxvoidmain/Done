@@ -1,10 +1,14 @@
 <script lang="ts">
   import { createEventDispatcher, onMount } from 'svelte';
+  import { TemplateService } from '$lib/services/business';
   import type { Visibility } from '$lib/shared/models/business';
+  import type { CreateTemplateData } from '$lib/shared/models/template';
   
   const dispatch = createEventDispatcher();
   
   export let isOpen = false;
+  export let businessId: string | null = null;
+  export let createdBy: string | null = null;
   
   // Form data
   let templateName = '';
@@ -51,6 +55,11 @@
       error = 'Please enter a template name';
       return;
     }
+
+    if (!businessId || !createdBy) {
+      error = 'Business ID and creator ID are required';
+      return;
+    }
     
     loading = true;
     error = '';
@@ -66,28 +75,38 @@
         billing: billingsPermission
       };
 
-      // Create template object
-      const template = {
+      // Prepare decision log permissions (placeholder for now)
+      const decisionLogPermissions = {
+        canView: false,
+        canCreate: false,
+        canEdit: false,
+        canDelete: false
+      };
+
+      // Create template data
+      const templateData: CreateTemplateData = {
         name: templateName.trim(),
         visibility: selectedVisibility,
         businessPermissions: businessPermissions,
-        decisionLogPermissions: {
-          canView: false,
-          canCreate: false,
-          canEdit: false,
-          canDelete: false
-        }
+        decisionLogPermissions: decisionLogPermissions
       };
+
+      // Create template using the service
+      const result = await TemplateService.createTemplate(businessId, createdBy, templateData);
       
-      success = 'Template created successfully!';
-      
-      // Dispatch success event with template data
-      dispatch('save', { template });
-      
-      // Close modal after a short delay
-      setTimeout(() => {
-        closeModal();
-      }, 1500);
+      if (result.success && result.data) {
+        success = 'Template created successfully!';
+        
+        // Dispatch success event with template data
+        dispatch('save', { template: result.data });
+        
+        // Close modal after a short delay
+        setTimeout(() => {
+          closeModal();
+        }, 1500);
+      } else {
+        error = result.error || 'Failed to create template';
+      }
       
     } catch (err: any) {
       error = err.message || 'Failed to create template';

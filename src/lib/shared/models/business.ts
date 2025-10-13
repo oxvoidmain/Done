@@ -23,7 +23,7 @@ export interface Ownership {
 
 export type Visibility = "team" | "multi-team" | "business-read" | "business-full";
 
-export type PermissionTemplate = "owner" | "admin" | "member" | "custom";
+export type BusinessPermissionTemplate = "owner" | "admin" | "member" | "custom";
 
 export interface ProjectAssignment {
   id: string;
@@ -46,7 +46,8 @@ export interface BusinessUser {
   businessPermissions: BusinessPermissions;
   visibility: Visibility;
   ownership: Ownership;
-  permissionTemplate?: PermissionTemplate;
+  permissionTemplate?: BusinessPermissionTemplate;
+  permissionTemplateId?: string; // Reference to the template ID
   projectAssignments?: ProjectAssignment[];
   decisionLogPermissions?: DecisionLogPermissions;
 }

@@ -4,7 +4,8 @@
   import { BusinessUtils } from '$lib/services/business/businessUtils';
   import { UserService } from '$lib/services/user/userService';
   import CreateTemplateModal from './CreateTemplateModal.svelte';
-  import type { Visibility, PermissionTemplate } from '$lib/shared/models/business';
+  import { authStore } from '$lib/stores/authStore';
+  import type { Visibility, BusinessPermissionTemplate } from '$lib/shared/models/business';
   
   const dispatch = createEventDispatcher();
   
@@ -14,7 +15,7 @@
   // Form data
   let email = '';
   let displayName = '';
-  let selectedPermission: PermissionTemplate | '' = '';
+  let selectedPermission: BusinessPermissionTemplate | '' = '';
   let selectedVisibility: Visibility = 'team';
   
   // Business permissions
@@ -93,9 +94,15 @@
   
   function handleTemplateCreated(event: CustomEvent) {
     // Handle template creation success
-    console.log('Template created:', event.detail.template);
+    const template = event.detail.template;
+    console.log('Template created:', template);
     createTemplateModalOpen = false;
-    // You could add the template to the list or refresh templates here
+    
+    // Dispatch event to parent component to refresh templates or handle the new template
+    dispatch('templateCreated', { template });
+    
+    // You could also automatically select this new template
+    // selectedPermission = 'custom'; // If you want to select the newly created template
   }
   
   async function handleSubmit() {
@@ -171,7 +178,7 @@
         displayName,
         email,
         {
-          permissionTemplate: (selectedPermission as PermissionTemplate) || undefined,
+          permissionTemplate: (selectedPermission as BusinessPermissionTemplate) || undefined,
           visibility: selectedVisibility,
           businessPermissions: businessPermissions,
           projectAssignments: projectAssignments,
@@ -643,6 +650,8 @@
 <!-- Create Template Modal -->
 <CreateTemplateModal 
   bind:isOpen={createTemplateModalOpen}
+  businessId={businessId}
+  createdBy={$authStore.user?.id || null}
   on:save={handleTemplateCreated}
   on:close={() => createTemplateModalOpen = false}
 />
