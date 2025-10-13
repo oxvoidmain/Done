@@ -26,7 +26,7 @@
   let businessSettingsEnabled = false;
   let permissionsEnabled = false;
   let billingsEnabled = false;
-  
+  let teamsEnabled = false;
   // Visibility permissions - will be populated from Firestore
   let selectedVisibility: Visibility = 'team';
   
@@ -92,9 +92,9 @@
     businessSettingsEnabled = businessPerms.business;
     permissionsEnabled = businessPerms.permissions;
     billingsEnabled = businessPerms.billing;
-    
+    teamsEnabled = businessPerms.teams;
     // Set business enabled if any business permission is true
-    businessEnabled = Object.values(businessPerms).some(perm => perm);
+    businessEnabled = Object.values(businessPerms).every(perm => perm);
     
     // Set visibility
     selectedVisibility = userData.visibility;
@@ -111,7 +111,7 @@
       // Update business permissions
       const businessPermissions = {
         users: usersEnabled,
-        teams: false,
+        teams: teamsEnabled,
         business: businessSettingsEnabled,
         permissions: permissionsEnabled,
         billing: billingsEnabled
@@ -193,7 +193,7 @@
   }
   
   // Update businessEnabled when individual permissions change
-  $: businessEnabled = usersEnabled || businessSettingsEnabled || permissionsEnabled || billingsEnabled;
+  $: businessEnabled = usersEnabled && businessSettingsEnabled && permissionsEnabled && billingsEnabled;
   
   function toggleBusinessSection() {
     businessExpanded = !businessExpanded;
@@ -274,7 +274,7 @@
         <!-- Business Permissions -->
         <div class="bg-gray-50 rounded-lg px-4 py-2">
           <div class="flex items-center justify-between {businessExpanded ? 'mb-2' : ''}">
-            <h4 class="font-medium text-gray-900">Business</h4>
+            <h4 class="font-medium text-gray-900">Business Permission</h4>
             <div class="flex items-center space-x-2">
               <button 
                 on:click={toggleBusinessSection}
@@ -320,6 +320,21 @@
                 </label>
               </div>
               
+              <!-- Teams Permission -->
+              <div class="flex items-center justify-between">
+                <div>
+                  <div class="font-medium text-sm text-gray-900">Teams</div>
+                  <div class="text-xs text-gray-500">Create and Remove Teams from the business</div>
+                </div>
+                <label class="relative inline-flex items-center cursor-pointer">
+                  <input 
+                    type="checkbox" 
+                    bind:checked={teamsEnabled}
+                    class="sr-only peer"
+                  >
+                  <div class="w-11 h-6 bg-gray-200 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-blue-600"></div>
+                </label>
+              </div>
               
               <!-- Business Permission -->
               <div class="flex items-center justify-between">
