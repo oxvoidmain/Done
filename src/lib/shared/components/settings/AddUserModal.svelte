@@ -3,6 +3,7 @@
   import { BusinessService } from '$lib/services/business/businessService';
   import { BusinessUtils } from '$lib/services/business/businessUtils';
   import { UserService } from '$lib/services/user/userService';
+  import CreateTemplateModal from './CreateTemplateModal.svelte';
   import type { Visibility, PermissionTemplate } from '$lib/shared/models/business';
   
   const dispatch = createEventDispatcher();
@@ -31,6 +32,7 @@
   let success = '';
   let templateExpanded = false;
   let projectsExpanded = false;
+  let createTemplateModalOpen = false;
   
   // Project selection state
   let availableProjects = [
@@ -67,6 +69,7 @@
     billingsPermission = false;
     templateExpanded = false;
     projectsExpanded = false;
+    createTemplateModalOpen = false;
     // Reset project toggles to default state
     availableProjects = availableProjects.map(project => ({
       ...project,
@@ -82,6 +85,17 @@
         ? { ...project, enabled: !project.enabled }
         : project
     );
+  }
+  
+  function openCreateTemplateModal() {
+    createTemplateModalOpen = true;
+  }
+  
+  function handleTemplateCreated(event: CustomEvent) {
+    // Handle template creation success
+    console.log('Template created:', event.detail.template);
+    createTemplateModalOpen = false;
+    // You could add the template to the list or refresh templates here
   }
   
   async function handleSubmit() {
@@ -353,6 +367,7 @@
                   <div class="border-t border-gray-100 p-4">
                     <button 
                       type="button"
+                      on:click={openCreateTemplateModal}
                       class="w-full flex items-center justify-center px-4 py-3 bg-gray-100 hover:bg-gray-200 text-gray-600 rounded-lg transition-colors duration-200"
                       disabled={loading}
                     >
@@ -624,3 +639,10 @@
     </div>
   </div>
 {/if}
+
+<!-- Create Template Modal -->
+<CreateTemplateModal 
+  bind:isOpen={createTemplateModalOpen}
+  on:save={handleTemplateCreated}
+  on:close={() => createTemplateModalOpen = false}
+/>
