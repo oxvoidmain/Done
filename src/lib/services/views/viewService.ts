@@ -13,9 +13,10 @@ import {
   Timestamp
 } from 'firebase/firestore';
 import { db } from '$lib/core/firebase/firebase';
+import { FIREBASE_COLLECTIONS } from '$lib/shared/constants/firebase';
 import type { View, CreateViewRequest, UpdateViewRequest, ApiResponse } from '$lib/shared/models';
 
-const COLLECTION_NAME = 'views';
+const COLLECTION_NAME = FIREBASE_COLLECTIONS.VIEWS;
 
 export class ViewService {
   /**
@@ -76,10 +77,11 @@ export class ViewService {
         };
       }
 
+      // Note: Removed orderBy to avoid composite index requirement
+      // Sorting will be done in JavaScript instead
       const q = query(
         collection(db, COLLECTION_NAME),
-        where('createdBy', '==', userId),
-        orderBy('createdAt', 'desc')
+        where('createdBy', '==', userId)
       );
 
       const querySnapshot = await getDocs(q);
@@ -99,6 +101,9 @@ export class ViewService {
           isShared: data.isShared || false
         });
       });
+
+      // Sort by createdAt in descending order (newest first)
+      views.sort((a, b) => b.createdAt.getTime() - a.createdAt.getTime());
 
       return {
         success: true,

@@ -1,9 +1,17 @@
 <script lang="ts">
   import { createEventDispatcher } from 'svelte';
+  import { ViewService } from '$lib/services/views';
+  import { authStore } from '$lib/stores/authStore';
+  import type { ViewFilter } from '$lib/shared/models';
   
   const dispatch = createEventDispatcher();
   
   export let isOpen = false;
+  
+  // Loading and error states
+  let isSaving = false;
+  let errorMessage = '';
+  let successMessage = '';
   
   // Debug: Log when isOpen changes
   $: console.log('CreateViewModal isOpen:', isOpen);
@@ -85,20 +93,181 @@
     sortDirection = 'asc';
     
     viewName = '';
+    errorMessage = '';
+    successMessage = '';
   }
   
-  function handleSave() {
-    // TODO: Implement save logic
-    dispatch('save', {
-      name: viewName,
-      filters: buildFilters(),
-      sort: { field: sortField, direction: sortDirection }
-    });
+  async function handleSave() {
+    // Clear previous messages
+    errorMessage = '';
+    successMessage = '';
+    
+    // Validate view name
+    if (!viewName.trim()) {
+      errorMessage = 'Please enter a view name';
+      return;
+    }
+    
+    // Check if user is authenticated
+    if (!$authStore.user) {
+      errorMessage = 'You must be logged in to create a view';
+      return;
+    }
+    
+    isSaving = true;
+    
+    try {
+      const filters = buildFilters();
+      
+      // Validate filters
+      const validation = ViewService.validateFilters(filters);
+      if (!validation.isValid) {
+        errorMessage = validation.errors.join(', ');
+        isSaving = false;
+        return;
+      }
+      
+      // Create the view
+      const response = await ViewService.createView(
+        {
+          name: viewName.trim(),
+          filters,
+          sort: { field: sortField, direction: sortDirection as 'asc' | 'desc' }
+        },
+        $authStore.user.id
+      );
+      
+      if (response.success && response.data) {
+        successMessage = 'View created successfully!';
+        
+        // Dispatch the save event with the created view
+        dispatch('save', response.data);
+        
+        // Reset form and close after a short delay
+        setTimeout(() => {
+          handleReset();
+          handleClose();
+        }, 1000);
+      } else {
+        errorMessage = response.error || 'Failed to create view';
+      }
+    } catch (error) {
+      console.error('Error saving view:', error);
+      errorMessage = error instanceof Error ? error.message : 'An unexpected error occurred';
+    } finally {
+      isSaving = false;
+    }
   }
   
-  function buildFilters() {
-    // TODO: Build the filter object
-    return [];
+  function buildFilters(): ViewFilter[] {
+    const filters: ViewFilter[] = [];
+    
+    // Title filter
+    if (enableTitle && titleValue.trim()) {
+      filters.push({
+        field: 'title',
+        operator: titleOperator,
+        value: titleValue.trim()
+      });
+    }
+    
+    // Description filter
+    if (enableDescription && descriptionValue.trim()) {
+      filters.push({
+        field: 'description',
+        operator: descriptionOperator,
+        value: descriptionValue.trim()
+      });
+    }
+    
+    // Start Date filter
+    if (enableStartDate) {
+      if (startDateFrom) {
+        filters.push({
+          field: 'startDate',
+          operator: '>=',
+          value: startDateFrom
+        });
+      }
+      if (startDateTo) {
+        filters.push({
+          field: 'startDate',
+          operator: '<=',
+          value: startDateTo
+        });
+      }
+    }
+    
+    // Due Date filter
+    if (enableDueDate) {
+      if (dueDateFrom) {
+        filters.push({
+          field: 'dueDate',
+          operator: '>=',
+          value: dueDateFrom
+        });
+      }
+      if (dueDateTo) {
+        filters.push({
+          field: 'dueDate',
+          operator: '<=',
+          value: dueDateTo
+        });
+      }
+    }
+    
+    // Completed filter
+    if (enableCompleted && completedFilter !== 'any') {
+      if (completedFilter === 'completed') {
+        filters.push({
+          field: 'completedDate',
+          operator: 'is_not_null',
+          value: 'true'
+        });
+      } else if (completedFilter === 'not_completed') {
+        filters.push({
+          field: 'completedDate',
+          operator: 'is_null',
+          value: 'true'
+        });
+      }
+    }
+    
+    // Priority filter
+    if (enablePriority && selectedPriorities.length > 0) {
+      if (selectedPriorities.length === 1) {
+        filters.push({
+          field: 'priority',
+          operator: '=',
+          value: selectedPriorities[0]
+        });
+      } else {
+        filters.push({
+          field: 'priority',
+          operator: 'in',
+          value: selectedPriorities
+        });
+      }
+    }
+    
+    // Status filter
+    if (enableStatus && selectedStatuses.length > 0) {
+      if (selectedStatuses.length === 1) {
+        filters.push({
+          field: 'status',
+          operator: '=',
+          value: selectedStatuses[0]
+        });
+      } else {
+        filters.push({
+          field: 'status',
+          operator: 'in',
+          value: selectedStatuses
+        });
+      }
+    }
+    
+    return filters;
   }
   
   function handleClose() {
@@ -164,8 +333,44 @@
             bind:value={viewName}
             placeholder="e.g., Overdue Tasks"
             class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none transition-colors"
+            disabled={isSaving}
           />
         </div>
+        
+        <!-- Error Message -->
+        {#if errorMessage}
+          <div class="bg-red-50 border border-red-200 rounded-lg p-4 flex items-start gap-3">
+            <svg class="w-5 h-5 text-red-500 flex-shrink-0 mt-0.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4m0 4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path>
+            </svg>
+            <div class="flex-1">
+              <p class="text-sm font-medium text-red-800">Error</p>
+              <p class="text-sm text-red-700 mt-1">{errorMessage}</p>
+            </div>
+            <button
+              on:click={() => errorMessage = ''}
+              class="text-red-400 hover:text-red-600 transition-colors"
+              aria-label="Dismiss error"
+            >
+              <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path>
+              </svg>
+            </button>
+          </div>
+        {/if}
+        
+        <!-- Success Message -->
+        {#if successMessage}
+          <div class="bg-green-50 border border-green-200 rounded-lg p-4 flex items-start gap-3">
+            <svg class="w-5 h-5 text-green-500 flex-shrink-0 mt-0.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"></path>
+            </svg>
+            <div class="flex-1">
+              <p class="text-sm font-medium text-green-800">Success</p>
+              <p class="text-sm text-green-700 mt-1">{successMessage}</p>
+            </div>
+          </div>
+        {/if}
         
         <div class="border-t border-gray-200 pt-4">
           <h3 class="text-sm font-semibold text-gray-700 mb-4">Filters</h3>
@@ -493,16 +698,25 @@
     <div class="flex-shrink-0 bg-gray-50 border-t border-gray-200 px-6 py-4 flex items-center justify-end gap-3">
       <button
         on:click={handleReset}
-        class="px-4 py-2 text-sm font-medium text-gray-700 bg-white border border-gray-300 rounded-lg hover:bg-gray-50 transition-colors"
+        disabled={isSaving}
+        class="px-4 py-2 text-sm font-medium text-gray-700 bg-white border border-gray-300 rounded-lg hover:bg-gray-50 transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
       >
         Reset
       </button>
       <button
         on:click={handleSave}
-        disabled={!viewName.trim()}
-        class="px-4 py-2 text-sm font-medium text-white bg-blue-600 rounded-lg hover:bg-blue-700 transition-colors disabled:bg-gray-400 disabled:cursor-not-allowed"
+        disabled={!viewName.trim() || isSaving}
+        class="px-4 py-2 text-sm font-medium text-white bg-blue-600 rounded-lg hover:bg-blue-700 transition-colors disabled:bg-gray-400 disabled:cursor-not-allowed flex items-center gap-2"
       >
-        Save View
+        {#if isSaving}
+          <svg class="animate-spin h-4 w-4 text-white" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
+            <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
+            <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
+          </svg>
+          Saving...
+        {:else}
+          Save View
+        {/if}
       </button>
     </div>
   </div>

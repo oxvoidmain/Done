@@ -5,8 +5,8 @@
   import { page } from '$app/stores';
   import DashboardLayout from '$lib/shared/layout/DashboardLayout.svelte';
   import { TaskCard, StatusBadge, PriorityBadge, Button, UserAvatar, TaskDrawer, ConnectionStatus } from '$lib/shared/components';
-  import { TaskService, UserService, getUserById, getUsersByIds } from '$lib/services';
-  import type { Task, UITask, User } from '$lib/shared/models';
+  import { TaskService, UserService, getUserById, getUsersByIds, ViewService } from '$lib/services';
+  import type { Task, UITask, User, View } from '$lib/shared/models';
   import { currentUserId, setCurrentUserId } from '$lib/stores/userStore';
   import { authStore } from '$lib/stores/authStore';
   import { taskStore } from '$lib/stores/taskStore';
@@ -26,6 +26,16 @@
   let loadingUsers = $state(false);
   let error = $state<string | null>(null);
   let activeFilter = $state('all');
+
+  // Views state
+  let views = $state<View[]>([]);
+  let loadingViews = $state(false);
+  let filters = $state<Array<{id: string, label: string, count?: number}>>([
+    { id: 'all', label: 'All Tasks' },
+    { id: 'overdue', label: 'Overdue' },
+    { id: 'high-priority', label: 'High Priority' },
+    { id: 'active', label: 'Active' },
+  ]);
 
   // Form data for creating/editing tasks
   let taskForm = $state({
@@ -55,10 +65,43 @@
         userId = id;
         // Update the task store with the current user ID
         taskStore.setCurrentUserId(id);
+        // Load views when user changes
+        if (id) {
+          loadViews(id);
+        }
       }
     });
     return unsubscribe;
   });
+
+  // Load views from Firestore
+  async function loadViews(currentUserId: string) {
+    loadingViews = true;
+    try {
+      // Get default views
+      const defaultViewsResult = await ViewService.getDefaultViews();
+      const defaultViews = defaultViewsResult.success ? defaultViewsResult.data || [] : [];
+
+      // Get user custom views
+      const userViewsResult = await ViewService.getUserViews(currentUserId);
+      const userViews = userViewsResult.success ? userViewsResult.data || [] : [];
+      // Combine all views
+      views = [...defaultViews, ...userViews];
+
+      // Update filters array for the dropdown
+      filters = views.map(view => ({
+        id: view.id,
+        label: view.name,
+        count: undefined
+      }));
+
+    } catch (err) {
+      console.error('Error loading views:', err);
+      error = 'Failed to load views';
+    } finally {
+      loadingViews = false;
+    }
+  }
 
   onMount(() => {
     // Subscribe to store values
@@ -89,6 +132,70 @@
   // Handle filter changes
   function handleFilterChange(event: CustomEvent) {
     taskStore.setFilter(event.detail.filterId);
+  }
+  
+  // Handle view creation
+  async function handleCreateView(event: CustomEvent) {
+    const newView = event.detail as View;
+    console.log('New view created:', newView);
+    message = `View "${newView.name}" created successfully!`;
+    
+    // Reload views to include the newly created view
+    if (userId) {
+      await loadViews(userId);
+    }
+    
+    // Optionally switch to the new view
+    activeFilter = newView.id;
+    taskStore.setFilter(newView.id);
+    
+    setTimeout(() => {
+      message = '';
+    }, 3000);
+  }
+  
+  // Handle view editing
+  function handleEditView(event: CustomEvent) {
+    const viewId = event.detail.filterId;
+    console.log('Edit view:', viewId);
+    // Implement view editing logic here
+    // This could open an edit modal similar to create view
+  }
+  
+  // Handle view deletion
+  async function handleDeleteView(event: CustomEvent) {
+    const viewId = event.detail.filterId;
+    
+    if (!confirm('Are you sure you want to delete this view?')) {
+      return;
+    }
+    
+    try {
+      const result = await ViewService.deleteView(viewId);
+      if (result.success) {
+        message = 'View deleted successfully!';
+        
+        // Reload views to remove the deleted view
+        if (userId) {
+          await loadViews(userId);
+        }
+        
+        // If the deleted view was active, switch to 'all'
+        if (activeFilter === viewId) {
+          activeFilter = 'default-all';
+          taskStore.setFilter('default-all');
+        }
+        
+        setTimeout(() => {
+          message = '';
+        }, 3000);
+      } else {
+        error = result.error || 'Failed to delete view';
+      }
+    } catch (err) {
+      error = 'Error deleting view';
+      console.error(err);
+    }
   }
 
   // All task loading and enhancement is now handled by the task store
@@ -351,9 +458,13 @@
 <DashboardLayout 
   title="Tasks" 
   activePage="tasks" 
-  activeFilter={activeFilter} 
+  activeFilter={activeFilter}
+  filters={filters}
   onAddClick={handleAddTask}
   onFilterChange={handleFilterChange}
+  onCreateView={handleCreateView}
+  onEditView={handleEditView}
+  onDeleteView={handleDeleteView}
 >
   <!-- Connection Status Indicator -->
   <ConnectionStatus />

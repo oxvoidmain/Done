@@ -17,7 +17,10 @@
     ],
     onAddClick = undefined,
     children,
-    onFilterChange
+    onFilterChange,
+    onCreateView,
+    onEditView,
+    onDeleteView
   }: {
     title?: string;
     activePage?: string;
@@ -26,6 +29,9 @@
     onAddClick?: (() => void) | undefined;
     children: any;
     onFilterChange?: (event: CustomEvent) => void;
+    onCreateView?: (event: CustomEvent) => void;
+    onEditView?: (event: CustomEvent) => void;
+    onDeleteView?: (event: CustomEvent) => void;
   } = $props();
 
   // Automatically determine activePage based on current route
@@ -66,6 +72,24 @@
       onFilterChange(event);
     }
   }
+  
+  function handleCreateView(event: CustomEvent) {
+    if (onCreateView) {
+      onCreateView(event);
+    }
+  }
+  
+  function handleEditView(event: CustomEvent) {
+    if (onEditView) {
+      onEditView(event);
+    }
+  }
+  
+  function handleDeleteView(event: CustomEvent) {
+    if (onDeleteView) {
+      onDeleteView(event);
+    }
+  }
 </script>
 
 <div class="flex h-screen bg-gray-50">
@@ -82,6 +106,9 @@
       {activeFilter}
       {filters}
       on:filterChange={handleFilterChange}
+      on:createView={handleCreateView}
+      on:editView={handleEditView}
+      on:deleteView={handleDeleteView}
     />
 
     <!-- Main Content -->

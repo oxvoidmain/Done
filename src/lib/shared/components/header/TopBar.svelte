@@ -37,6 +37,18 @@
     activeFilter = filterId;
     dispatch('filterChange', { filterId });
   }
+  
+  function handleCreateView(event: CustomEvent) {
+    dispatch('createView', event.detail);
+  }
+  
+  function handleEditView(event: CustomEvent) {
+    dispatch('editView', event.detail);
+  }
+  
+  function handleDeleteView(event: CustomEvent) {
+    dispatch('deleteView', event.detail);
+  }
 </script>
 
 <svelte:window on:click={handleClickOutside} />
@@ -67,6 +79,9 @@
           {activeFilter} 
           {filters} 
           on:filterChange={(e) => handleFilterChange(e.detail.filterId)}
+          on:createView={handleCreateView}
+          on:editView={handleEditView}
+          on:deleteView={handleDeleteView}
         />
       </div>
     {/if}

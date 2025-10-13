@@ -103,18 +103,20 @@
                   {filter.label}
                 </button>
                 
-                <!-- Vertical ellipsis for inactive filters -->
-                <button
-                  on:click={(e) => toggleActionsMenu(filter.id, e)}
-                  class="p-1 rounded hover:bg-gray-300 transition-colors flex-shrink-0"
-                  aria-label="Filter actions"
-                >
-                  <svg class="w-6 h-6" fill="currentColor" viewBox="0 0 24 24">
-                    <circle cx="12" cy="6" r="1.5"/>
-                    <circle cx="12" cy="12" r="1.5"/>
-                    <circle cx="12" cy="18" r="1.5"/>
-                  </svg>
-                </button>
+                <!-- Vertical ellipsis for inactive filters (only show for custom views) -->
+                {#if !filter.id.startsWith('default-')}
+                  <button
+                    on:click={(e) => toggleActionsMenu(filter.id, e)}
+                    class="p-1 rounded hover:bg-gray-300 transition-colors flex-shrink-0"
+                    aria-label="Filter actions"
+                  >
+                    <svg class="w-6 h-6" fill="currentColor" viewBox="0 0 24 24">
+                      <circle cx="12" cy="6" r="1.5"/>
+                      <circle cx="12" cy="12" r="1.5"/>
+                      <circle cx="12" cy="18" r="1.5"/>
+                    </svg>
+                  </button>
+                {/if}
               </div>
               
               <!-- Actions Menu Dropdown -->
