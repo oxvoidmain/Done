@@ -15,7 +15,6 @@
   let displayName = '';
   let selectedPermission = '';
   let selectedVisibility: Visibility = 'team';
-  let selectedProjects = '';
   
   // Business permissions
   let businessPermissionsEnabled = false;
@@ -31,6 +30,19 @@
   let error = '';
   let success = '';
   let templateExpanded = false;
+  let projectsExpanded = false;
+  
+  // Project selection state
+  let availableProjects = [
+    { id: 'nps1', name: 'Net Promoter Score', enabled: true },
+    { id: 'growth1', name: 'Growth Plan', enabled: true },
+    { id: 'nps2', name: 'Net Promoter Score', enabled: true },
+    { id: 'growth2', name: 'Growth Plan', enabled: true },
+    { id: 'marketing', name: 'Marketing Campaign', enabled: false },
+    { id: 'sales', name: 'Sales Pipeline', enabled: false },
+    { id: 'development', name: 'Development Project', enabled: false },
+    { id: 'research', name: 'Research Initiative', enabled: false }
+  ];
   
   function handleOverlayClick() {
     closeModal();
@@ -47,7 +59,6 @@
     displayName = '';
     selectedPermission = '';
     selectedVisibility = 'team';
-    selectedProjects = '';
     businessPermissionsEnabled = false;
     userPermission = true; // Reset to default true state
     teamsPermission = false;
@@ -55,8 +66,22 @@
     permissionsPermission = false;
     billingsPermission = false;
     templateExpanded = false;
+    projectsExpanded = false;
+    // Reset project toggles to default state
+    availableProjects = availableProjects.map(project => ({
+      ...project,
+      enabled: project.id === 'nps1' || project.id === 'growth1' || project.id === 'nps2' || project.id === 'growth2'
+    }));
     error = '';
     success = '';
+  }
+  
+  function toggleProject(projectId: string) {
+    availableProjects = availableProjects.map(project => 
+      project.id === projectId 
+        ? { ...project, enabled: !project.enabled }
+        : project
+    );
   }
   
   async function handleSubmit() {
@@ -249,7 +274,7 @@
                      on:click={() => templateExpanded = !templateExpanded}
                      on:keydown={(e) => e.key === 'Enter' && (templateExpanded = !templateExpanded)}>
                   <span class="text-sm font-medium text-gray-500">Select Template (Optional)</span>
-                  <svg class="w-4 h-4 text-gray-400 transform transition-transform duration-200 {templateExpanded ? 'rotate-180' : ''}" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <svg class="w-4 h-4 text-gray-400 transform transition-transform duration-200 {templateExpanded ? ' rotate-180' : ''}" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"></path>
                   </svg>
                 </div>
@@ -380,27 +405,41 @@
               </label>
             </div>
             
-            <!-- Project Selection Dropdown -->
-            <div>
-              <label for="projects" class="block text-sm font-medium text-gray-700 mb-2">
-                Select Projects User can View
-              </label>
-              <div class="relative">
-                <select
-                  id="projects"
-                  bind:value={selectedProjects}
-                  class="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent appearance-none bg-white"
-                  disabled={loading}
-                >
-                  <option value="">Select Projects</option>
-                  <option value="all">All Projects</option>
-                  <option value="specific">Specific Projects</option>
-                </select>
-                <div class="absolute inset-y-0 right-0 flex items-center pr-3 pointer-events-none">
-                  <svg class="w-4 h-4 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <!-- Project Selection -->
+            <div class="pt-6 pl-6">
+              <div class="bg-white border border-gray-200 rounded-lg shadow-sm">
+                <!-- Header -->
+                <div class="flex items-center justify-between px-4 py-3 border-b border-gray-100 cursor-pointer hover:bg-gray-50"
+                     role="button"
+                     tabindex="0"
+                     on:click={() => projectsExpanded = !projectsExpanded}
+                     on:keydown={(e) => e.key === 'Enter' && (projectsExpanded = !projectsExpanded)}>
+                  <span class="text-sm font-semibold text-gray-900">Select Projects User Can View</span>
+                  <svg class="w-4 h-4 text-gray-400 transform transition-transform duration-200 {projectsExpanded ? ' rotate-180' : ''}" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"></path>
                   </svg>
                 </div>
+                
+                {#if projectsExpanded}
+                  <!-- Project List -->
+                  <div class="max-h-48 overflow-y-auto">
+                    {#each availableProjects as project (project.id)}
+                      <div class="flex items-center justify-between px-4 py-3 hover:bg-gray-50">
+                        <span class="text-sm font-medium text-gray-900">{project.name}</span>
+                        <button
+                          type="button"
+                          on:click={() => toggleProject(project.id)}
+                          class="relative inline-flex h-6 w-11 flex-shrink-0 cursor-pointer rounded-full border-2 border-transparent transition-colors duration-200 ease-in-out focus:outline-none focus:ring-2 focus:ring-blue-500 focus:ring-offset-2 {project.enabled ? 'bg-blue-600' : 'bg-gray-200'}"
+                          disabled={loading}
+                          aria-label="Toggle {project.name} project"
+                        >
+                          <span class="sr-only">Toggle {project.name}</span>
+                          <span class="translate-x-0 pointer-events-none inline-block h-5 w-5 transform rounded-full bg-white shadow ring-0 transition duration-200 ease-in-out {project.enabled ? 'translate-x-5' : 'translate-x-0'}"></span>
+                        </button>
+                      </div>
+                    {/each}
+                  </div>
+                {/if}
               </div>
             </div>
           </div>
