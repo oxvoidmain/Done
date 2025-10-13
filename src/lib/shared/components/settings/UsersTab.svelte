@@ -299,7 +299,6 @@
       userName={selectedUser.displayName}
       userId={selectedUser.id}
       businessId={$currentBusinessId || null}
-      sourceTab="users"
       on:close={handleEditUserClose}
       on:save={handleEditUserSave}
     />

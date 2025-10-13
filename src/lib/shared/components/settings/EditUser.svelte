@@ -10,7 +10,6 @@
   export let userId = '';
   export let businessId: string | null = null;
   export let isOpen = false;
-  export let sourceTab: 'users' | 'teams' = 'users';
   
   // User data from Firestore
   let userData: BusinessUser | null = null;
@@ -18,16 +17,8 @@
   let error = '';
   
   // Permission states
-  let generalExpanded = true;
   let businessExpanded = true;
-  let visibilityExpanded = sourceTab === 'users' ? true : false;
-  
-  // General permissions - will be populated from Firestore
-  let generalEnabled = false;
-  let readEnabled = false;
-  let createEnabled = false;
-  let editEnabled = false;
-  let deleteEnabled = false;
+  let visibilityExpanded = true;
   
   // Business permissions - will be populated from Firestore
   let businessEnabled = false;
@@ -107,13 +98,6 @@
     
     // Set visibility
     selectedVisibility = userData.visibility;
-    
-    // Set default general permissions (read-only for most users)
-    generalEnabled = false;
-    readEnabled = true;
-    createEnabled = false;
-    editEnabled = false;
-    deleteEnabled = false;
   }
   
   // Save changes to Firestore
@@ -141,13 +125,6 @@
           userId,
           businessId: null,
           permissions: {
-            general: {
-              enabled: generalEnabled,
-              read: readEnabled,
-              create: createEnabled,
-              edit: editEnabled,
-              delete: deleteEnabled
-            },
             business: businessPermissions,
             visibility: selectedVisibility
           }
@@ -179,13 +156,6 @@
         userId,
         businessId,
         permissions: {
-          general: {
-            enabled: generalEnabled,
-            read: readEnabled,
-            create: createEnabled,
-            edit: editEnabled,
-            delete: deleteEnabled
-          },
           business: businessPermissions,
           visibility: selectedVisibility
         }
@@ -208,21 +178,6 @@
     loadUserData();
   }
   
-  function toggleGeneral() {
-    // generalEnabled = !generalEnabled;
-    if (generalEnabled) {
-      readEnabled = true;
-      createEnabled = true;
-      editEnabled = true;
-      deleteEnabled = true;
-    } else {
-      readEnabled = false;
-      createEnabled = false;
-      editEnabled = false;
-      deleteEnabled = false;
-    }
-  }
-  
   function toggleBusiness() {
     if (businessEnabled) {
       usersEnabled = true;
@@ -239,10 +194,6 @@
   
   // Update businessEnabled when individual permissions change
   $: businessEnabled = usersEnabled || businessSettingsEnabled || permissionsEnabled || billingsEnabled;
-  
-  function toggleGeneralSection() {
-    generalExpanded = !generalExpanded;
-  }
   
   function toggleBusinessSection() {
     businessExpanded = !businessExpanded;
@@ -320,110 +271,7 @@
         <!-- Permission Sections - Only show when not loading and no error -->
         {#if !loading && !error && userData}
         
-        <!-- General Permissions - Only show when sourceTab is 'teams' -->
-        {#if sourceTab === 'teams'}
-        <div class="bg-gray-50 rounded-lg px-4 py-2">
-          <div class="flex items-center justify-between {generalExpanded ? 'mb-2' : ''}">
-            <h4 class="font-medium text-gray-900">General</h4>
-            <div class="flex items-center space-x-2">
-              <button 
-                on:click={toggleGeneralSection}
-                class="text-gray-400 hover:text-gray-600 transition-colors"
-                aria-label="Toggle general permissions section"
-              >
-                <svg 
-                  class="w-4 h-4 transition-transform duration-200 {generalExpanded ? 'rotate-180' : ''}" 
-                  fill="none" 
-                  stroke="currentColor" 
-                  viewBox="0 0 24 24"
-                >
-                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"></path>
-                </svg>
-              </button>
-              <label class="relative inline-flex items-center cursor-pointer">
-                <input 
-                  type="checkbox" 
-                  bind:checked={generalEnabled}
-                  on:change={toggleGeneral}
-                  class="sr-only peer"
-                >
-                <div class="w-11 h-6 bg-gray-200 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-blue-600"></div>
-              </label>
-            </div>
-          </div>
-          
-          {#if generalExpanded}
-            <div class="space-y-1">
-              <!-- Read Permission -->
-              <div class="flex items-center justify-between">
-                <div>
-                  <div class="font-medium text-sm text-gray-900">Read</div>
-                  <div class="text-xs text-gray-500">View tasks, projects, goals and decisions</div>
-                </div>
-                <label class="relative inline-flex items-center cursor-pointer">
-                  <input 
-                    type="checkbox" 
-                    bind:checked={readEnabled}
-                    class="sr-only peer"
-                  >
-                  <div class="w-11 h-6 bg-gray-200 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-blue-600"></div>
-                </label>
-              </div>
-              
-              <!-- Create Permission -->
-              <div class="flex items-center justify-between">
-                <div>
-                  <div class="font-medium text-sm text-gray-900">Create</div>
-                  <div class="text-xs text-gray-500">Create tasks, projects, goals and decisions</div>
-                </div>
-                <label class="relative inline-flex items-center cursor-pointer">
-                  <input 
-                    type="checkbox" 
-                    bind:checked={createEnabled}
-                    class="sr-only peer"
-                  >
-                  <div class="w-11 h-6 bg-gray-200 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-blue-600"></div>
-                </label>
-              </div>
-              
-              <!-- Edit Permission -->
-              <div class="flex items-center justify-between">
-                <div>
-                  <div class="font-medium text-sm text-gray-900">Edit</div>
-                  <div class="text-xs text-gray-500">Edit tasks, projects, goals and decisions</div>
-                </div>
-                <label class="relative inline-flex items-center cursor-pointer">
-                  <input 
-                    type="checkbox" 
-                    bind:checked={editEnabled}
-                    class="sr-only peer"
-                  >
-                  <div class="w-11 h-6 bg-gray-200 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-blue-600"></div>
-                </label>
-              </div>
-              
-              <!-- Delete Permission -->
-              <div class="flex items-center justify-between">
-                <div>
-                  <div class="font-medium text-sm text-gray-900">Delete</div>
-                  <div class="text-xs text-gray-500">Delete tasks, projects, goals and decisions</div>
-                </div>
-                <label class="relative inline-flex items-center cursor-pointer">
-                  <input 
-                    type="checkbox" 
-                    bind:checked={deleteEnabled}
-                    class="sr-only peer"
-                  >
-                  <div class="w-11 h-6 bg-gray-200 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-blue-600"></div>
-                </label>
-              </div>
-            </div>
-          {/if}
-        </div>
-        {/if}
-        
-        <!-- Business Permissions - Only show when sourceTab is 'teams' -->
-        {#if sourceTab === 'teams'}
+        <!-- Business Permissions -->
         <div class="bg-gray-50 rounded-lg px-4 py-2">
           <div class="flex items-center justify-between {businessExpanded ? 'mb-2' : ''}">
             <h4 class="font-medium text-gray-900">Business</h4>
@@ -523,17 +371,16 @@
             </div>
           {/if}
         </div>
-        {/if}
         
-        <!-- Visibility Permissions -->
+        <!-- Project Visibility -->
         <div class="bg-gray-50 rounded-lg px-4 py-2">
           <div class="flex items-center justify-between {visibilityExpanded ? 'mb-2' : ''}">
-            <h4 class="font-medium text-gray-900">Visibility</h4>
+            <h4 class="font-medium text-gray-900">Project Visibility</h4>
             <div class="flex items-center space-x-2">
               <button 
                 on:click={toggleVisibilitySection}
                 class="text-gray-400 hover:text-gray-600 transition-colors"
-                aria-label="Toggle visibility permissions section"
+                aria-label="Toggle project visibility section"
               >
                 <svg 
                   class="w-4 h-4 transition-transform duration-200 {visibilityExpanded ? 'rotate-180' : ''}" 
@@ -548,50 +395,68 @@
           </div>
           
           {#if visibilityExpanded}
-            <div class="space-y-3">
-              <!-- Team Only Permission -->
-              <label class="flex items-center space-x-3 cursor-pointer">
-                <input 
-                  type="radio" 
-                  name="visibility"
-                  value="team"
-                  bind:group={selectedVisibility}
-                  class="w-4 h-4 text-blue-600 bg-gray-100 border-gray-300"
-                >
-                <div class="flex-1">
-                  <div class="font-medium text-sm text-gray-900">Team Only</div>
-                  <div class="text-xs text-gray-500">Can only see their assigned teams</div>
-                </div>
-              </label>
-              
-              
-              <!-- Business (Read Only) Permission -->
-              <label class="flex items-center space-x-3 cursor-pointer">
-                <input 
-                  type="radio" 
-                  name="visibility"
-                  value="business-read"
-                  bind:group={selectedVisibility}
-                  class="w-4 h-4 text-blue-600 bg-gray-100 border-gray-300"
-                >
-                <div class="flex-1">
-                  <div class="font-medium text-sm text-gray-900">Business (Read Only)</div>
-                  <div class="text-xs text-gray-500">Can view everything across business, but not edit</div>
-                </div>
-              </label>
-              
-              <!-- Business (Full Access) Permission -->
-              <label class="flex items-center space-x-3 cursor-pointer">
+            <div class="space-y-1">
+              <!-- Full Participation -->
+              <label class="flex items-start space-x-3 cursor-pointer">
                 <input 
                   type="radio" 
                   name="visibility"
                   value="business-full"
                   bind:group={selectedVisibility}
-                  class="w-4 h-4 text-blue-600 bg-gray-100 border-gray-300"
+                  class="mt-1 h-4 w-4 text-blue-600 bg-gray-100 border-gray-300"
+                  disabled={loading}
                 >
                 <div class="flex-1">
-                  <div class="font-medium text-sm text-gray-900">Business (Full Access)</div>
-                  <div class="text-xs text-gray-500">Can view and act on everything across business</div>
+                  <div class="font-medium text-gray-900">Full Participation</div>
+                  <div class="text-sm text-gray-500">Can view and participate in all projects.</div>
+                </div>
+              </label>
+              
+              <!-- Full View -->
+              <label class="flex items-start space-x-3 cursor-pointer">
+                <input 
+                  type="radio" 
+                  name="visibility"
+                  value="business-read"
+                  bind:group={selectedVisibility}
+                  class="mt-1 h-4 w-4 text-blue-600 bg-gray-100 border-gray-300"
+                  disabled={loading}
+                >
+                <div class="flex-1">
+                  <div class="font-medium text-gray-900">Full View</div>
+                  <div class="text-sm text-gray-500">Can view all projects, but only participate in the ones they are assigned to.</div>
+                </div>
+              </label>
+              
+              <!-- Own Projects Only -->
+              <label class="flex items-start space-x-3 cursor-pointer">
+                <input 
+                  type="radio" 
+                  name="visibility"
+                  value="team"
+                  bind:group={selectedVisibility}
+                  class="mt-1 h-4 w-4 text-blue-600 bg-gray-100 border-gray-300"
+                  disabled={loading}
+                >
+                <div class="flex-1">
+                  <div class="font-medium text-gray-900">Own Projects Only</div>
+                  <div class="text-sm text-gray-500">Can view and participate only in the projects they are assigned to.</div>
+                </div>
+              </label>
+              
+              <!-- Multi-Project -->
+              <label class="flex items-start space-x-3 cursor-pointer">
+                <input 
+                  type="radio" 
+                  name="visibility"
+                  value="multi-team"
+                  bind:group={selectedVisibility}
+                  class="mt-1 h-4 w-4 text-blue-600 bg-gray-100 border-gray-300"
+                  disabled={loading}
+                >
+                <div class="flex-1">
+                  <div class="font-medium text-gray-900">Multi-Project</div>
+                  <div class="text-sm text-gray-500">Can view and participate only in the projects they are assigned to, and view projects they are not assigned to.</div>
                 </div>
               </label>
             </div>
