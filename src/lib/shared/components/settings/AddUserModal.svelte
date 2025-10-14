@@ -2,10 +2,12 @@
   import { createEventDispatcher, onMount } from 'svelte';
   import { BusinessService } from '$lib/services/business/businessService';
   import { BusinessUtils } from '$lib/services/business/businessUtils';
+  import { TemplateService } from '$lib/services/business';
   import { UserService } from '$lib/services/user/userService';
   import CreateTemplateModal from './CreateTemplateModal.svelte';
   import { authStore } from '$lib/stores/authStore';
   import type { Visibility, BusinessPermissionTemplate } from '$lib/shared/models/business';
+  import type { PermissionTemplate } from '$lib/shared/models/template';
   
   const dispatch = createEventDispatcher();
   
@@ -15,7 +17,7 @@
   // Form data
   let email = '';
   let displayName = '';
-  let selectedPermission: BusinessPermissionTemplate | '' = '';
+  let selectedPermission: BusinessPermissionTemplate | string | '' = '';
   let selectedVisibility: Visibility = 'team';
   
   // Business permissions
@@ -34,6 +36,10 @@
   let templateExpanded = false;
   let projectsExpanded = false;
   let createTemplateModalOpen = false;
+  
+  // Template state
+  let businessTemplates: PermissionTemplate[] = [];
+  let templatesLoading = false;
   
   // Project selection state
   let availableProjects = [
@@ -92,11 +98,30 @@
     createTemplateModalOpen = true;
   }
   
+  async function loadBusinessTemplates() {
+    if (!businessId) return;
+    
+    templatesLoading = true;
+    try {
+      const result = await TemplateService.getBusinessTemplates(businessId);
+      if (result.success && result.data) {
+        businessTemplates = result.data;
+      }
+    } catch (err) {
+      console.error('Error loading business templates:', err);
+    } finally {
+      templatesLoading = false;
+    }
+  }
+
   function handleTemplateCreated(event: CustomEvent) {
     // Handle template creation success
     const template = event.detail.template;
     console.log('Template created:', template);
     createTemplateModalOpen = false;
+    
+    // Add the new template to the list
+    businessTemplates = [template, ...businessTemplates];
     
     // Dispatch event to parent component to refresh templates or handle the new template
     dispatch('templateCreated', { template });
@@ -222,8 +247,14 @@
   
   onMount(() => {
     document.addEventListener('keydown', handleKeydown);
+    loadBusinessTemplates();
     return () => document.removeEventListener('keydown', handleKeydown);
   });
+
+  // Reload templates when businessId changes
+  $: if (businessId) {
+    loadBusinessTemplates();
+  }
 </script>
 
 {#if isOpen}
@@ -303,7 +334,7 @@
                 type="email"
                 bind:value={email}
                 class="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent"
-                placeholder="user@firm.com"
+                placeholder="user@test.com"
                 required
                 disabled={loading}
               />
@@ -327,47 +358,79 @@
                 {#if templateExpanded}
                   <!-- Template List -->
                   <div class="max-h-48 overflow-y-auto">
-                    <!-- Owner Template -->
-                    <div class="flex items-center justify-between px-4 py-3 hover:bg-gray-50 cursor-pointer {selectedPermission === 'owner' ? 'bg-blue-50' : ''}" 
-                         role="button"
-                         tabindex="0"
-                         on:click={() => selectedPermission = 'owner'}
-                         on:keydown={(e) => e.key === 'Enter' && (selectedPermission = 'owner')}>
-                      <span class="text-sm font-semibold text-gray-700">Owner Template</span>
-                      <button class="p-1 hover:bg-gray-200 rounded-full" type="button" aria-label="Owner template options">
-                        <svg class="w-4 h-4 text-gray-400" fill="currentColor" viewBox="0 0 24 24">
-                          <path d="M12 8c1.1 0 2-.9 2-2s-.9-2-2-2-2 .9-2 2 .9 2 2 2zm0 2c-1.1 0-2 .9-2 2s.9 2 2 2 2-.9 2-2-.9-2-2-2zm0 6c-1.1 0-2 .9-2 2s.9 2 2 2 2-.9 2-2-.9-2-2-2z"/>
-                        </svg>
-                      </button>
-                    </div>
-                    
-                    <!-- Admin Template -->
-                    <div class="flex items-center justify-between px-4 py-3 hover:bg-gray-50 cursor-pointer {selectedPermission === 'admin' ? 'bg-blue-50' : ''}" 
-                         role="button"
-                         tabindex="0"
-                         on:click={() => selectedPermission = 'admin'}
-                         on:keydown={(e) => e.key === 'Enter' && (selectedPermission = 'admin')}>
-                      <span class="text-sm font-semibold text-gray-700">Admin Template</span>
-                      <button class="p-1 hover:bg-gray-200 rounded-full" type="button" aria-label="Admin template options">
-                        <svg class="w-4 h-4 text-gray-400" fill="currentColor" viewBox="0 0 24 24">
-                          <path d="M12 8c1.1 0 2-.9 2-2s-.9-2-2-2-2 .9-2 2 .9 2 2 2zm0 2c-1.1 0-2 .9-2 2s.9 2 2 2 2-.9 2-2-.9-2-2-2zm0 6c-1.1 0-2 .9-2 2s.9 2 2 2 2-.9 2-2-.9-2-2-2z"/>
-                        </svg>
-                      </button>
-                    </div>
-                    
-                    <!-- Member Template -->
-                    <div class="flex items-center justify-between px-4 py-3 hover:bg-gray-50 cursor-pointer {selectedPermission === 'member' ? 'bg-blue-50' : ''}" 
-                         role="button"
-                         tabindex="0"
-                         on:click={() => selectedPermission = 'member'}
-                         on:keydown={(e) => e.key === 'Enter' && (selectedPermission = 'member')}>
-                      <span class="text-sm font-semibold text-gray-700">Member Template</span>
-                      <button class="p-1 hover:bg-gray-200 rounded-full" type="button" aria-label="Member template options">
-                        <svg class="w-4 h-4 text-gray-400" fill="currentColor" viewBox="0 0 24 24">
-                          <path d="M12 8c1.1 0 2-.9 2-2s-.9-2-2-2-2 .9-2 2 .9 2 2 2zm0 2c-1.1 0-2 .9-2 2s.9 2 2 2 2-.9 2-2-.9-2-2-2zm0 6c-1.1 0-2 .9-2 2s.9 2 2 2 2-.9 2-2-.9-2-2-2z"/>
-                        </svg>
-                      </button>
-                    </div>
+                    {#if templatesLoading}
+                      <div class="flex items-center justify-center py-4">
+                        <div class="animate-spin rounded-full h-4 w-4 border-b-2 border-blue-600"></div>
+                        <span class="ml-2 text-xs text-gray-600">Loading templates...</span>
+                      </div>
+                    {:else}
+                      <!-- System Templates -->
+                      <!-- Owner Template -->
+                      <div class="flex items-center justify-between px-4 py-3 hover:bg-gray-50 cursor-pointer {selectedPermission === 'owner' ? 'bg-blue-50' : ''}" 
+                           role="button"
+                           tabindex="0"
+                           on:click={() => selectedPermission = 'owner'}
+                           on:keydown={(e) => e.key === 'Enter' && (selectedPermission = 'owner')}>
+                        <span class="text-sm font-semibold text-gray-700">Owner Template</span>
+                        <button class="p-1 hover:bg-gray-200 rounded-full" type="button" aria-label="Owner template options">
+                          <svg class="w-4 h-4 text-gray-400" fill="currentColor" viewBox="0 0 24 24">
+                            <path d="M12 8c1.1 0 2-.9 2-2s-.9-2-2-2-2 .9-2 2 .9 2 2 2zm0 2c-1.1 0-2 .9-2 2s.9 2 2 2 2-.9 2-2-.9-2-2-2zm0 6c-1.1 0-2 .9-2 2s.9 2 2 2 2-.9 2-2-.9-2-2-2z"/>
+                          </svg>
+                        </button>
+                      </div>
+                      
+                      <!-- Admin Template -->
+                      <div class="flex items-center justify-between px-4 py-3 hover:bg-gray-50 cursor-pointer {selectedPermission === 'admin' ? 'bg-blue-50' : ''}" 
+                           role="button"
+                           tabindex="0"
+                           on:click={() => selectedPermission = 'admin'}
+                           on:keydown={(e) => e.key === 'Enter' && (selectedPermission = 'admin')}>
+                        <span class="text-sm font-semibold text-gray-700">Admin Template</span>
+                        <button class="p-1 hover:bg-gray-200 rounded-full" type="button" aria-label="Admin template options">
+                          <svg class="w-4 h-4 text-gray-400" fill="currentColor" viewBox="0 0 24 24">
+                            <path d="M12 8c1.1 0 2-.9 2-2s-.9-2-2-2-2 .9-2 2 .9 2 2 2zm0 2c-1.1 0-2 .9-2 2s.9 2 2 2 2-.9 2-2-.9-2-2-2zm0 6c-1.1 0-2 .9-2 2s.9 2 2 2 2-.9 2-2-.9-2-2-2z"/>
+                          </svg>
+                        </button>
+                      </div>
+                      
+                      <!-- Member Template -->
+                      <div class="flex items-center justify-between px-4 py-3 hover:bg-gray-50 cursor-pointer {selectedPermission === 'member' ? 'bg-blue-50' : ''}" 
+                           role="button"
+                           tabindex="0"
+                           on:click={() => selectedPermission = 'member'}
+                           on:keydown={(e) => e.key === 'Enter' && (selectedPermission = 'member')}>
+                        <span class="text-sm font-semibold text-gray-700">Member Template</span>
+                        <button class="p-1 hover:bg-gray-200 rounded-full" type="button" aria-label="Member template options">
+                          <svg class="w-4 h-4 text-gray-400" fill="currentColor" viewBox="0 0 24 24">
+                            <path d="M12 8c1.1 0 2-.9 2-2s-.9-2-2-2-2 .9-2 2 .9 2 2 2zm0 2c-1.1 0-2 .9-2 2s.9 2 2 2 2-.9 2-2-.9-2-2-2zm0 6c-1.1 0-2 .9-2 2s.9 2 2 2 2-.9 2-2-.9-2-2-2z"/>
+                          </svg>
+                        </button>
+                      </div>
+
+                      <!-- Business Templates -->
+                      {#if businessTemplates.length > 0}
+                        <div class="border-t border-gray-200 my-2"></div>
+                        {#each businessTemplates as template (template.id)}
+                          <div class="flex items-center justify-between px-4 py-3 hover:bg-gray-50 cursor-pointer {selectedPermission === template.id ? 'bg-blue-50' : ''}" 
+                               role="button"
+                               tabindex="0"
+                               on:click={() => selectedPermission = template.id}
+                               on:keydown={(e) => e.key === 'Enter' && (selectedPermission = template.id)}>
+                            <div class="flex-1">
+                              <span class="text-sm font-semibold text-gray-700">{template.name}</span>
+                              {#if template.description}
+                                <div class="text-xs text-gray-500 mt-1">{template.description}</div>
+                              {/if}
+                            </div>
+                            <button class="p-1 hover:bg-gray-200 rounded-full" type="button" aria-label="{template.name} template options">
+                              <svg class="w-4 h-4 text-gray-400" fill="currentColor" viewBox="0 0 24 24">
+                                <path d="M12 8c1.1 0 2-.9 2-2s-.9-2-2-2-2 .9-2 2 .9 2 2 2zm0 2c-1.1 0-2 .9-2 2s.9 2 2 2 2-.9 2-2-.9-2-2-2zm0 6c-1.1 0-2 .9-2 2s.9 2 2 2 2-.9 2-2-.9-2-2-2z"/>
+                              </svg>
+                            </button>
+                          </div>
+                        {/each}
+                      {/if}
+                    {/if}
                   </div>
                   
                   <!-- Add New Button -->

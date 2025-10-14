@@ -84,22 +84,13 @@ export class TemplateService {
     options: TemplateSearchOptions = {}
   ): Promise<TemplateApiResponse<PermissionTemplate[]>> {
     try {
+      // Start with basic query - only filter by businessId to avoid composite index requirement
       let q = query(
         collection(db, this.TEMPLATES_COLLECTION),
-        where('businessId', '==', businessId),
-        orderBy('createdAt', 'desc')
+        where('businessId', '==', businessId)
       );
 
-      // Apply filters
-      if (options.isActive !== undefined) {
-        q = query(q, where('isActive', '==', options.isActive));
-      }
-
-      if (options.createdBy) {
-        q = query(q, where('createdBy', '==', options.createdBy));
-      }
-
-      // Apply limit if specified
+      // Apply limit if specified (before other filters to reduce data transfer)
       if (options.limit) {
         q = query(q, limit(options.limit));
       }
@@ -110,7 +101,15 @@ export class TemplateService {
         ...doc.data()
       })) as PermissionTemplate[];
 
-      // Apply search term filter if provided
+      // Apply client-side filtering to avoid composite index requirements
+      if (options.isActive !== undefined) {
+        templates = templates.filter(template => template.isActive === options.isActive);
+      }
+
+      if (options.createdBy) {
+        templates = templates.filter(template => template.createdBy === options.createdBy);
+      }
+
       if (options.searchTerm) {
         const searchTerm = options.searchTerm.toLowerCase();
         templates = templates.filter(template => 
@@ -118,6 +117,9 @@ export class TemplateService {
           (template.description && template.description.toLowerCase().includes(searchTerm))
         );
       }
+
+      // Sort by createdAt descending (client-side to avoid composite index)
+      templates.sort((a, b) => b.createdAt.getTime() - a.createdAt.getTime());
 
       return { success: true, data: templates };
     } catch (error) {
