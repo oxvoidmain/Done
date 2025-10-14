@@ -261,32 +261,32 @@
         
       } else {
         // Add mode - create new user
-        // First, check if user exists by email
-        const existingUserResult = await UserService.getUserByEmail(email);
+      // First, check if user exists by email
+      const existingUserResult = await UserService.getUserByEmail(email);
+      
+      let userId: string;
+      
+      if (existingUserResult.success && existingUserResult.data) {
+        // User exists, use their ID
+        userId = existingUserResult.data.id;
+      } else {
+        // Create new user
+        const newUserResult = await UserService.createUser({
+          name: displayName,
+          email: email,
+          displayName: displayName,
+          role: 'User',
+          isAdmin: false,
+          department: 'Client'
+        });
         
-        let userId: string;
-        
-        if (existingUserResult.success && existingUserResult.data) {
-          // User exists, use their ID
-          userId = existingUserResult.data.id;
-        } else {
-          // Create new user
-          const newUserResult = await UserService.createUser({
-            name: displayName,
-            email: email,
-            displayName: displayName,
-            role: 'User',
-            isAdmin: false,
-            department: 'Client'
-          });
-          
-          if (!newUserResult.success || !newUserResult.data) {
-            throw new Error(newUserResult.error || 'Failed to create user');
-          }
-          
-          userId = newUserResult.data.id;
+        if (!newUserResult.success || !newUserResult.data) {
+          throw new Error(newUserResult.error || 'Failed to create user');
         }
         
+        userId = newUserResult.data.id;
+      }
+      
         // Prepare business permissions
         const businessPermissions = {
           users: false,
@@ -294,36 +294,36 @@
           business: false,
           permissions: false,
           billing: false
-        };
+      };
 
-        // Add user to business with full configuration
-        const addUserResult = await BusinessUtils.addUserToBusinessWithConfig(
-          businessId,
-          userId,
-          displayName,
-          email,
-          {
+      // Add user to business with full configuration
+      const addUserResult = await BusinessUtils.addUserToBusinessWithConfig(
+        businessId,
+        userId,
+        displayName,
+        email,
+        {
             permissionTemplate: (selectedTemplate as BusinessPermissionTemplate) || undefined,
             visibility: 'team' as Visibility,
-            businessPermissions: businessPermissions,
+          businessPermissions: businessPermissions,
             userAccessPermissions: userAccessPermissions,
-            isPrimaryOwner: false
-          }
-        );
-        
-        if (!addUserResult.success) {
-          throw new Error(addUserResult.error || 'Failed to add user to business');
+          isPrimaryOwner: false
         }
-        
-        success = 'User added successfully!';
-        
-        // Dispatch success event
-        dispatch('save', {
-          user: addUserResult.data,
-          email,
+      );
+      
+      if (!addUserResult.success) {
+        throw new Error(addUserResult.error || 'Failed to add user to business');
+      }
+      
+      success = 'User added successfully!';
+      
+      // Dispatch success event
+      dispatch('save', {
+        user: addUserResult.data,
+        email,
           displayName,
           isEdit: false
-        });
+      });
       }
       
       // Close modal after a short delay
@@ -417,39 +417,39 @@
             <h2 class="text-sm font-semibold text-gray-900">User Details</h2>
             
             <div class='space-y-2 border border-gray-300 rounded-md p-2'>
-               <!-- Display Name -->
-               <div>
+            <!-- Display Name -->
+            <div>
                  <label for="displayName" class="block text-xs font-medium text-gray-700 mb-2">
                    1. User Display Name *
-                 </label>
-                 <input
-                   id="displayName"
-                   type="text"
-                   bind:value={displayName}
+              </label>
+              <input
+                id="displayName"
+                type="text"
+                bind:value={displayName}
                    class="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent text-xs {displayName ? 'text-gray-400' : 'text-gray-900'}}"
-                   placeholder="John Doe"
-                   required
-                   disabled={loading}
-                 />
-               </div>
-               
-               <!-- Email -->
-               <div>
+                placeholder="John Doe"
+                required
+                disabled={loading}
+              />
+            </div>
+            
+            <!-- Email -->
+            <div>
                  <label for="email" class="block text-xs font-medium text-gray-700 mb-2">
                    2. Email Address *
-                 </label>
-                 <input
-                   id="email"
-                   type="email"
-                   bind:value={email}
-                   class="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent text-xs {email ? 'text-gray-400' : 'text-gray-900'}}"
+              </label>
+              <input
+                id="email"
+                type="email"
+                bind:value={email}
+                   class="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent text-xs {email ? 'text-gray-400' : 'text-gray-900'} {isEditMode ? 'bg-gray-100 cursor-not-allowed' : ''}"
                    placeholder="user@firm.com"
-                   required
-                   disabled={loading}
-                 />
+                required
+                   disabled={loading || isEditMode}
+              />
                </div>
              </div>
-          </div>
+            </div>
 
           <!-- User Access Section -->
           <div class="space-y-4">
@@ -461,7 +461,7 @@
                 <button
                   id="template-select"
                   type="button"
-                  on:click={() => templateExpanded = !templateExpanded}
+                     on:click={() => templateExpanded = !templateExpanded}
                   class="w-full px-3 py-2 border border-gray-300 rounded-md bg-white text-left focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent flex items-center justify-between text-xs text-gray-400 focus:text-gray-700"
                   disabled={loading}
                 >
@@ -563,27 +563,27 @@
                           </div>
                         {/each}
                       {/if}
-                      
-                      <!-- Add New Button -->
+                  
+                  <!-- Add New Button -->
                       <div class="border-t border-gray-200 p-3">
-                        <button 
-                          type="button"
-                          on:click={openCreateTemplateModal}
+                    <button 
+                      type="button"
+                      on:click={openCreateTemplateModal}
                           class="w-full flex items-center justify-center px-4 py-2 bg-gray-100 hover:bg-gray-200 text-gray-600 rounded-lg transition-colors duration-200"
-                          disabled={loading}
-                        >
-                          <svg class="w-5 h-5 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"></path>
-                          </svg>
+                      disabled={loading}
+                    >
+                      <svg class="w-5 h-5 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"></path>
+                      </svg>
                           <span class="text-xs font-medium">Add New</span>
-                        </button>
-                      </div>
-                    {/if}
+                    </button>
                   </div>
                 {/if}
               </div>
+                {/if}
             </div>
-            
+          </div>
+
             <!-- Permissions Table -->
             <div class="overflow-x-auto border border-gray-300 rounded-md">
               <table class="w-full border border-gray-300 rounded-md overflow-hidden">
@@ -642,12 +642,12 @@
                       Decisions
                     </td>
                     <td class="px-4 py-3 text-center border-r border-gray-300">
-                      <input
+                <input
                         type="checkbox"
                         bind:checked={userAccessPermissions.decisions.create}
                         class="h-4 w-4 text-blue-600 focus:ring-blue-500 border-gray-300 rounded text-xs text-gray-400 focus:text-gray-700"
-                        disabled={loading}
-                      />
+                  disabled={loading}
+                />
                     </td>
                     <td class="px-4 py-3 text-center border-r border-gray-300">
                       <input
@@ -681,12 +681,12 @@
                       All
                     </td>
                     <td class="px-4 py-3 text-center border-r border-gray-300">
-                      <input
+                <input
                         type="checkbox"
                         bind:checked={userAccessPermissions.projects.all.create}
                         class="h-4 w-4 text-blue-600 focus:ring-blue-500 border-gray-300 rounded text-xs text-gray-400 focus:text-gray-700"
-                        disabled={loading}
-                      />
+                  disabled={loading}
+                />
                     </td>
                     <td class="px-4 py-3 text-center border-r border-gray-300">
                       <input
@@ -720,12 +720,12 @@
                       Own
                     </td>
                     <td class="px-4 py-3 text-center border-r border-gray-300">
-                      <input
+                <input
                         type="checkbox"
                         bind:checked={userAccessPermissions.projects.own.create}
                         class="h-4 w-4 text-blue-600 focus:ring-blue-500 border-gray-300 rounded text-xs text-gray-400 focus:text-gray-700"
-                        disabled={loading}
-                      />
+                  disabled={loading}
+                />
                     </td>
                     <td class="px-4 py-3 text-center border-r border-gray-300">
                       <input
@@ -759,12 +759,12 @@
                       Others
                     </td>
                     <td class="px-4 py-3 text-center border-r border-gray-300">
-                      <input
+                <input
                         type="checkbox"
                         bind:checked={userAccessPermissions.projects.others.create}
                         class="h-4 w-4 text-blue-600 focus:ring-blue-500 border-gray-300 rounded text-xs text-gray-400 focus:text-gray-700"
-                        disabled={loading}
-                      />
+                  disabled={loading}
+                />
                     </td>
                     <td class="px-4 py-3 text-center border-r border-gray-300">
                       <input
@@ -841,7 +841,7 @@
                         type="checkbox"
                         bind:checked={userAccessPermissions.tasks.own.create}
                         class="h-4 w-4 text-blue-600 focus:ring-blue-500 border-gray-300 rounded text-xs text-gray-400 focus:text-gray-700"
-                        disabled={loading}
+                          disabled={loading}
                       />
                     </td>
                     <td class="px-4 py-3 text-center border-r border-gray-300">
@@ -919,7 +919,7 @@
                         type="checkbox"
                         bind:checked={userAccessPermissions.firmSettings.create}
                         class="h-4 w-4 text-blue-600 focus:ring-blue-500 border-gray-300 rounded text-xs text-gray-400 focus:text-gray-700"
-                        disabled={loading}
+                  disabled={loading}
                       />
                     </td>
                     <td class="px-4 py-3 text-center border-r border-gray-300">
@@ -958,7 +958,7 @@
                         type="checkbox"
                         bind:checked={userAccessPermissions.users.create}
                         class="h-4 w-4 text-blue-600 focus:ring-blue-500 border-gray-300 rounded text-xs text-gray-400 focus:text-gray-700"
-                        disabled={loading}
+                    disabled={loading}
                       />
                     </td>
                     <td class="px-4 py-3 text-center border-r border-gray-300">
@@ -997,7 +997,7 @@
                         type="checkbox"
                         bind:checked={userAccessPermissions.permissions.create}
                         class="h-4 w-4 text-blue-600 focus:ring-blue-500 border-gray-300 rounded text-xs text-gray-400 focus:text-gray-700"
-                        disabled={loading}
+                    disabled={loading}
                       />
                     </td>
                     <td class="px-4 py-3 text-center border-r border-gray-300">
@@ -1036,7 +1036,7 @@
                         type="checkbox"
                         bind:checked={userAccessPermissions.billing.create}
                         class="h-4 w-4 text-blue-600 focus:ring-blue-500 border-gray-300 rounded text-xs text-gray-400 focus:text-gray-700"
-                        disabled={loading}
+                    disabled={loading}
                       />
                     </td>
                     <td class="px-4 py-3 text-center border-r border-gray-300">
@@ -1066,22 +1066,22 @@
                   </tr>
                 </tbody>
               </table>
-            </div>
-          </div>
+                </div>
+                  </div>
         </form>
-      </div>
-      
+                </div>
+                
       <!-- Footer -->
       <div class="px-6 py-4 border-t border-gray-200">
         <div class="flex justify-center space-x-4">
-          <button
-            type="button"
+                  <button
+                    type="button"
             on:click={closeModal}
             class="px-8 py-3 text-sm font-medium text-gray-700 bg-white border border-gray-300 rounded-md hover:bg-gray-50 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:ring-offset-2 transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
-            disabled={loading}
-          >
+                    disabled={loading}
+                  >
             Cancel
-          </button>
+                  </button>
           <button
             type="button"
             on:click={handleSubmit}
