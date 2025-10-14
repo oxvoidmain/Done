@@ -40,6 +40,7 @@
   // Template state
   let businessTemplates: PermissionTemplate[] = [];
   let templatesLoading = false;
+  let openDropdownId: string | null = null;
   
   // Project selection state
   let availableProjects = [
@@ -128,6 +129,41 @@
     
     // You could also automatically select this new template
     // selectedPermission = 'custom'; // If you want to select the newly created template
+  }
+
+  function toggleDropdown(templateId: string) {
+    openDropdownId = openDropdownId === templateId ? null : templateId;
+  }
+
+  function closeDropdown() {
+    openDropdownId = null;
+  }
+
+  async function handleEditTemplate(template: PermissionTemplate) {
+    closeDropdown();
+    // TODO: Implement edit template functionality
+    console.log('Edit template:', template);
+  }
+
+  async function handleRemoveTemplate(template: PermissionTemplate) {
+    closeDropdown();
+    
+    if (confirm(`Are you sure you want to remove "${template.name}"?`)) {
+      try {
+        const result = await TemplateService.deleteTemplate(template.id);
+        if (result.success) {
+          // Remove template from the list
+          businessTemplates = businessTemplates.filter(t => t.id !== template.id);
+          success = `Template "${template.name}" removed successfully!`;
+          setTimeout(() => success = '', 3000);
+        } else {
+          error = result.error || 'Failed to remove template';
+        }
+      } catch (err) {
+        error = 'Failed to remove template';
+        console.error('Error removing template:', err);
+      }
+    }
   }
   
   async function handleSubmit() {
@@ -247,8 +283,12 @@
   
   onMount(() => {
     document.addEventListener('keydown', handleKeydown);
+    document.addEventListener('click', closeDropdown); // Close dropdown when clicking outside
     loadBusinessTemplates();
-    return () => document.removeEventListener('keydown', handleKeydown);
+    return () => {
+      document.removeEventListener('keydown', handleKeydown);
+      document.removeEventListener('click', closeDropdown);
+    };
   });
 
   // Reload templates when businessId changes
@@ -372,11 +412,11 @@
                            on:click={() => selectedPermission = 'owner'}
                            on:keydown={(e) => e.key === 'Enter' && (selectedPermission = 'owner')}>
                         <span class="text-sm font-semibold text-gray-700">Owner Template</span>
-                        <button class="p-1 hover:bg-gray-200 rounded-full" type="button" aria-label="Owner template options">
+                        <!-- <button class="p-1 hover:bg-gray-200 rounded-full" type="button" aria-label="Owner template options">
                           <svg class="w-4 h-4 text-gray-400" fill="currentColor" viewBox="0 0 24 24">
                             <path d="M12 8c1.1 0 2-.9 2-2s-.9-2-2-2-2 .9-2 2 .9 2 2 2zm0 2c-1.1 0-2 .9-2 2s.9 2 2 2 2-.9 2-2-.9-2-2-2zm0 6c-1.1 0-2 .9-2 2s.9 2 2 2 2-.9 2-2-.9-2-2-2z"/>
                           </svg>
-                        </button>
+                        </button> -->
                       </div>
                       
                       <!-- Admin Template -->
@@ -386,11 +426,11 @@
                            on:click={() => selectedPermission = 'admin'}
                            on:keydown={(e) => e.key === 'Enter' && (selectedPermission = 'admin')}>
                         <span class="text-sm font-semibold text-gray-700">Admin Template</span>
-                        <button class="p-1 hover:bg-gray-200 rounded-full" type="button" aria-label="Admin template options">
+                        <!-- <button class="p-1 hover:bg-gray-200 rounded-full" type="button" aria-label="Admin template options">
                           <svg class="w-4 h-4 text-gray-400" fill="currentColor" viewBox="0 0 24 24">
                             <path d="M12 8c1.1 0 2-.9 2-2s-.9-2-2-2-2 .9-2 2 .9 2 2 2zm0 2c-1.1 0-2 .9-2 2s.9 2 2 2 2-.9 2-2-.9-2-2-2zm0 6c-1.1 0-2 .9-2 2s.9 2 2 2 2-.9 2-2-.9-2-2-2z"/>
                           </svg>
-                        </button>
+                        </button> -->
                       </div>
                       
                       <!-- Member Template -->
@@ -400,11 +440,11 @@
                            on:click={() => selectedPermission = 'member'}
                            on:keydown={(e) => e.key === 'Enter' && (selectedPermission = 'member')}>
                         <span class="text-sm font-semibold text-gray-700">Member Template</span>
-                        <button class="p-1 hover:bg-gray-200 rounded-full" type="button" aria-label="Member template options">
+                        <!-- <button class="p-1 hover:bg-gray-200 rounded-full" type="button" aria-label="Member template options">
                           <svg class="w-4 h-4 text-gray-400" fill="currentColor" viewBox="0 0 24 24">
                             <path d="M12 8c1.1 0 2-.9 2-2s-.9-2-2-2-2 .9-2 2 .9 2 2 2zm0 2c-1.1 0-2 .9-2 2s.9 2 2 2 2-.9 2-2-.9-2-2-2zm0 6c-1.1 0-2 .9-2 2s.9 2 2 2 2-.9 2-2-.9-2-2-2z"/>
                           </svg>
-                        </button>
+                        </button> -->
                       </div>
 
                       <!-- Business Templates -->
@@ -422,11 +462,45 @@
                                 <div class="text-xs text-gray-500 mt-1">{template.description}</div>
                               {/if}
                             </div>
-                            <button class="p-1 hover:bg-gray-200 rounded-full" type="button" aria-label="{template.name} template options">
-                              <svg class="w-4 h-4 text-gray-400" fill="currentColor" viewBox="0 0 24 24">
-                                <path d="M12 8c1.1 0 2-.9 2-2s-.9-2-2-2-2 .9-2 2 .9 2 2 2zm0 2c-1.1 0-2 .9-2 2s.9 2 2 2 2-.9 2-2-.9-2-2-2zm0 6c-1.1 0-2 .9-2 2s.9 2 2 2 2-.9 2-2-.9-2-2-2z"/>
-                              </svg>
-                            </button>
+                            <div class="relative">
+                              <button 
+                                class="p-1 hover:bg-gray-200 rounded-full" 
+                                type="button" 
+                                aria-label="{template.name} template options"
+                                on:click|stopPropagation={() => toggleDropdown(template.id)}
+                              >
+                                <svg class="w-4 h-4 text-gray-400" fill="currentColor" viewBox="0 0 24 24">
+                                  <path d="M12 8c1.1 0 2-.9 2-2s-.9-2-2-2-2 .9-2 2 .9 2 2 2zm0 2c-1.1 0-2 .9-2 2s.9 2 2 2 2-.9 2-2-.9-2-2-2zm0 6c-1.1 0-2 .9-2 2s.9 2 2 2 2-.9 2-2-.9-2-2-2z"/>
+                                </svg>
+                              </button>
+                              
+                              {#if openDropdownId === template.id}
+                                <div class="absolute right-0 top-2 bg-white border border-gray-200 rounded-lg shadow-lg z-10 min-w-[120px]">
+                                  <button
+                                    class="w-full px-3 py-2 text-left text-sm text-gray-700 hover:bg-gray-100 first:rounded-t-lg"
+                                    on:click|stopPropagation={() => handleEditTemplate(template)}
+                                  >
+                                    <div class="flex items-center">
+                                      <svg class="w-4 h-4 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"/>
+                                      </svg>
+                                      Edit
+                                    </div>
+                                  </button>
+                                  <button
+                                    class="w-full px-3 py-2 text-left text-sm text-red-600 hover:bg-red-50 last:rounded-b-lg"
+                                    on:click|stopPropagation={() => handleRemoveTemplate(template)}
+                                  >
+                                    <div class="flex items-center">
+                                      <svg class="w-4 h-4 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"/>
+                                      </svg>
+                                      Remove
+                                    </div>
+                                  </button>
+                                </div>
+                              {/if}
+                            </div>
                           </div>
                         {/each}
                       {/if}
