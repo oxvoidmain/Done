@@ -65,7 +65,15 @@ export class TemplateService {
       const templateSnap = await getDoc(templateRef);
       
       if (templateSnap.exists()) {
-        const template = { id: templateSnap.id, ...templateSnap.data() } as PermissionTemplate;
+        const data = templateSnap.data();
+        const template = { 
+          id: templateSnap.id, 
+          ...data,
+          // Convert Firestore Timestamps to Date objects
+          createdAt: data.createdAt?.toDate ? data.createdAt.toDate() : data.createdAt,
+          updatedAt: data.updatedAt?.toDate ? data.updatedAt.toDate() : data.updatedAt,
+          lastUsedAt: data.lastUsedAt?.toDate ? data.lastUsedAt.toDate() : data.lastUsedAt
+        } as PermissionTemplate;
         return { success: true, data: template };
       } else {
         return { success: false, error: 'Template not found' };
@@ -96,10 +104,17 @@ export class TemplateService {
       }
 
       const templatesSnap = await getDocs(q);
-      let templates = templatesSnap.docs.map(doc => ({
-        id: doc.id,
-        ...doc.data()
-      })) as PermissionTemplate[];
+      let templates = templatesSnap.docs.map(doc => {
+        const data = doc.data();
+        return {
+          id: doc.id,
+          ...data,
+          // Convert Firestore Timestamps to Date objects
+          createdAt: data.createdAt?.toDate ? data.createdAt.toDate() : data.createdAt,
+          updatedAt: data.updatedAt?.toDate ? data.updatedAt.toDate() : data.updatedAt,
+          lastUsedAt: data.lastUsedAt?.toDate ? data.lastUsedAt.toDate() : data.lastUsedAt
+        };
+      }) as PermissionTemplate[];
 
       // Apply client-side filtering to avoid composite index requirements
       if (options.isActive !== undefined) {
@@ -119,7 +134,11 @@ export class TemplateService {
       }
 
       // Sort by createdAt descending (client-side to avoid composite index)
-      templates.sort((a, b) => b.createdAt.getTime() - a.createdAt.getTime());
+      templates.sort((a, b) => {
+        const dateA = a.createdAt instanceof Date ? a.createdAt : (a.createdAt as any).toDate();
+        const dateB = b.createdAt instanceof Date ? b.createdAt : (b.createdAt as any).toDate();
+        return dateB.getTime() - dateA.getTime();
+      });
 
       return { success: true, data: templates };
     } catch (error) {
@@ -146,7 +165,18 @@ export class TemplateService {
 
       // Validate update data if it includes full template data
       if (updateData.name || updateData.visibility || updateData.businessPermissions) {
-        const currentTemplate = { id: templateSnap.id, ...templateSnap.data() } as PermissionTemplate;
+        const data = templateSnap.data();
+        if (!data) {
+          return { success: false, error: 'Template data not found' };
+        }
+        const currentTemplate = { 
+          id: templateSnap.id, 
+          ...data,
+          // Convert Firestore Timestamps to Date objects
+          createdAt: data.createdAt?.toDate ? data.createdAt.toDate() : data.createdAt,
+          updatedAt: data.updatedAt?.toDate ? data.updatedAt.toDate() : data.updatedAt,
+          lastUsedAt: data.lastUsedAt?.toDate ? data.lastUsedAt.toDate() : data.lastUsedAt
+        } as PermissionTemplate;
         const validation = this.validateTemplateUpdate(currentTemplate, updateData);
         if (!validation.isValid) {
           return { 
@@ -165,7 +195,18 @@ export class TemplateService {
       
       // Get updated template
       const updatedSnap = await getDoc(templateRef);
-      const updatedTemplate = { id: updatedSnap.id, ...updatedSnap.data() } as PermissionTemplate;
+      const data = updatedSnap.data();
+      if (!data) {
+        return { success: false, error: 'Failed to retrieve updated template' };
+      }
+      const updatedTemplate = { 
+        id: updatedSnap.id, 
+        ...data,
+        // Convert Firestore Timestamps to Date objects
+        createdAt: data.createdAt?.toDate ? data.createdAt.toDate() : data.createdAt,
+        updatedAt: data.updatedAt?.toDate ? data.updatedAt.toDate() : data.updatedAt,
+        lastUsedAt: data.lastUsedAt?.toDate ? data.lastUsedAt.toDate() : data.lastUsedAt
+      } as PermissionTemplate;
       
       return { success: true, data: updatedTemplate };
     } catch (error) {
