@@ -31,4 +31,4 @@ export { default as DragHandle } from './shared/DragHandle.svelte';
 export { default as ConnectionStatus } from './loading/ConnectionStatus.svelte';
 
 // Settings components
-export { default as EditUser } from './settings/EditUser.svelte'; 
+export { default as AddUserModal } from './settings/AddUserModal.svelte'; 

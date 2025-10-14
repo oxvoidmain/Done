@@ -1,6 +1,5 @@
 <script lang="ts">
   import { onMount } from 'svelte';
-  import EditUser from './EditUser.svelte';
   import AddUserModal from './AddUserModal.svelte';
   import { businessStore, currentBusinessId, businessUsersForUI, initializeBusinessContext } from '$lib/stores/businessStore';
   import { currentUserId } from '$lib/stores/userStore';
@@ -21,12 +20,10 @@
   // Dropdown state management
   let openDropdown: string | null = null;
   
-  // EditUser modal state
-  let showEditUser = false;
+  // User modal state (shared for both add and edit)
+  let showUserModal = false;
   let selectedUser: BusinessUser | null = null;
-  
-  // AddUser modal state
-  let showAddUser = false;
+  let isEditMode = false;
   
   // Loading and error states
   let loading = true; // Start with loading true to prevent showing "no users" initially
@@ -73,7 +70,8 @@
       const businessUser = $businessStore.businessUsers.find(u => u.id === userId);
       if (businessUser) {
         selectedUser = businessUser;
-        showEditUser = true;
+        isEditMode = true;
+        showUserModal = true;
       }
     }
     closeDropdown();
@@ -99,31 +97,32 @@
     }
   }
   
-  function handleEditUserClose() {
-    showEditUser = false;
+  function handleUserModalClose() {
+    showUserModal = false;
     selectedUser = null;
+    isEditMode = false;
   }
   
-  function handleEditUserSave(event: CustomEvent) {
-    console.log('User permissions saved:', event.detail);
-    // Here you would typically update the user's permissions in your data store
-    showEditUser = false;
+  function handleUserModalSave(event: CustomEvent) {
+    const { isEdit } = event.detail;
+    if (isEdit) {
+      console.log('User permissions saved:', event.detail);
+      // Reload users to show updated permissions
+      loadBusinessUsers();
+    } else {
+      console.log('New user added:', event.detail);
+      // Reload users to show the new user
+      loadBusinessUsers();
+    }
+    showUserModal = false;
     selectedUser = null;
+    isEditMode = false;
   }
   
   function handleAddUser() {
-    showAddUser = true;
-  }
-  
-  function handleAddUserClose() {
-    showAddUser = false;
-  }
-  
-  function handleAddUserSave(event: CustomEvent) {
-    console.log('New user added:', event.detail);
-    showAddUser = false;
-    // Reload users to show the new user
-    loadBusinessUsers();
+    selectedUser = null;
+    isEditMode = false;
+    showUserModal = true;
   }
 
   // Initialize business context when user changes
@@ -292,23 +291,13 @@
     </div>
   {/if}
   
-  <!-- EditUser Modal -->
-  {#if selectedUser}
-    <EditUser 
-      bind:isOpen={showEditUser}
-      userName={selectedUser.displayName}
-      userId={selectedUser.id}
-      businessId={$currentBusinessId || null}
-      on:close={handleEditUserClose}
-      on:save={handleEditUserSave}
-    />
-  {/if}
-  
-  <!-- AddUser Modal -->
+  <!-- User Modal (shared for both add and edit) -->
   <AddUserModal 
-    bind:isOpen={showAddUser}
+    bind:isOpen={showUserModal}
     businessId={$currentBusinessId || null}
-    on:close={handleAddUserClose}
-    on:save={handleAddUserSave}
+    editUser={selectedUser}
+    isEditMode={isEditMode}
+    on:close={handleUserModalClose}
+    on:save={handleUserModalSave}
   />
 </div>

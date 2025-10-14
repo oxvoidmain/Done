@@ -6,13 +6,17 @@
   import { UserService } from '$lib/services/user/userService';
   import CreateTemplateModal from './CreateTemplateModal.svelte';
   import { authStore } from '$lib/stores/authStore';
-  import type { Visibility, BusinessPermissionTemplate, UserAccessPermissions } from '$lib/shared/models/business';
+  import type { Visibility, BusinessPermissionTemplate, UserAccessPermissions, BusinessUser } from '$lib/shared/models/business';
   import type { PermissionTemplate } from '$lib/shared/models/template';
   
   const dispatch = createEventDispatcher();
   
   export let isOpen = false;
   export let businessId: string | null = null;
+  
+  // Edit mode props
+  export let editUser: BusinessUser | null = null;
+  export let isEditMode = false;
   
   // Form data
   let email = 'user@firm.com';
@@ -64,27 +68,68 @@
   }
   
   function resetForm() {
-    email = 'user@firm.com';
-    displayName = 'John Doe';
-    selectedTemplate = '';
-    userAccessPermissions = {
-      goals: { area: 'Goals', create: true, view: true, edit: true, delete: true },
-      decisions: { area: 'Decisions', create: false, view: false, edit: false, delete: false },
-      projects: {
-        all: { area: 'All', create: false, view: false, edit: false, delete: false },
-        own: { area: 'Own', create: false, view: false, edit: false, delete: false },
-        others: { area: 'Others', create: false, view: false, edit: false, delete: false }
-      },
-      tasks: {
-        all: { area: 'All', create: false, view: false, edit: false, delete: false },
-        own: { area: 'Own', create: false, view: false, edit: false, delete: false },
-        others: { area: 'Others', create: false, view: false, edit: false, delete: false }
-      },
-      firmSettings: { area: 'Firm settings', create: false, view: false, edit: false, delete: false },
-      users: { area: 'Users', create: false, view: false, edit: false, delete: false },
-      permissions: { area: 'Permissions', create: false, view: false, edit: false, delete: false },
-      billing: { area: 'Billing', create: false, view: false, edit: false, delete: false }
-    };
+    if (isEditMode && editUser) {
+      // Populate form with existing user data
+      email = editUser.email;
+      displayName = editUser.displayName;
+      
+      // Set template if it exists
+      if (editUser.permissionTemplateId) {
+        selectedTemplate = editUser.permissionTemplateId;
+      } else if (editUser.permissionTemplate) {
+        selectedTemplate = editUser.permissionTemplate;
+      } else {
+        selectedTemplate = '';
+      }
+      
+      // Set user access permissions if they exist
+      if (editUser.userAccessPermissions) {
+        userAccessPermissions = editUser.userAccessPermissions;
+      } else {
+        // Default permissions for existing users without new structure
+        userAccessPermissions = {
+          goals: { area: 'Goals', create: false, view: false, edit: false, delete: false },
+          decisions: { area: 'Decisions', create: false, view: false, edit: false, delete: false },
+          projects: {
+            all: { area: 'All', create: false, view: false, edit: false, delete: false },
+            own: { area: 'Own', create: false, view: false, edit: false, delete: false },
+            others: { area: 'Others', create: false, view: false, edit: false, delete: false }
+          },
+          tasks: {
+            all: { area: 'All', create: false, view: false, edit: false, delete: false },
+            own: { area: 'Own', create: false, view: false, edit: false, delete: false },
+            others: { area: 'Others', create: false, view: false, edit: false, delete: false }
+          },
+          firmSettings: { area: 'Firm settings', create: false, view: false, edit: false, delete: false },
+          users: { area: 'Users', create: false, view: false, edit: false, delete: false },
+          permissions: { area: 'Permissions', create: false, view: false, edit: false, delete: false },
+          billing: { area: 'Billing', create: false, view: false, edit: false, delete: false }
+        };
+      }
+    } else {
+      // Default form for new users
+      email = 'user@firm.com';
+      displayName = 'John Doe';
+      selectedTemplate = '';
+      userAccessPermissions = {
+        goals: { area: 'Goals', create: true, view: true, edit: true, delete: true },
+        decisions: { area: 'Decisions', create: false, view: false, edit: false, delete: false },
+        projects: {
+          all: { area: 'All', create: false, view: false, edit: false, delete: false },
+          own: { area: 'Own', create: false, view: false, edit: false, delete: false },
+          others: { area: 'Others', create: false, view: false, edit: false, delete: false }
+        },
+        tasks: {
+          all: { area: 'All', create: false, view: false, edit: false, delete: false },
+          own: { area: 'Own', create: false, view: false, edit: false, delete: false },
+          others: { area: 'Others', create: false, view: false, edit: false, delete: false }
+        },
+        firmSettings: { area: 'Firm settings', create: false, view: false, edit: false, delete: false },
+        users: { area: 'Users', create: false, view: false, edit: false, delete: false },
+        permissions: { area: 'Permissions', create: false, view: false, edit: false, delete: false },
+        billing: { area: 'Billing', create: false, view: false, edit: false, delete: false }
+      };
+    }
     templateExpanded = false;
     createTemplateModalOpen = false;
     error = '';
@@ -179,67 +224,107 @@
     success = '';
     
     try {
-      // First, check if user exists by email
-      const existingUserResult = await UserService.getUserByEmail(email);
-      
-      let userId: string;
-      
-      if (existingUserResult.success && existingUserResult.data) {
-        userId = existingUserResult.data.id;
-      } else {
-        // Create new user
-        const newUserResult = await UserService.createUser({
-          name: displayName,
-          email: email,
-          displayName: displayName,
-          role: 'User',
-          isAdmin: false,
-          department: 'Client'
+      if (isEditMode && editUser) {
+        // Edit mode - update existing user
+        const comprehensiveUpdate: Partial<BusinessUser> = {
+          displayName,
+          userAccessPermissions
+        };
+        
+        // Update template if changed
+        if (selectedTemplate) {
+          if (typeof selectedTemplate === 'string') {
+            comprehensiveUpdate.permissionTemplate = selectedTemplate as BusinessPermissionTemplate;
+          } else {
+            comprehensiveUpdate.permissionTemplateId = selectedTemplate.id;
+          }
+        }
+        
+        console.log('Updating user permissions:', comprehensiveUpdate);
+        const updateResult = await BusinessService.updateBusinessUser(businessId, editUser.id, comprehensiveUpdate);
+        console.log('Update result:', updateResult);
+        
+        if (!updateResult.success) {
+          error = updateResult.error || 'Failed to update user';
+          return;
+        }
+        
+        success = 'User updated successfully!';
+        
+        // Dispatch success event
+        dispatch('save', {
+          user: updateResult.data,
+          email,
+          displayName,
+          isEdit: true
         });
         
-        if (!newUserResult.success || !newUserResult.data) {
-          throw new Error(newUserResult.error || 'Failed to create user');
+      } else {
+        // Add mode - create new user
+        // First, check if user exists by email
+        const existingUserResult = await UserService.getUserByEmail(email);
+        
+        let userId: string;
+        
+        if (existingUserResult.success && existingUserResult.data) {
+          // User exists, use their ID
+          userId = existingUserResult.data.id;
+        } else {
+          // Create new user
+          const newUserResult = await UserService.createUser({
+            name: displayName,
+            email: email,
+            displayName: displayName,
+            role: 'User',
+            isAdmin: false,
+            department: 'Client'
+          });
+          
+          if (!newUserResult.success || !newUserResult.data) {
+            throw new Error(newUserResult.error || 'Failed to create user');
+          }
+          
+          userId = newUserResult.data.id;
         }
         
-        userId = newUserResult.data.id;
-      }
-      
-      // Prepare business permissions
-      const businessPermissions = {
-        users: false,
-        teams: false,
-        business: false,
-        permissions: false,
-        billing: false
-      };
+        // Prepare business permissions
+        const businessPermissions = {
+          users: false,
+          teams: false,
+          business: false,
+          permissions: false,
+          billing: false
+        };
 
-      // Add user to business with full configuration
-      const addUserResult = await BusinessUtils.addUserToBusinessWithConfig(
-        businessId,
-        userId,
-        displayName,
-        email,
-        {
-          permissionTemplate: (selectedTemplate as BusinessPermissionTemplate) || undefined,
-          visibility: 'team' as Visibility,
-          businessPermissions: businessPermissions,
-          userAccessPermissions: userAccessPermissions,
-          isPrimaryOwner: false
+        // Add user to business with full configuration
+        const addUserResult = await BusinessUtils.addUserToBusinessWithConfig(
+          businessId,
+          userId,
+          displayName,
+          email,
+          {
+            permissionTemplate: (selectedTemplate as BusinessPermissionTemplate) || undefined,
+            visibility: 'team' as Visibility,
+            businessPermissions: businessPermissions,
+            userAccessPermissions: userAccessPermissions,
+            isPrimaryOwner: false
+          }
+        );
+        
+        if (!addUserResult.success) {
+          throw new Error(addUserResult.error || 'Failed to add user to business');
         }
-      );
-      
-      if (!addUserResult.success) {
-        throw new Error(addUserResult.error || 'Failed to add user to business');
+        
+        success = 'User added successfully!';
+        
+        // Dispatch success event
+        dispatch('save', {
+          user: addUserResult.data,
+          email,
+          displayName,
+          isEdit: false
+        });
       }
-      
-      success = 'User added successfully!';
-      
-      // Dispatch success event
-      dispatch('save', {
-        user: addUserResult.data,
-        email,
-        displayName
-      });
       
       // Close modal after a short delay
       setTimeout(() => {
@@ -247,8 +332,8 @@
       }, 1500);
       
     } catch (err: any) {
-      error = err.message || 'Failed to add user';
-      console.error('Error adding user:', err);
+      error = err.message || (isEditMode ? 'Failed to update user' : 'Failed to add user');
+      console.error('Error:', err);
     } finally {
       loading = false;
     }
@@ -274,6 +359,11 @@
   // Reload templates when businessId changes
   $: if (businessId) {
     loadBusinessTemplates();
+  }
+  
+  // Reset form when editUser changes or modal opens
+  $: if (isOpen) {
+    resetForm();
   }
 </script>
 
@@ -1004,7 +1094,7 @@
                 <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
               </svg>
             {/if}
-            {loading ? 'Adding...' : 'Save'}
+            {loading ? (isEditMode ? 'Updating...' : 'Adding...') : 'Save'}
           </button>
         </div>
       </div>
