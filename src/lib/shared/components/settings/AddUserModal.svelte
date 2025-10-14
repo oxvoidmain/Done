@@ -41,6 +41,8 @@
   let businessTemplates: PermissionTemplate[] = [];
   let templatesLoading = false;
   let openDropdownId: string | null = null;
+  let editTemplateModalOpen = false;
+  let selectedTemplateForEdit: PermissionTemplate | null = null;
   
   // Project selection state
   let availableProjects = [
@@ -116,16 +118,24 @@
   }
 
   function handleTemplateCreated(event: CustomEvent) {
-    // Handle template creation success
-    const template = event.detail.template;
-    console.log('Template created:', template);
-    createTemplateModalOpen = false;
+    // Handle template creation/update success
+    const { template, isEdit } = event.detail;
+    console.log(isEdit ? 'Template updated:' : 'Template created:', template);
     
-    // Add the new template to the list
-    businessTemplates = [template, ...businessTemplates];
+    if (isEdit) {
+      // Update existing template in the list
+      businessTemplates = businessTemplates.map(t => 
+        t.id === template.id ? template : t
+      );
+      editTemplateModalOpen = false;
+    } else {
+      // Add the new template to the list
+      businessTemplates = [template, ...businessTemplates];
+      createTemplateModalOpen = false;
+    }
     
     // Dispatch event to parent component to refresh templates or handle the new template
-    dispatch('templateCreated', { template });
+    dispatch('templateCreated', { template, isEdit });
     
     // You could also automatically select this new template
     // selectedPermission = 'custom'; // If you want to select the newly created template
@@ -141,8 +151,9 @@
 
   async function handleEditTemplate(template: PermissionTemplate) {
     closeDropdown();
-    // TODO: Implement edit template functionality
-    console.log('Edit template:', template);
+    console.log('Opening edit modal for template:', template);
+    selectedTemplateForEdit = template;
+    editTemplateModalOpen = true;
   }
 
   async function handleRemoveTemplate(template: PermissionTemplate) {
@@ -791,4 +802,17 @@
   createdBy={$authStore.user?.id || null}
   on:save={handleTemplateCreated}
   on:close={() => createTemplateModalOpen = false}
+/>
+
+<!-- Edit Template Modal -->
+<CreateTemplateModal 
+  bind:isOpen={editTemplateModalOpen}
+  businessId={businessId}
+  createdBy={$authStore.user?.id || null}
+  editTemplate={selectedTemplateForEdit}
+  on:save={handleTemplateCreated}
+  on:close={() => {
+    editTemplateModalOpen = false;
+    selectedTemplateForEdit = null;
+  }}
 />

@@ -2,13 +2,14 @@
   import { createEventDispatcher, onMount } from 'svelte';
   import { TemplateService } from '$lib/services/business';
   import type { Visibility } from '$lib/shared/models/business';
-  import type { CreateTemplateData } from '$lib/shared/models/template';
+  import type { CreateTemplateData, PermissionTemplate, UpdateTemplateData } from '$lib/shared/models/template';
   
   const dispatch = createEventDispatcher();
   
   export let isOpen = false;
   export let businessId: string | null = null;
   export let createdBy: string | null = null;
+  export let editTemplate: PermissionTemplate | null = null; // For edit mode
   
   // Form data
   let templateName = '';
@@ -48,6 +49,34 @@
     businessPermissionsExpanded = false;
     error = '';
     success = '';
+    editTemplate = null;
+  }
+
+  function initializeForm() {
+    if (editTemplate) {
+      // Edit mode - populate form with existing template data
+      console.log('Initializing form with template data:', editTemplate);
+      templateName = editTemplate.name;
+      selectedVisibility = editTemplate.visibility;
+      userPermission = editTemplate.businessPermissions.users;
+      teamsPermission = editTemplate.businessPermissions.teams;
+      businessPermission = editTemplate.businessPermissions.business;
+      permissionsPermission = editTemplate.businessPermissions.permissions;
+      billingsPermission = editTemplate.businessPermissions.billing;
+      
+      // Expand business permissions section when editing
+      businessPermissionsExpanded = true;
+      
+      // Also populate decision log permissions if they exist
+      if (editTemplate.decisionLogPermissions) {
+        // You can add decision log permission fields here if needed
+        // For now, they remain as placeholders
+      }
+    } else {
+      // Create mode - use defaults
+      console.log('Initializing form for create mode');
+      resetForm();
+    }
   }
   
   async function handleSubmit() {
@@ -83,34 +112,59 @@
         canDelete: false
       };
 
-      // Create template data
-      const templateData: CreateTemplateData = {
-        name: templateName.trim(),
-        visibility: selectedVisibility,
-        businessPermissions: businessPermissions,
-        decisionLogPermissions: decisionLogPermissions
-      };
+      if (editTemplate) {
+        // Edit mode - update existing template
+        const updateData: UpdateTemplateData = {
+          name: templateName.trim(),
+          visibility: selectedVisibility,
+          businessPermissions: businessPermissions,
+          decisionLogPermissions: decisionLogPermissions
+        };
 
-      // Create template using the service
-      const result = await TemplateService.createTemplate(businessId, createdBy, templateData);
-      
-      if (result.success && result.data) {
-        success = 'Template created successfully!';
+        const result = await TemplateService.updateTemplate(editTemplate.id, updateData);
         
-        // Dispatch success event with template data
-        dispatch('save', { template: result.data });
-        
-        // Close modal after a short delay
-        setTimeout(() => {
-          closeModal();
-        }, 1500);
+        if (result.success && result.data) {
+          success = 'Template updated successfully!';
+          
+          // Dispatch success event with updated template data
+          dispatch('save', { template: result.data, isEdit: true });
+          
+          // Close modal after a short delay
+          setTimeout(() => {
+            closeModal();
+          }, 1500);
+        } else {
+          error = result.error || 'Failed to update template';
+        }
       } else {
-        error = result.error || 'Failed to create template';
+        // Create mode - create new template
+        const templateData: CreateTemplateData = {
+          name: templateName.trim(),
+          visibility: selectedVisibility,
+          businessPermissions: businessPermissions,
+          decisionLogPermissions: decisionLogPermissions
+        };
+
+        const result = await TemplateService.createTemplate(businessId, createdBy, templateData);
+        
+        if (result.success && result.data) {
+          success = 'Template created successfully!';
+          
+          // Dispatch success event with template data
+          dispatch('save', { template: result.data, isEdit: false });
+          
+          // Close modal after a short delay
+          setTimeout(() => {
+            closeModal();
+          }, 1500);
+        } else {
+          error = result.error || 'Failed to create template';
+        }
       }
       
     } catch (err: any) {
-      error = err.message || 'Failed to create template';
-      console.error('Error creating template:', err);
+      error = err.message || (editTemplate ? 'Failed to update template' : 'Failed to create template');
+      console.error('Error with template:', err);
     } finally {
       loading = false;
     }
@@ -127,6 +181,11 @@
     document.addEventListener('keydown', handleKeydown);
     return () => document.removeEventListener('keydown', handleKeydown);
   });
+
+  // Initialize form when modal opens or editTemplate changes
+  $: if (isOpen) {
+    initializeForm();
+  }
 </script>
 
 {#if isOpen}
@@ -154,7 +213,7 @@
           </svg>
         </button>
         <div class="flex-1 text-center">
-          <h2 class="text-xl font-semibold text-gray-900">Create Template</h2>
+          <h2 class="text-xl font-semibold text-gray-900">{editTemplate ? 'Edit Template' : 'Create Template'}</h2>
         </div>
         <div class="w-6"></div> <!-- Spacer for centering -->
       </div>
@@ -399,7 +458,7 @@
                 <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
               </svg>
             {/if}
-            {loading ? 'Creating...' : 'Save Template'}
+            {loading ? (editTemplate ? 'Updating...' : 'Creating...') : (editTemplate ? 'Update Template' : 'Save Template')}
           </button>
         </div>
       </div>
