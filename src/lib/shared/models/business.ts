@@ -16,6 +16,34 @@ export interface BusinessPermissions {
   billing: boolean;
 }
 
+// New permission structure based on the image
+export interface PermissionArea {
+  area: string;
+  create: boolean;
+  view: boolean;
+  edit: boolean;
+  delete: boolean;
+}
+
+export interface UserAccessPermissions {
+  goals: PermissionArea;
+  decisions: PermissionArea;
+  projects: {
+    all: PermissionArea;
+    own: PermissionArea;
+    others: PermissionArea;
+  };
+  tasks: {
+    all: PermissionArea;
+    own: PermissionArea;
+    others: PermissionArea;
+  };
+  firmSettings: PermissionArea;
+  users: PermissionArea;
+  permissions: PermissionArea;
+  billing: PermissionArea;
+}
+
 export interface Ownership {
   isPrimaryOwner: boolean;
   canTransferOwnership: boolean;
@@ -44,6 +72,7 @@ export interface BusinessUser {
   email: string;
   joinedAt: Date;
   businessPermissions: BusinessPermissions;
+  userAccessPermissions?: UserAccessPermissions; // New permission structure
   visibility: Visibility;
   ownership: Ownership;
   permissionTemplate?: BusinessPermissionTemplate;

@@ -5,7 +5,8 @@ import type {
   Visibility, 
   DecisionLogPermissions,
   ProjectAssignment,
-  BusinessApiResponse 
+  BusinessApiResponse,
+  UserAccessPermissions
 } from './business';
 
 export interface PermissionTemplate {
@@ -22,6 +23,7 @@ export interface PermissionTemplate {
   // Template configuration
   visibility: Visibility;
   businessPermissions: BusinessPermissions;
+  userAccessPermissions?: UserAccessPermissions; // New permission structure
   decisionLogPermissions: DecisionLogPermissions;
   projectAssignments?: ProjectAssignment[];
   
@@ -36,6 +38,7 @@ export interface CreateTemplateData {
   description?: string;
   visibility: Visibility;
   businessPermissions: BusinessPermissions;
+  userAccessPermissions?: UserAccessPermissions; // New permission structure
   decisionLogPermissions: DecisionLogPermissions;
   projectAssignments?: ProjectAssignment[];
 }
@@ -46,6 +49,7 @@ export interface UpdateTemplateData {
   description?: string;
   visibility?: Visibility;
   businessPermissions?: Partial<BusinessPermissions>;
+  userAccessPermissions?: Partial<UserAccessPermissions>; // New permission structure
   decisionLogPermissions?: Partial<DecisionLogPermissions>;
   projectAssignments?: ProjectAssignment[];
   isActive?: boolean;
@@ -59,6 +63,7 @@ export interface SystemTemplate {
   type: 'owner' | 'admin' | 'member' | 'viewer';
   visibility: Visibility;
   businessPermissions: BusinessPermissions;
+  userAccessPermissions?: UserAccessPermissions; // New permission structure
   decisionLogPermissions: DecisionLogPermissions;
 }
 
@@ -128,6 +133,24 @@ export const DEFAULT_SYSTEM_TEMPLATES: SystemTemplate[] = [
       permissions: true,
       billing: true
     },
+    userAccessPermissions: {
+      goals: { area: 'Goals', create: true, view: true, edit: true, delete: true },
+      decisions: { area: 'Decisions', create: true, view: true, edit: true, delete: true },
+      projects: {
+        all: { area: 'All', create: true, view: true, edit: true, delete: true },
+        own: { area: 'Own', create: true, view: true, edit: true, delete: true },
+        others: { area: 'Others', create: true, view: true, edit: true, delete: true }
+      },
+      tasks: {
+        all: { area: 'All', create: true, view: true, edit: true, delete: true },
+        own: { area: 'Own', create: true, view: true, edit: true, delete: true },
+        others: { area: 'Others', create: true, view: true, edit: true, delete: true }
+      },
+      firmSettings: { area: 'Firm settings', create: true, view: true, edit: true, delete: true },
+      users: { area: 'Users', create: true, view: true, edit: true, delete: true },
+      permissions: { area: 'Permissions', create: true, view: true, edit: true, delete: true },
+      billing: { area: 'Billing', create: true, view: true, edit: true, delete: true }
+    },
     decisionLogPermissions: {
       canView: true,
       canCreate: true,
@@ -147,6 +170,24 @@ export const DEFAULT_SYSTEM_TEMPLATES: SystemTemplate[] = [
       business: false, // Cannot modify business settings
       permissions: true,
       billing: false // Cannot manage billing
+    },
+    userAccessPermissions: {
+      goals: { area: 'Goals', create: true, view: true, edit: true, delete: true },
+      decisions: { area: 'Decisions', create: false, view: false, edit: false, delete: false },
+      projects: {
+        all: { area: 'All', create: false, view: false, edit: false, delete: false },
+        own: { area: 'Own', create: false, view: false, edit: false, delete: false },
+        others: { area: 'Others', create: false, view: false, edit: false, delete: false }
+      },
+      tasks: {
+        all: { area: 'All', create: false, view: false, edit: false, delete: false },
+        own: { area: 'Own', create: false, view: false, edit: false, delete: false },
+        others: { area: 'Others', create: false, view: false, edit: false, delete: false }
+      },
+      firmSettings: { area: 'Firm settings', create: false, view: false, edit: false, delete: false },
+      users: { area: 'Users', create: false, view: false, edit: false, delete: false },
+      permissions: { area: 'Permissions', create: false, view: false, edit: false, delete: false },
+      billing: { area: 'Billing', create: false, view: false, edit: false, delete: false }
     },
     decisionLogPermissions: {
       canView: true,
@@ -168,6 +209,24 @@ export const DEFAULT_SYSTEM_TEMPLATES: SystemTemplate[] = [
       permissions: false,
       billing: false
     },
+    userAccessPermissions: {
+      goals: { area: 'Goals', create: false, view: false, edit: false, delete: false },
+      decisions: { area: 'Decisions', create: false, view: false, edit: false, delete: false },
+      projects: {
+        all: { area: 'All', create: false, view: false, edit: false, delete: false },
+        own: { area: 'Own', create: false, view: false, edit: false, delete: false },
+        others: { area: 'Others', create: false, view: false, edit: false, delete: false }
+      },
+      tasks: {
+        all: { area: 'All', create: false, view: false, edit: false, delete: false },
+        own: { area: 'Own', create: false, view: false, edit: false, delete: false },
+        others: { area: 'Others', create: false, view: false, edit: false, delete: false }
+      },
+      firmSettings: { area: 'Firm settings', create: false, view: false, edit: false, delete: false },
+      users: { area: 'Users', create: false, view: false, edit: false, delete: false },
+      permissions: { area: 'Permissions', create: false, view: false, edit: false, delete: false },
+      billing: { area: 'Billing', create: false, view: false, edit: false, delete: false }
+    },
     decisionLogPermissions: {
       canView: true,
       canCreate: true,
@@ -187,6 +246,24 @@ export const DEFAULT_SYSTEM_TEMPLATES: SystemTemplate[] = [
       business: false,
       permissions: false,
       billing: false
+    },
+    userAccessPermissions: {
+      goals: { area: 'Goals', create: false, view: false, edit: false, delete: false },
+      decisions: { area: 'Decisions', create: false, view: false, edit: false, delete: false },
+      projects: {
+        all: { area: 'All', create: false, view: false, edit: false, delete: false },
+        own: { area: 'Own', create: false, view: false, edit: false, delete: false },
+        others: { area: 'Others', create: false, view: false, edit: false, delete: false }
+      },
+      tasks: {
+        all: { area: 'All', create: false, view: false, edit: false, delete: false },
+        own: { area: 'Own', create: false, view: false, edit: false, delete: false },
+        others: { area: 'Others', create: false, view: false, edit: false, delete: false }
+      },
+      firmSettings: { area: 'Firm settings', create: false, view: false, edit: false, delete: false },
+      users: { area: 'Users', create: false, view: false, edit: false, delete: false },
+      permissions: { area: 'Permissions', create: false, view: false, edit: false, delete: false },
+      billing: { area: 'Billing', create: false, view: false, edit: false, delete: false }
     },
     decisionLogPermissions: {
       canView: true,

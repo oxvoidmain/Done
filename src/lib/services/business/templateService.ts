@@ -8,6 +8,7 @@ import type {
   TemplateValidationResult,
   SystemTemplate
 } from '$lib/shared/models/template';
+import type { UserAccessPermissions } from '$lib/shared/models/business';
 import { DEFAULT_SYSTEM_TEMPLATES } from '$lib/shared/models/template';
 import { collection, doc, getDoc, getDocs, setDoc, updateDoc, deleteDoc, query, where, orderBy, addDoc, serverTimestamp, limit, startAfter } from 'firebase/firestore';
 import { db } from '$lib/core/firebase/firebase';

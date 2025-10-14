@@ -7,7 +7,8 @@ import type {
   Visibility,
   PermissionTemplate,
   ProjectAssignment,
-  DecisionLogPermissions
+  DecisionLogPermissions,
+  UserAccessPermissions
 } from '$lib/shared/models/business';
 import { BusinessService } from './businessService';
 import { PermissionService } from './permissionService';
@@ -114,6 +115,7 @@ export class BusinessUtils {
       permissionTemplate?: PermissionTemplate;
       visibility?: Visibility;
       businessPermissions?: BusinessPermissions;
+      userAccessPermissions?: UserAccessPermissions;
       projectAssignments?: ProjectAssignment[];
       decisionLogPermissions?: DecisionLogPermissions;
       isPrimaryOwner?: boolean;
@@ -154,12 +156,14 @@ export class BusinessUtils {
     const projectAssignments = config.projectAssignments || [];
     const decisionLogPermissions = config.decisionLogPermissions || 
       BusinessService.createDefaultDecisionLogPermissions();
+    const userAccessPermissions = config.userAccessPermissions;
 
     return await BusinessService.addUserToBusiness(businessId, {
       id: userId,
       displayName,
       email,
       businessPermissions,
+      userAccessPermissions,
       visibility,
       ownership,
       permissionTemplate,
