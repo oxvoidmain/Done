@@ -131,7 +131,9 @@
 
   // Handle filter changes
   function handleFilterChange(event: CustomEvent) {
-    taskStore.setFilter(event.detail.filterId);
+    const filterId = event.detail.filterId;
+    activeFilter = filterId;
+    taskStore.setFilter(filterId);
   }
   
   // Handle view creation
@@ -182,8 +184,8 @@
         
         // If the deleted view was active, switch to 'all'
         if (activeFilter === viewId) {
-          activeFilter = 'default-all';
-          taskStore.setFilter('default-all');
+          activeFilter = 'all';
+          taskStore.setFilter('all');
         }
         
         setTimeout(() => {

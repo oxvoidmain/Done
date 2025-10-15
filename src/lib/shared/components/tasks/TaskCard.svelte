@@ -258,7 +258,7 @@
     </div>
 
     <!-- Right side: All metadata labels -->
-    <div class="flex flex-col space-y-3 h-full py-4 w-[60%] flex-shrink-0 justify-center">
+    <div class="flex flex-col space-y-3 h-full py-4 w-[60%] md:w-[60%] sm:w-[75%] flex-shrink-0 justify-center">
       <!-- Top row: Priority, Linked to, Progress -->
       <div class="flex items-center space-x-2">
         <div class="flex items-center px-3 py-1 bg-white text-gray-700 rounded-full text-xs font-medium whitespace-nowrap">
@@ -276,15 +276,17 @@
             }
           })()}
         </div>
-        <div class="px-3 py-1 {isOverdue() ? 'bg-red-100 text-red-700' : 'bg-blue-100 text-blue-700'} rounded-full text-xs font-medium whitespace-nowrap">
-          Due {(() => {
-            try {
-              return task.dueDate ? task.dueDate.toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' }) : 'Not set';
-            } catch {
-              return 'Not set';
-            }
-          })()}
-        </div>
+        {#if !isCompleted}
+          <div class="px-3 py-1 {isOverdue() ? 'bg-red-100 text-red-700' : 'bg-blue-100 text-blue-700'} rounded-full text-xs font-medium whitespace-nowrap">
+            Due {(() => {
+              try {
+                return task.dueDate ? task.dueDate.toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' }) : 'Not set';
+              } catch {
+                return 'Not set';
+              }
+            })()}
+          </div>
+        {/if}
         {#if isCompleted && task.dateCompleted}
           <div class="px-3 py-1 bg-green-200 text-green-700 rounded-full text-xs font-medium border border-green-200 whitespace-nowrap">
             Done {(() => {

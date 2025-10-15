@@ -85,6 +85,9 @@ export class TaskStore {
     activeFilter.subscribe(() => {
       this.updateFilteredTasks(this.getEnhancedTasks());
     });
+
+    // Initialize filtered tasks with current enhanced tasks
+    this.updateFilteredTasks(this.getEnhancedTasks());
   }
 
   public static getInstance(): TaskStore {
@@ -259,7 +262,10 @@ export class TaskStore {
 
     let filtered: UITask[];
 
-    switch ($activeFilter) {
+    // Handle both regular filter IDs and prefixed ones (like 'default-all')
+    const normalizedFilter = $activeFilter.replace(/^(default-|view-)/, '');
+
+    switch (normalizedFilter) {
       case 'all':
         filtered = $currentUserId ? tasks.filter(task => 
           task.assignedTo?.includes($currentUserId) || task.createdBy === $currentUserId
@@ -267,11 +273,20 @@ export class TaskStore {
         break;
       
       case 'overdue':
-        filtered = tasks.filter(task => 
-          task.dueDate && new Date() > new Date(task.dueDate.getTime() + 24 * 60 * 60 * 1000) && 
-          task.completed === false &&
-          ($currentUserId ? (task.assignedTo?.includes($currentUserId) || task.createdBy === $currentUserId) : true)
-        );
+        filtered = tasks.filter(task => {
+          if (task.completed) return false;
+          if (!$currentUserId || (!task.assignedTo?.includes($currentUserId) && task.createdBy !== $currentUserId)) {
+            return false;
+          }
+          if (!task.dueDate) return false;
+          
+          const today = new Date();
+          today.setHours(0, 0, 0, 0);
+          const dueDate = new Date(task.dueDate);
+          dueDate.setHours(0, 0, 0, 0);
+          
+          return dueDate < today;
+        });
         break;
       
       case 'high-priority':
@@ -289,7 +304,10 @@ export class TaskStore {
         break;
       
       default:
-        filtered = tasks;
+        // For custom views or unknown filters, show all tasks for the current user
+        filtered = $currentUserId ? tasks.filter(task => 
+          task.assignedTo?.includes($currentUserId) || task.createdBy === $currentUserId
+        ) : tasks;
     }
 
     filteredTasks.set(filtered);
